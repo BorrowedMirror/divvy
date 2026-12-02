@@ -96,7 +96,7 @@ func runBump(ctx context.Context, root string, args []string, stdout io.Writer) 
 	}
 	title := "release: v" + next
 	body := fmt.Sprintf("Stamp %s into %s and %s, up from %s.", next, versionFile, webPackageJSON, current)
-	if err := s.run(ctx, "git", "commit", "-q", "-m", title, "-m", body, "--", versionFile, webPackageJSON); err != nil {
+	if err := s.run(ctx, "git", "commit", "-q", "-s", "-m", title, "-m", body, "--", versionFile, webPackageJSON); err != nil {
 		return err
 	}
 	if onRelease {
