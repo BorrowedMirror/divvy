@@ -33,6 +33,7 @@ fake-game = "e2e/cmd/fake-game"
 deps = "dependency updates (build)"
 cargo = "Cargo configuration of tools/game-extract (build)"
 pnpm = "pnpm configuration (build)"
+aur = "the AUR packages in build/aur (build)"
 # ci-only scopes
 github = "GitHub Actions (ci)"
 codecov = "Codecov (ci)"
