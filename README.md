@@ -155,10 +155,26 @@ Where Divvy binds the keys over IPC, they are held only while the game or a Divv
 applications get them otherwise, and they are removed when Divvy quits. There is nothing to add to the compositor's
 config, and changing a hotkey in Divvy's settings rebinds it. Diagnostics shows which applies.
 
-**Compositor shortcut fallback.** Where Divvy cannot bind the keys, bind a compositor shortcut to `divvy --trigger`
-(price check), `divvy --trigger --pinned` (pinned panel) or `divvy --settings` (settings). Each presses that hotkey in
-the already running instance (Divvy allows only one instance per user), so pressing it again closes what it opened, and
-exits; `pkill -USR2 divvy` (price check) and `pkill -USR1 divvy` (pinned) work too.
+**Compositor shortcut fallback.** Where Divvy cannot bind the keys, bind compositor shortcuts to Divvy's command line.
+Each command presses that hotkey in the already running instance (Divvy allows only one instance per user), so pressing
+it again closes what it opened, and exits.
+
+| Hotkey | `divvy` on `PATH` | AppImage by path |
+| --- | --- | --- |
+| Price check | `divvy --trigger` | `/home/you/Applications/divvy.AppImage --trigger` |
+| Pinned price check | `divvy --trigger --pinned` | `/home/you/Applications/divvy.AppImage --trigger --pinned` |
+| Settings | `divvy --settings` | `/home/you/Applications/divvy.AppImage --settings` |
+
+A package (the AUR's `divvy`, `divvy-bin` or `divvy-git`) puts `divvy` on `PATH`, and so does copying the binary from
+the release's tar.gz into a directory on it. The AppImage takes the same arguments, so it can go on `PATH` too: move it
+to, say, `~/.local/bin/divvy` and make it executable. The updater replaces the AppImage in place, so either name keeps
+working after updates. Otherwise give its absolute path, since some compositors neither expand `~` nor search
+`~/.local/bin`, and rename the download once to a name without the version so your shortcuts don't name an old one.
+
+Each run of the AppImage mounts it before it hands the hotkey over, even while Divvy is already running from it: on one
+desktop a press took about 80 ms through the AppImage and about 20 ms through the binary from a package or the tar.gz.
+`pkill -USR2 divvy` (price check) and `pkill -USR1 divvy` (pinned) signal the running instance without starting
+another, however Divvy was installed.
 
 ## Configuration
 
