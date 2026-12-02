@@ -4,6 +4,7 @@
     "available": "Divvy {{version}} kullanıma sunuldu.",
     "notes": "Yenilikler",
     "later": "Daha sonra",
+    "packageManager": "Divvy'yi yükleyen paket yöneticisiyle yükleyin.",
     "install": "Yükle ve yeniden başlat",
     "installing": "Yükleniyor…"
   },

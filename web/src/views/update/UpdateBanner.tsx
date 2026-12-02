@@ -13,7 +13,10 @@ export function UpdateSync() {
   return null;
 }
 
-/** "Version X is available" banner with an install-and-restart action. */
+/**
+ * "Version X is available" banner with an install-and-restart action, or, where a package manager
+ * owns the install, a pointer to it.
+ */
 export function UpdateBanner() {
   const { t } = useTranslation();
   const run = useCommand();
@@ -40,11 +43,14 @@ export function UpdateBanner() {
           <Button onClick={dismiss} disabled={installing}>
             {t("update.later")}
           </Button>
-          <Button variant="primary" onClick={() => void install()} disabled={installing}>
-            {installing ? t("update.installing") : t("update.install")}
-          </Button>
+          {available.installable && (
+            <Button variant="primary" onClick={() => void install()} disabled={installing}>
+              {installing ? t("update.installing") : t("update.install")}
+            </Button>
+          )}
         </div>
       </div>
+      {!available.installable && <p className="text-xs text-muted">{t("update.packageManager")}</p>}
       {available.notes && (
         <details className="text-xs text-muted">
           <summary className="cursor-pointer">{t("update.notes")}</summary>

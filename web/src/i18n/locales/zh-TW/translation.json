@@ -4,6 +4,7 @@
     "available": "Divvy {{version}} 現已推出。",
     "notes": "新功能",
     "later": "稍後",
+    "packageManager": "請使用安裝 Divvy 的套件管理員進行更新。",
     "install": "安裝並重新啟動",
     "installing": "正在安裝…"
   },

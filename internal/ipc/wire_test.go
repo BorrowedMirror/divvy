@@ -105,7 +105,7 @@ func TestPayloadsZeroValues(t *testing.T) {
 		{
 			"UpdateAvailable",
 			UpdateAvailable{},
-			`{"version":"","notes":null,"date":null}`,
+			`{"version":"","notes":null,"date":null,"installable":false}`,
 		},
 	}
 
@@ -153,8 +153,8 @@ func TestPayloadsPopulated(t *testing.T) {
 		wailsJSON(t, PriceFailed{Error: Error{Kind: KindRateLimited, Message: "slow down", RetryAfterMS: new(uint64(1500))}}))
 	assert.JSONEq(t, `{"cover":true,"clear":true,"x":12,"y":3.5}`, wailsJSON(t, OverlayLayout{Cover: true, Clear: true, X: 12, Y: 3.5}))
 	assert.JSONEq(t, `{"visible":true,"pinned":true}`, wailsJSON(t, OverlayState{Visible: true, Pinned: true}))
-	assert.JSONEq(t, `{"version":"1.2.3","notes":"fixes","date":"2026-11-01T00:00:00Z"}`,
-		wailsJSON(t, UpdateAvailable{Version: "1.2.3", Notes: new("fixes"), Date: new("2026-11-01T00:00:00Z")}))
+	assert.JSONEq(t, `{"version":"1.2.3","notes":"fixes","date":"2026-11-01T00:00:00Z","installable":true}`,
+		wailsJSON(t, UpdateAvailable{Version: "1.2.3", Notes: new("fixes"), Date: new("2026-11-01T00:00:00Z"), Installable: true}))
 	assert.JSONEq(t, `{"version":"1.0","os":"linux","backend":"x11","capabilities":{"window_tracking":true,`+
 		`"overlay_always_on_top":false,"overlay_click_through":false,"global_hotkeys":false,"passive_hook":false,`+
 		`"keystroke_injection":false,"clipboard":true,"missing_permissions":[],"notes":["n"]},"data_version":"0.5",`+

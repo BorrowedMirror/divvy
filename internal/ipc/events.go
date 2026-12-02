@@ -105,6 +105,9 @@ type UpdateAvailable struct {
 	Notes *string `json:"notes"`
 	// Publish date (RFC 3339) as announced by the manifest.
 	Date *string `json:"date"`
+	// Installable is false when a package manager owns this install (on Linux, anything but
+	// the AppImage): the update is announced, but installing it is left to the package manager.
+	Installable bool `json:"installable"`
 }
 
 // MarshalJSONTo writes the wire format.

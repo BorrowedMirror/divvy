@@ -1210,6 +1210,11 @@ export type UpdateAvailable_Serialize = {
 	notes: string | null,
 	/** Publish date (RFC 3339) as announced by the manifest. */
 	date: string | null,
+	/**
+	 * Installable is false when a package manager owns this install (on Linux, anything but
+	 * the AppImage): the update is announced, but installing it is left to the package manager.
+	 */
+	installable: boolean,
 };
 export type UpdateAvailable_Deserialize = {
 	version: string,
@@ -1217,6 +1222,11 @@ export type UpdateAvailable_Deserialize = {
 	notes?: string | null,
 	/** Publish date (RFC 3339) as announced by the manifest. */
 	date?: string | null,
+	/**
+	 * Installable is false when a package manager owns this install (on Linux, anything but
+	 * the AppImage): the update is announced, but installing it is left to the package manager.
+	 */
+	installable: boolean,
 };
 
 /** ValueRange is a printed roll range. */

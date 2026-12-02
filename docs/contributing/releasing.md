@@ -67,7 +67,9 @@ Release builds read `https://github.com/BorrowedMirror/divvy/releases/latest/dow
 skips drafts and pre-releases, so installs only see a release once it is published, and release-candidate builds update
 to the next stable release. The first check runs 30 s after start and then every 24 h while **Settings > General > Check
 for updates automatically** (`ui.check_updates`) is on. A found update is downloaded only when the user clicks **Install
-and restart**, and its signature is checked against the built-in key first.
+and restart**, and its signature is checked against the built-in key first. On Linux only the AppImage installs updates
+(the AppImage runtime sets `APPIMAGE`); a copy run any other way belongs to a package manager, such as the AUR's
+`divvy-bin`, so the banner announces the update and points at the package manager instead.
 
 ### Keys
 

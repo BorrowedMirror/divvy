@@ -4,6 +4,7 @@
     "available": "Divvy {{version}} è disponibile.",
     "notes": "Novità",
     "later": "Più tardi",
+    "packageManager": "Installala con il gestore di pacchetti che ha installato Divvy.",
     "install": "Installa e riavvia",
     "installing": "Installazione…"
   },
