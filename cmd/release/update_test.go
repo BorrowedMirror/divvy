@@ -37,7 +37,7 @@ func TestManifestIsReadByWailsEndpointProvider(t *testing.T) {
 	writeArtifacts(t, dir, "9.9.9")
 	m, err := buildManifest(dir, "9.9.9", "https://example.invalid/dl", "notes", priv, time.Unix(0, 0))
 	require.NoError(t, err)
-	require.Len(t, m.Artifacts, 4, "windows, linux, darwin arm64 and amd64")
+	require.Len(t, m.Artifacts, 5, "windows, linux amd64 and arm64, darwin arm64 and amd64")
 	body, err := json.Marshal(m)
 	require.NoError(t, err)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(body) }))
@@ -45,12 +45,17 @@ func TestManifestIsReadByWailsEndpointProvider(t *testing.T) {
 
 	p, err := endpoint.New(endpoint.Config{URL: srv.URL + "/update.json"})
 	require.NoError(t, err)
-	for _, want := range []struct{ platform, arch string }{{"windows", "amd64"}, {"linux", "amd64"}, {"darwin", "arm64"}} {
+	for _, want := range []struct{ platform, arch, file string }{
+		{"windows", "amd64", "divvy-9.9.9-windows-x64.exe"},
+		{"linux", "amd64", "divvy-9.9.9-linux-x86_64.AppImage"},
+		{"linux", "arm64", "divvy-9.9.9-linux-aarch64.AppImage"},
+		{"darwin", "arm64", "divvy-9.9.9-macos-universal.app.zip"},
+	} {
 		rel, err := p.Check(t.Context(), updater.CheckRequest{CurrentVersion: "0.1.0", Platform: want.platform, Arch: want.arch})
 		require.NoError(t, err, want.platform)
 		require.NotNil(t, rel, want.platform)
 		assert.Equal(t, "9.9.9", rel.Version)
-		assert.True(t, strings.HasPrefix(rel.Artifact.Filename, "divvy-9.9.9-"), rel.Artifact.Filename)
+		assert.Equal(t, want.file, rel.Artifact.Filename)
 		assert.Equal(t, want.platform, rel.Artifact.Platform)
 		v := rel.Verification
 		require.NotNil(t, v, want.platform)

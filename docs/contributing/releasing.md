@@ -18,8 +18,10 @@ The version lives in the `VERSION` file (SemVer without a leading `v`, e.g. `0.2
    `master`, with `VERSION` holding the same version (`.github/scripts/release-commit.sh` checks both). If the tag push
    failed, run **Tag release** again from the Actions tab.
 4. The tag runs `.github/workflows/release.yml`, which checks the tag and calls `.github/workflows/release-slsa.yml`.
-   That builds the frontend once, then the Windows NSIS installer (cross-compiled on Linux), the Linux AppImage and the
-   macOS universal DMG with `DIVVY_RELEASE_VERSION=<version> go run ./cmd/release package <os>`, signs the update
+   That builds the frontend once, then the Windows NSIS installer (cross-compiled on Linux), the Linux AppImages and
+   tar.gz archives of the Linux binary for x86_64 and aarch64 (the aarch64 ones on an arm64 runner) and the macOS
+   universal DMG with
+   `DIVVY_RELEASE_VERSION=<version> go run ./cmd/release package <os>`, signs the update
    artifacts into `update.json` (see [Updates](#updates)), and creates a **draft** release named after the tag
    (`v0.2.0`) with the packages, `update.json`, a CycloneDX SBOM, `THIRD-PARTY-NOTICES.html` and `SHA256SUMS.txt`. Its
    last job attests every asset (see [Provenance](#provenance)) and attaches `divvy.intoto.jsonl`. GitHub writes the
@@ -59,7 +61,7 @@ Gatekeeper.
 
 Installed copies update themselves with Wails' updater (`internal/shell/updater.go`). Every release build links in the
 updater's public key, and an install accepts only artifacts whose SHA-256 digest is signed with the matching private key
-(raw ed25519). The update artifacts are the bare Windows exe, the AppImage and the zipped `.app`;
+(raw ed25519). The update artifacts are the bare Windows exe, the x86_64 and aarch64 AppImages and the zipped `.app`;
 `go run ./cmd/release update-manifest` signs them into `update.json`, whose download URLs point at the release's tag.
 
 Builds without a key (development builds, forks, local packages without `DIVVY_UPDATER_PUBKEY`) never check for updates.

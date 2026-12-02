@@ -27,10 +27,11 @@ type updateArtifact struct {
 }
 
 // updateArtifacts are the files `package` writes for the updater: the bare Windows exe (not the
-// installer), the AppImage (the updater replaces $APPIMAGE) and the zipped universal .app.
+// installer), the AppImages (the updater replaces $APPIMAGE) and the zipped universal .app.
 var updateArtifacts = []updateArtifact{
 	{"windows-x64.exe", "windows", []string{"amd64"}},
 	{"linux-x86_64.AppImage", "linux", []string{"amd64"}},
+	{"linux-aarch64.AppImage", "linux", []string{"arm64"}},
 	{"macos-universal.app.zip", "darwin", []string{"arm64", "amd64"}},
 }
 

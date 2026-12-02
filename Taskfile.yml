@@ -189,7 +189,7 @@ tasks:
         done
 
   package:linux:
-    desc: AppImage under target/go/ (production build).
+    desc: AppImage and tar.gz of the binary under target/go/ (production build).
     deps: [web]
     cmds:
       - go run ./cmd/release package linux
