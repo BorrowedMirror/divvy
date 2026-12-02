@@ -22,11 +22,11 @@ The version lives in the `VERSION` file (SemVer without a leading `v`, e.g. `0.2
    tar.gz archives of the Linux binary for x86_64 and aarch64 (the aarch64 ones on an arm64 runner) and the macOS
    universal DMG with
    `DIVVY_RELEASE_VERSION=<version> go run ./cmd/release package <os>`, signs the update
-   artifacts into `update.json` (see [Updates](#updates)), and creates a **draft** release named after the tag
-   (`v0.2.0`) with the packages, `update.json`, a CycloneDX SBOM, `THIRD-PARTY-NOTICES.html` and `SHA256SUMS.txt`. Its
-   last job attests every asset (see [Provenance](#provenance)) and attaches `divvy.intoto.jsonl`. GitHub writes the
-   draft's notes from the pull requests merged since the previous release, grouped by label (see [Release
-   notes](#release-notes)).
+   artifacts into `update.json` (see [Updates](#updates)), and, as the BorrowedMirror Bot, creates a **draft** release
+   named after the tag (`v0.2.0`) with the packages, `update.json`, a CycloneDX SBOM, `THIRD-PARTY-NOTICES.html` and
+   `SHA256SUMS.txt`. Its last job attests every asset (see [Provenance](#provenance)) and attaches `divvy.intoto.jsonl`.
+   GitHub writes the draft's notes from the pull requests merged since the previous release, grouped by label (see
+   [Release notes](#release-notes)).
 5. Check the draft (install one package per OS if possible) and publish it. Publishing makes `update.json` visible to
    installed copies. Publishing a stable release also updates the AUR packages (see [AUR](#aur)).
 
@@ -161,8 +161,8 @@ gh api repos/BorrowedMirror/divvy/releases/generate-notes -f tag_name=v0.2.0 -f 
 | `DIVVY_UPDATER_PRIVATE_KEY` | secret | `Release` environment | signs the update artifacts into `update.json` |
 | `AUR_SSH_PRIVATE_KEY` | secret | `AUR` environment | an SSH key on the AUR maintainer's account, which pushes the AUR packages |
 | `AUR_GPG_PRIVATE_KEY`, `AUR_GPG_PASSPHRASE` | secrets | `AUR` environment | a signing-only subkey of the maintainer's GPG key and its passphrase, which sign the AUR commits |
-| `APP_CLIENT_ID` | variable | `Automation` environment | the BorrowedMirror Bot GitHub App, which opens the data-refresh, fixtures and Crowdin pull requests and pushes release tags |
-| `APP_PRIVATE_KEY` | secret | `Automation` environment | that app's private key |
+| `APP_CLIENT_ID` | variable | `Automation` and `Release` environments | the BorrowedMirror Bot GitHub App, which opens the data-refresh, fixtures and Crowdin pull requests, pushes release tags and creates the draft releases |
+| `APP_PRIVATE_KEY` | secret | `Automation` and `Release` environments | that app's private key |
 | `CROWDIN_PROJECT_ID`, `CROWDIN_PERSONAL_TOKEN` | secrets | `Automation` environment | translation sync in `crowdin.yml` |
 
 Coverage uploads to Codecov use OIDC, so there is no Codecov token.

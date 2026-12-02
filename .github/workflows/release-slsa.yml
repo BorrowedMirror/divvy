@@ -208,9 +208,17 @@ jobs:
           gh api "repos/$REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body |
             go run ./cmd/release notes -version "$VERSION" -tag "$TAG" -repository "$REPOSITORY" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
+      # The BorrowedMirror Bot creates the release, so it is the release's author.
+      - name: Mint a BorrowedMirror Bot token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Create the draft release with the assets
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
           VERSION: ${{ inputs.version }}
