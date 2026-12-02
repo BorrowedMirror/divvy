@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"os"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -40,8 +42,14 @@ type Updater struct {
 	st   *app.State
 	emit func(event string, payload any)
 
+	selfUpdate bool
+
 	mu      sync.Mutex
 	pending *updater.Release
+}
+
+func canSelfUpdate(goos string, getenv func(string) string) bool {
+	return goos != "linux" || getenv("APPIMAGE") != ""
 }
 
 func publicKey() ([]byte, error) {
@@ -84,7 +92,7 @@ func StartUpdater(ctx context.Context, a *application.App, st *app.State, emit f
 		st.RecordError("updater unavailable", err)
 		return nil
 	}
-	up := &Updater{u: a.Updater, st: st, emit: emit}
+	up := &Updater{u: a.Updater, st: st, emit: emit, selfUpdate: canSelfUpdate(runtime.GOOS, os.Getenv)}
 	go up.loop(ctx)
 	return up
 }
@@ -121,11 +129,11 @@ func (up *Updater) checkAndNotify(ctx context.Context) {
 	up.mu.Lock()
 	up.pending = rel
 	up.mu.Unlock()
-	up.emit(ipc.EventUpdateAvailable, announcement(rel))
+	up.emit(ipc.EventUpdateAvailable, announcement(rel, up.selfUpdate))
 }
 
-func announcement(rel *updater.Release) ipc.UpdateAvailable {
-	a := ipc.UpdateAvailable{Version: rel.Version}
+func announcement(rel *updater.Release, installable bool) ipc.UpdateAvailable {
+	a := ipc.UpdateAvailable{Version: rel.Version, Installable: installable}
 	if notes := strings.TrimSpace(rel.Notes); notes != "" {
 		a.Notes = new(rel.Notes)
 	}
@@ -137,6 +145,9 @@ func announcement(rel *updater.Release) ipc.UpdateAvailable {
 
 // InstallUpdate downloads and verifies the announced update, then restarts into it.
 func (up *Updater) InstallUpdate(ctx context.Context) error {
+	if !up.selfUpdate {
+		return ipc.NewError(ipc.KindUpdate, "update Divvy with the package manager that installed it")
+	}
 	up.mu.Lock()
 	pending := up.pending
 	up.mu.Unlock()

@@ -8,7 +8,7 @@ import { ipcError } from "@test/fixtures";
 import { callsOf, emitEvent, fail, flush, renderWithProviders, setupIpc } from "@test/ipc";
 import { UpdateBanner } from "@views/update/UpdateBanner";
 
-const update = { version: "0.2.0", notes: "Faster price checks.", date: "2026-11-01T00:00:00Z" };
+const update = { version: "0.2.0", notes: "Faster price checks.", date: "2026-11-01T00:00:00Z", installable: true };
 
 async function mount(handlers: Parameters<typeof setupIpc>[0] = {}) {
   const calls = setupIpc(handlers);
@@ -51,6 +51,15 @@ describe("UpdateBanner", () => {
     await user.click(screen.getByRole("button", { name: "Install and restart" }));
     expect(await screen.findByText("signature mismatch")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Install and restart" })).toBeEnabled());
+  });
+
+  test("a package manager's install points at it instead of offering install", async () => {
+    await mount();
+    await emitEvent("update-available", { ...update, installable: false });
+    expect(screen.getByRole("status")).toHaveTextContent("Divvy 0.2.0 is available.");
+    expect(screen.getByText("Install it with the package manager that installed Divvy.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Install and restart" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Later" })).toBeEnabled();
   });
 
   test("later hides this version but a newer one shows again", async () => {
