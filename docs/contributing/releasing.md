@@ -18,12 +18,13 @@ The version lives in the `VERSION` file (SemVer without a leading `v`, e.g. `0.2
    `master`, with `VERSION` holding the same version (`.github/scripts/release-commit.sh` checks both). If the tag push
    failed, run **Tag release** again from the Actions tab.
 4. The tag runs `.github/workflows/release.yml`, which checks the tag and calls `.github/workflows/release-slsa.yml`.
-   That builds the Windows NSIS installer (cross-compiled on Linux), the Linux AppImage and the macOS universal DMG with
-   `DIVVY_RELEASE_VERSION=<version> task package:<os>`, signs the update artifacts into `update.json` (see
-   [Updates](#updates)), and creates a **draft** release with the packages, `update.json`, a CycloneDX SBOM,
-   `THIRD-PARTY-NOTICES.html` and `SHA256SUMS.txt`. Its last job attests every asset (see [Provenance](#provenance)) and
-   attaches `divvy.intoto.jsonl`. GitHub writes the draft's notes from the pull requests merged since the previous
-   release, grouped by label (see [Release notes](#release-notes)).
+   That builds the frontend once, then the Windows NSIS installer (cross-compiled on Linux), the Linux AppImage and the
+   macOS universal DMG with `DIVVY_RELEASE_VERSION=<version> go run ./cmd/release package <os>`, signs the update
+   artifacts into `update.json` (see [Updates](#updates)), and creates a **draft** release named after the tag
+   (`v0.2.0`) with the packages, `update.json`, a CycloneDX SBOM, `THIRD-PARTY-NOTICES.html` and `SHA256SUMS.txt`. Its
+   last job attests every asset (see [Provenance](#provenance)) and attaches `divvy.intoto.jsonl`. GitHub writes the
+   draft's notes from the pull requests merged since the previous release, grouped by label (see [Release
+   notes](#release-notes)).
 5. Check the draft (install one package per OS if possible) and publish it. Publishing makes `update.json` visible to
    installed copies.
 

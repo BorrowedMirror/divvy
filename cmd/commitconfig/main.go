@@ -58,6 +58,7 @@ func commitlintrc(c config) ([]byte, error) {
 			"subject-case":         rule("always", "lower-case"),
 			"subject-full-stop":    rule("never", "."),
 			"body-leading-blank":   rule("always"),
+			"body-max-line-length": []any{0},
 			"footer-leading-blank": rule("always"),
 		},
 	}

@@ -8,6 +8,9 @@
       2,
       "always"
     ],
+    "body-max-line-length": [
+      0
+    ],
     "footer-leading-blank": [
       2,
       "always"
