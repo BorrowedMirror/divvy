@@ -1,0 +1,444 @@
+{
+  "update": {
+    "title": "Mise à jour de l'application",
+    "available": "Divvy {{version}} est disponible.",
+    "notes": "Nouveautés",
+    "later": "Plus tard",
+    "install": "Installer et redémarrer",
+    "installing": "Installation…"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "dismiss": "Fermer"
+  },
+  "overlay": {
+    "title": "Vérification de prix",
+    "empty": "Survolez un objet en jeu et appuyez sur {{hotkey}} pour vérifier son prix.",
+    "openSettings": "Ouvrir les paramètres",
+    "pin": "Épingler l'overlay",
+    "unpin": "Détacher l'overlay",
+    "close": "Fermer l'overlay",
+    "league": "Ligue",
+    "widen": "Élargir ±%",
+    "widenAria": "Élargir les plages de stats en pourcentage",
+    "status": "Vendeurs",
+    "stats": "Stats",
+    "misc": "Propriétés de l'objet",
+    "itemValue": "sur l'objet : {{value}}",
+    "min": "min",
+    "max": "max",
+    "statMin": "Minimum pour {{stat}}",
+    "statMax": "Maximum pour {{stat}}",
+    "search": "Rechercher",
+    "loading": "Recherche…",
+    "tierTitle": "Palier de mod {{tier}} (1 est la meilleure plage de valeurs)",
+    "possibleUniques": "Uniques possibles",
+    "unidentifiedBase": "Non identifié",
+    "dragHint": "Faites glisser pour déplacer le panneau",
+    "source": {
+      "explicit": "explicite",
+      "implicit": "implicite",
+      "augment": "augment",
+      "enchant": "enchantement",
+      "fractured": "fracturé",
+      "crafted": "artisanal",
+      "pseudo": "pseudo",
+      "sanctified": "sanctifié",
+      "desecrated": "profané",
+      "skill": "compétence"
+    }
+  },
+  "notice": {
+    "ready": "Prêt et actif en arrière-plan"
+  },
+  "item": {
+    "rarityLabel": "Rareté :",
+    "ilvl": "niv. obj. {{value}}",
+    "quality": "{{value}} % de qualité",
+    "gemLevel": "niveau {{value}}",
+    "waystoneTier": "palier {{value}}",
+    "stack": "{{current}}/{{max}}",
+    "corrupted": "Corrompu",
+    "unidentified": "Non identifié"
+  },
+  "rarity": {
+    "normal": "Normal",
+    "magic": "Magique",
+    "rare": "Rare",
+    "unique": "Unique",
+    "currency": "Objet monétaire",
+    "gem": "Gemme",
+    "other": "Autre"
+  },
+  "misc": {
+    "item_level": "Niveau de l'objet",
+    "quality": "Qualité",
+    "gem_level": "Niveau de la gemme",
+    "waystone_tier": "Palier de la pierre",
+    "sockets": "Châsses",
+    "corrupted": "Corrompu",
+    "any": "Indifférent",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "status": {
+    "securable": "Achat immédiat",
+    "online": "En ligne",
+    "any": "Tous"
+  },
+  "source": {
+    "trade": "Site d'échange",
+    "poe_ninja": "poe.ninja",
+    "poe2_scout": "poe2scout"
+  },
+  "results": {
+    "heading": "Prix · {{source}}",
+    "total_one": "{{count}} annonce",
+    "total_many": "{{count}} d'annonces",
+    "total_other": "{{count}} annonces",
+    "empty": "Aucune annonce ne correspond à ces filtres. Désactivez des stats ou élargissez les plages.",
+    "min": "Min",
+    "median": "Médiane",
+    "max": "Max",
+    "listings": "Annonces",
+    "price": "Prix",
+    "seller": "Vendeur",
+    "age": "Publiée",
+    "unknownSeller": "inconnu",
+    "openTrade": "Ouvrir l'échange",
+    "column": {
+      "seller": "Vendeur",
+      "item_level": "Niveau de l'objet",
+      "stock": "Stock",
+      "listed": "Publiée"
+    },
+    "whisper": "Chuchoter",
+    "copyWhisper": "Copier le chuchotement pour {{seller}}",
+    "whisperCopied": "Chuchotement copié",
+    "whisperCopiedHelp": "Collez-le dans le chat du jeu avec Ctrl+V.",
+    "sellerCount_one": "{{count}} annonce de ce vendeur",
+    "sellerCount_many": "{{count}} d'annonces de ce vendeur",
+    "sellerCount_other": "{{count}} annonces de ce vendeur"
+  },
+  "age": {
+    "now": "à l'instant"
+  },
+  "currency": {
+    "divine": "div",
+    "exalted": "exa",
+    "chaos": "chaos",
+    "gold": "or"
+  },
+  "errors": {
+    "parse": "Impossible de lire cet objet",
+    "trade": "Le site d'échange a renvoyé une erreur",
+    "rate_limited": "Limite de requêtes du site d'échange atteinte",
+    "config": "Problème de paramètres",
+    "platform": "Erreur de plateforme",
+    "no_item": "Aucun objet dans le presse-papiers",
+    "internal": "Une erreur s'est produite",
+    "commandFailed": "L'action a échoué",
+    "retryIn_one": "Nouvel essai dans {{count}} seconde",
+    "retryIn_many": "Nouvel essai dans {{count}} de secondes",
+    "retryIn_other": "Nouvel essai dans {{count}} secondes"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "tabs": {
+      "general": "Général",
+      "hotkeys": "Raccourcis",
+      "trade": "Échange",
+      "overlay": "Overlay",
+      "platform": "Plateforme",
+      "waystones": "Pierres",
+      "ingame": "En jeu"
+    },
+    "language": "Langue",
+    "theme": "Thème",
+    "startMinimised": "Démarrer réduit dans la zone de notification",
+    "checkUpdates": "Rechercher automatiquement les mises à jour",
+    "checkUpdatesHelp": "Recherche une nouvelle version peu après le démarrage, puis une fois par jour. Rien n'est téléchargé tant que vous ne choisissez pas d'installer.",
+    "source": "Source des prix",
+    "leagueAuto": "Détecter la ligue automatiquement",
+    "league": "Ligue",
+    "leaguesFailed": "Impossible de charger les ligues : {{message}}",
+    "sellers": "Vendeurs par défaut",
+    "widenPct": "Élargir les plages de stats (%)",
+    "enableAllStats": "Activer toutes les stats par défaut",
+    "contact": "E-mail de contact",
+    "contactHelp": "Facultatif. Ajouté au User-Agent pour que GGG puisse vous contacter en cas de problème.",
+    "autoHide": "Délai de masquage auto (ms)",
+    "opacity": "Opacité (0,1–1)",
+    "side": "Position",
+    "backend": "Backend de la plateforme",
+    "backendHelp": "Laissez sur Automatique sauf recommandation contraire des diagnostics. Prend effet après un redémarrage.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Paramètres enregistrés",
+    "discard": "Annuler les modifications",
+    "saveFailed": "Échec de l'enregistrement : {{message}}",
+    "loadFailed": "Impossible de charger les paramètres.",
+    "fixErrors": "Corrigez les champs en surbrillance avant d'enregistrer.",
+    "externalChange": "Les paramètres ont été modifiés ailleurs.",
+    "reload": "Charger la dernière version",
+    "listingCount": "Annonces à récupérer",
+    "convertPrices": "Comparer les prix entre devises",
+    "convertPricesHelp": "Récupère les taux de change depuis poe2scout afin que les annonces en exalted, chaos et divine soient comptées ensemble et que chacune affiche sa valeur en divine ou en exalted.",
+    "groupBySeller": "Regrouper les annonces par vendeur",
+    "listingColumns": "Colonnes des annonces",
+    "rememberFilters": "Mémoriser le choix des stats par type d'objet",
+    "rememberFiltersHelp": "Le prochain anneau, arc, etc. reprend les stats activées ou désactivées lors de votre dernière recherche de ce type.",
+    "forgetFilters": "Oublier les choix mémorisés",
+    "forgotFilters": "Oublié.",
+    "autostart": "Lancer Divvy à l'ouverture de ma session",
+    "scale": "Taille du panneau",
+    "backdropDim": "Arrière-plan derrière le panneau",
+    "closePinnedOnGameFocus": "Fermer un panneau épinglé quand je clique de nouveau dans le jeu",
+    "readyNotice": "Afficher un avis sur le jeu quand Divvy le détecte",
+    "itemLinks": "Liens de l'objet dans le panneau",
+    "results": "Prix et annonces"
+  },
+  "theme": {
+    "system": "Système",
+    "dark": "Sombre",
+    "light": "Clair"
+  },
+  "side": {
+    "cursor": "À côté du curseur",
+    "left": "Bord gauche",
+    "right": "Bord droit",
+    "last": "Dernière position"
+  },
+  "backend": {
+    "auto": "Automatique",
+    "windows": "Windows",
+    "macos": "macOS",
+    "x11": "X11 / XWayland",
+    "wayland": "Wayland (natif)",
+    "fake": "Factice (test)"
+  },
+  "hotkeys": {
+    "help": "Cliquez sur un raccourci, puis appuyez sur la nouvelle combinaison de touches. Échap pour annuler, Effacer pour le supprimer. Appuyer à nouveau sur un raccourci ferme la fenêtre qu'il a ouverte.",
+    "price_check": "Vérification de prix",
+    "price_check_pinned": "Vérification de prix (épinglée)",
+    "open_settings": "Ouvrir les paramètres",
+    "pressKeys": "Appuyez sur des touches…",
+    "notSet": "Non défini",
+    "clear": "Effacer",
+    "clearAria": "Effacer le raccourci {{action}}",
+    "needsModifier": "Ajoutez Ctrl, Alt, Maj ou Méta (seules les touches F fonctionnent seules).",
+    "rebindFailed": "Impossible d'attribuer ce raccourci : {{message}}",
+    "advancedCopy": "Copie avancée de l'objet",
+    "advancedCopyHelp": "Utilise Ctrl+Alt+C pour obtenir les paliers et plages des modificateurs.",
+    "open_trade": "Ouvrir sur le site d'échange"
+  },
+  "validation": {
+    "widen": "Saisissez une valeur entre 0 et 100.",
+    "email": "Saisissez une adresse e-mail valide ou laissez le champ vide.",
+    "league": "Choisissez une ligue ou activez la détection automatique.",
+    "autoHide": "Saisissez un nombre entier entre 0 et 10000 (0 désactive le masquage auto).",
+    "opacity": "Saisissez une valeur entre 0,1 et 1.",
+    "hotkeyClash": "Ce raccourci est déjà utilisé par une autre action.",
+    "poesessid": "Utilisez uniquement des lettres et des chiffres."
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "version": "Version",
+    "os": "Système",
+    "backend": "Backend",
+    "dataVersion": "Données du jeu",
+    "league": "Ligue",
+    "settingsPath": "Fichier de paramètres",
+    "logPath": "Fichier journal",
+    "capabilities": "Fonctionnalités",
+    "supported": "prise en charge",
+    "unsupported": "non prise en charge",
+    "missingPermissions": "Autorisations manquantes",
+    "recentErrors": "Erreurs récentes",
+    "noErrors": "Aucune erreur enregistrée.",
+    "copyReport": "Copier le rapport",
+    "copied": "Rapport copié dans le presse-papiers",
+    "copyFailed": "Impossible d'accéder au presse-papiers",
+    "loadFailed": "Impossible de charger les diagnostics.",
+    "onboardingLink": "Ouvrir le guide de configuration"
+  },
+  "capability": {
+    "window_tracking": "Suivi de la fenêtre du jeu",
+    "overlay_always_on_top": "Overlay toujours au premier plan",
+    "overlay_click_through": "Overlay transparent aux clics",
+    "global_hotkeys": "Raccourcis globaux",
+    "passive_hook": "Hook d'entrée passif",
+    "keystroke_injection": "Envoi de touches (copie d'objet)",
+    "clipboard": "Accès au presse-papiers"
+  },
+  "guidance": {
+    "accessibility": "macOS : ouvrez Réglages Système → Confidentialité et sécurité → Accessibilité et activez Divvy. C'est nécessaire pour les raccourcis et la copie d'objets.",
+    "screenRecording": "macOS : ouvrez Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran et activez Divvy pour qu'il trouve la fenêtre du jeu. Redémarrez ensuite Divvy.",
+    "wayland": "Mode Wayland natif : Divvy associe lui-même les raccourcis sous Hyprland, sway et Wayfire, et KDE vous demande de les confirmer ; sur les autres compositeurs, associez vous-même divvy --trigger. L'overlay couvre l'écran du jeu au lieu de suivre la fenêtre du jeu, et l'envoi de touches peut être indisponible. Utilisez X11/XWayland si votre compositeur le permet.",
+    "gnome": "GNOME ne prend pas en charge les fonctionnalités Wayland dont Divvy a besoin ; il passe donc par XWayland (X11). Lancez aussi le jeu sous XWayland.",
+    "generic": "Autorisation manquante : {{permission}}"
+  },
+  "tray": {
+    "priceCheck": "Vérification de prix (épinglée)",
+    "settings": "Paramètres…",
+    "diagnostics": "Diagnostics",
+    "quit": "Quitter Divvy",
+    "tooltip": "Divvy"
+  },
+  "onboarding": {
+    "title": "Configurer Divvy",
+    "intro": "Quelques étapes propres à votre plateforme pour que les vérifications de prix fonctionnent sans accroc. Vous pouvez revenir ici à tout moment depuis Diagnostics.",
+    "stepsHeading": "Configuration pour {{platform}}",
+    "loadFailed": "Impossible de vérifier les autorisations.",
+    "required": "obligatoire",
+    "optional": "facultatif",
+    "granted": "Accordée",
+    "notGranted": "Non accordée",
+    "openSettings": "Ouvrir Réglages Système",
+    "relaunch": "macOS applique cette autorisation après le redémarrage de Divvy. Quittez puis rouvrez Divvy une fois l'autorisation activée.",
+    "requestFailed": "Impossible d'ouvrir Réglages Système : {{message}}",
+    "details": "Détails techniques",
+    "blockedHint": "Certaines autorisations obligatoires manquent encore. Divvy continuera de fonctionner avec des fonctionnalités réduites.",
+    "continueWithout": "Continuer sans",
+    "done": "Terminé",
+    "saveFailed": "Échec de l'enregistrement : {{message}}",
+    "permission": {
+      "accessibility": {
+        "name": "Accessibilité",
+        "body": "Divvy appuie à votre place sur le raccourci de copie du jeu lorsque vous utilisez le raccourci de vérification de prix. macOS exige pour cela l'accès Accessibilité."
+      },
+      "screen_recording": {
+        "name": "Enregistrement de l'écran",
+        "body": "Permet à Divvy de lire les titres des fenêtres pour trouver de manière fiable la fenêtre de Path of Exile 2. Divvy ne capture jamais votre écran."
+      },
+      "input_monitoring": {
+        "name": "Surveillance de l'entrée",
+        "body": "Permet à Divvy de fermer l'overlay avec Échap et de réagir à Ctrl+molette lorsque le jeu a le focus."
+      },
+      "unknown": "Autorisation : {{kind}}"
+    },
+    "windows": {
+      "windowedTitle": "Utilisez le mode fenêtré ou plein écran sans bordure",
+      "windowedBody": "L'overlay ne peut pas s'afficher au-dessus du plein écran exclusif. Dans les options graphiques du jeu, choisissez Fenêtré ou Plein écran fenêtré (sans bordure).",
+      "elevatedTitle": "Le jeu tourne en tant qu'administrateur ?",
+      "elevatedBody": "Windows bloque les raccourcis et les frappes simulées envoyés par une application normale vers une application élevée (UIPI). Si le jeu tourne en tant qu'administrateur, lancez aussi Divvy en tant qu'administrateur."
+    },
+    "x11": {
+      "title": "Aucune configuration supplémentaire",
+      "body": "X11 prend en charge tout ce dont Divvy a besoin : raccourcis globaux, suivi de fenêtre et overlay au-dessus du jeu."
+    },
+    "gnome": {
+      "title": "GNOME : X11/XWayland uniquement",
+      "x11Body": "GNOME ne dispose pas des fonctionnalités Wayland dont Divvy a besoin ; Divvy passe donc ici par XWayland. Lancez aussi le jeu sous XWayland (par défaut avec Proton et Wine).",
+      "waylandBody": "GNOME n'a pas de layer-shell ; en mode Wayland natif, l'overlay ne peut donc pas rester au-dessus du jeu. Passez le backend à X11 / XWayland dans les Paramètres."
+    },
+    "wayland": {
+      "degradedTitle": "Le mode Wayland natif a des limites",
+      "degradedBody": "Wayland isole les applications les unes des autres, certaines fonctionnalités se comportent donc différemment :",
+      "portal": "Divvy associe lui-même ses raccourcis sous Hyprland, sway et Wayfire (avec son plugin ipc), uniquement quand le jeu a le focus ; KDE et GNOME vous demandent de les confirmer via le portail GlobalShortcuts.",
+      "layerShell": "L'overlay couvre l'écran sur lequel se trouve le jeu, car Wayland ne permet pas à Divvy de savoir où se trouve la fenêtre du jeu.",
+      "noTracking": "Divvy ne peut pas entendre les touches envoyées au jeu ; Échap ferme donc l'overlay une fois qu'il a le focus (un overlay non épinglé le prend immédiatement).",
+      "triggerTitle": "Si les raccourcis ne fonctionnent pas",
+      "triggerBody": "Sous les autres compositeurs, ajoutez un raccourci clavier qui exécute divvy --trigger : il vérifie le prix de l'objet sous le curseur dans l'instance de Divvy en cours.",
+      "pinnedHint": "Ajoutez --pinned pour une vérification de prix épinglée ; divvy --settings ouvre les paramètres.",
+      "example": {
+        "niri": "niri",
+        "labwc": "labwc (rc.xml)",
+        "kde": "KDE (commande de raccourci personnalisé)"
+      }
+    }
+  },
+  "dim": {
+    "none": "Aucun",
+    "light": "Léger",
+    "medium": "Moyen",
+    "strong": "Fort"
+  },
+  "links": {
+    "label": "Rechercher cet objet",
+    "poe2db": "poe2db",
+    "wiki": "Wiki",
+    "craft_of_exile": "Craft of Exile"
+  },
+  "waystone": {
+    "heading": "Modificateurs de la pierre",
+    "help": "Choisissez comment chaque modificateur est signalé lorsque vous vérifiez le prix d'une pierre.",
+    "editFlags": "Modifier les marquages",
+    "markAs": "Marquer « {{mod}} » comme {{flag}}",
+    "flagFor": "Marquage de {{mod}}",
+    "flag": {
+      "danger": "Danger",
+      "warn": "Attention",
+      "good": "Bon",
+      "ignore": "Ignorer"
+    },
+    "verdict": {
+      "danger_one": "Ne pas lancer : {{count}} modificateur dangereux",
+      "danger_many": "Ne pas lancer : {{count}} de modificateurs dangereux",
+      "danger_other": "Ne pas lancer : {{count}} modificateurs dangereux",
+      "warn_one": "Prudence : {{count}} avertissement",
+      "warn_many": "Prudence : {{count}} d'avertissements",
+      "warn_other": "Prudence : {{count}} avertissements",
+      "good_one": "À lancer : {{count}} modificateur recherché",
+      "good_many": "À lancer : {{count}} de modificateurs recherchés",
+      "good_other": "À lancer : {{count}} modificateurs recherchés",
+      "clear": "Aucun modificateur marqué"
+    },
+    "summary": "{{danger}} danger · {{warn}} attention · {{good}} bon",
+    "count": {
+      "danger_one": "{{count}} danger",
+      "danger_many": "{{count}} danger",
+      "danger_other": "{{count}} danger",
+      "warn_one": "{{count}} attention",
+      "warn_many": "{{count}} attention",
+      "warn_other": "{{count}} attention",
+      "good_one": "{{count}} bon",
+      "good_many": "{{count}} bons",
+      "good_other": "{{count}} bons"
+    },
+    "preset": "Préréglage",
+    "presets": {
+      "dangers": "Dangers courants",
+      "clear": "Effacer tous les marquages"
+    },
+    "search": "Rechercher des modificateurs de pierre",
+    "searchPlaceholder": "Rechercher parmi {{count}} modificateurs de pierre",
+    "group": {
+      "player": "Malus du joueur",
+      "monster": "Monstres",
+      "area": "Zone et récompenses",
+      "other": "Autres modificateurs marqués"
+    },
+    "footnote": "Les modificateurs proviennent des données de jeu de Divvy ; # représente la valeur obtenue. Les modificateurs marqués depuis le panneau apparaissent aussi ici."
+  },
+  "resultsLayout": {
+    "below": "Sous les filtres",
+    "left": "À gauche des filtres",
+    "right": "À droite des filtres",
+    "auto": "À côté des filtres pour les objets avec beaucoup de stats"
+  },
+  "ingame": {
+    "chat": "Commandes de chat",
+    "chatHelp": "Chaque raccourci ouvre le chat, colle la commande et l'envoie, tant que Path of Exile 2 a le focus.",
+    "commandText": "Commande {{n}}",
+    "commandHotkey": "Raccourci de la commande {{n}}",
+    "send": "Envoyer",
+    "addCommand": "Ajouter une commande",
+    "placeholders": "Variables",
+    "placeholderLast": "Le dernier joueur à qui vous avez chuchoté ou qui vous a chuchoté.",
+    "placeholderArea": "Votre zone actuelle.",
+    "placeholderChain": "Envoie plusieurs lignes en une seule touche, par ex. {{example}}",
+    "gameLog": "Fichier journal du jeu (Client.txt)",
+    "gameLogAuto": "Trouver automatiquement",
+    "gameLogFound": "Lecture de {{path}}",
+    "gameLogMissing": "Aucun journal du jeu trouvé. @area en a besoin ; @last fonctionne encore une fois par commande, via la touche de réponse du jeu (Ctrl+Entrée).",
+    "stash": "Recherches dans le coffre",
+    "stashHelp": "Chaque raccourci remplit la zone de recherche du coffre ou du marchand (Ctrl+F) avec son texte.",
+    "searchText": "Recherche {{n}}",
+    "searchHotkey": "Raccourci de la recherche {{n}}",
+    "addSearch": "Ajouter une recherche",
+    "remove": "Supprimer {{what}}",
+    "ctrlScroll": "Changer d'onglet du coffre avec Ctrl + molette",
+    "ctrlScrollHelp": "Chaque cran de molette au-dessus du jeu appuie une fois sur la flèche gauche ou droite. Prend effet après le redémarrage de Divvy."
+  }
+}

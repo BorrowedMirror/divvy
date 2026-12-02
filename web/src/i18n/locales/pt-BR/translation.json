@@ -1,0 +1,444 @@
+{
+  "update": {
+    "title": "Atualização do app",
+    "available": "O Divvy {{version}} está disponível.",
+    "notes": "Novidades",
+    "later": "Mais tarde",
+    "install": "Instalar e reiniciar",
+    "installing": "Instalando…"
+  },
+  "common": {
+    "loading": "Carregando…",
+    "dismiss": "Dispensar"
+  },
+  "overlay": {
+    "title": "Consulta de preço",
+    "empty": "Passe o mouse sobre um item no jogo e pressione {{hotkey}} para consultar o preço.",
+    "openSettings": "Abrir configurações",
+    "pin": "Fixar overlay",
+    "unpin": "Desafixar overlay",
+    "close": "Fechar overlay",
+    "league": "Liga",
+    "widen": "Ampliar ±%",
+    "widenAria": "Ampliar os intervalos dos atributos em porcentagem",
+    "status": "Vendedores",
+    "stats": "Atributos",
+    "misc": "Propriedades do item",
+    "itemValue": "no item: {{value}}",
+    "min": "mín.",
+    "max": "máx.",
+    "statMin": "Mínimo de {{stat}}",
+    "statMax": "Máximo de {{stat}}",
+    "search": "Buscar",
+    "loading": "Buscando…",
+    "tierTitle": "Nível do modificador {{tier}} (1 é a melhor faixa de valores)",
+    "possibleUniques": "Únicos possíveis",
+    "unidentifiedBase": "Não identificado",
+    "dragHint": "Arraste para mover o painel",
+    "source": {
+      "explicit": "explícito",
+      "implicit": "implícito",
+      "augment": "aprimoramento",
+      "enchant": "encantamento",
+      "fractured": "fraturado",
+      "crafted": "criado",
+      "pseudo": "pseudo",
+      "sanctified": "santificado",
+      "desecrated": "profanado",
+      "skill": "habilidade"
+    }
+  },
+  "notice": {
+    "ready": "Pronto e em execução em segundo plano"
+  },
+  "item": {
+    "rarityLabel": "Raridade:",
+    "ilvl": "nv. item {{value}}",
+    "quality": "{{value}}% de qualidade",
+    "gemLevel": "nível {{value}}",
+    "waystoneTier": "nível {{value}}",
+    "stack": "{{current}}/{{max}}",
+    "corrupted": "Corrompido",
+    "unidentified": "Não identificado"
+  },
+  "rarity": {
+    "normal": "Normal",
+    "magic": "Mágico",
+    "rare": "Raro",
+    "unique": "Único",
+    "currency": "Moeda",
+    "gem": "Gema",
+    "other": "Outro"
+  },
+  "misc": {
+    "item_level": "Nível do item",
+    "quality": "Qualidade",
+    "gem_level": "Nível da gema",
+    "waystone_tier": "Nível da pedra-guia",
+    "sockets": "Encaixes",
+    "corrupted": "Corrompido",
+    "any": "Qualquer",
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "status": {
+    "securable": "Instantâneo",
+    "online": "Online",
+    "any": "Qualquer"
+  },
+  "source": {
+    "trade": "Site de trocas",
+    "poe_ninja": "poe.ninja",
+    "poe2_scout": "poe2scout"
+  },
+  "results": {
+    "heading": "Preços · {{source}}",
+    "total_one": "{{count}} anúncio",
+    "total_many": "{{count}} anúncios",
+    "total_other": "{{count}} anúncios",
+    "empty": "Nenhum anúncio corresponde a esses filtros. Desative alguns atributos ou amplie os intervalos.",
+    "min": "Mín.",
+    "median": "Mediana",
+    "max": "Máx.",
+    "listings": "Anúncios",
+    "price": "Preço",
+    "seller": "Vendedor",
+    "age": "Anunciado",
+    "unknownSeller": "desconhecido",
+    "openTrade": "Abrir trocas",
+    "column": {
+      "seller": "Vendedor",
+      "item_level": "Nível do item",
+      "stock": "Estoque",
+      "listed": "Anunciado"
+    },
+    "whisper": "Sussurrar",
+    "copyWhisper": "Copiar sussurro para {{seller}}",
+    "whisperCopied": "Sussurro copiado",
+    "whisperCopiedHelp": "Cole no chat do jogo com Ctrl+V.",
+    "sellerCount_one": "{{count}} anúncio deste vendedor",
+    "sellerCount_many": "{{count}} anúncios deste vendedor",
+    "sellerCount_other": "{{count}} anúncios deste vendedor"
+  },
+  "age": {
+    "now": "agora mesmo"
+  },
+  "currency": {
+    "divine": "div",
+    "exalted": "ex",
+    "chaos": "caos",
+    "gold": "ouro"
+  },
+  "errors": {
+    "parse": "Não foi possível ler o item",
+    "trade": "O site de trocas retornou um erro",
+    "rate_limited": "Limite de requisições do site de trocas",
+    "config": "Problema nas configurações",
+    "platform": "Erro de plataforma",
+    "no_item": "Nenhum item na área de transferência",
+    "internal": "Algo deu errado",
+    "commandFailed": "A ação falhou",
+    "retryIn_one": "Tentar de novo em {{count}} segundo",
+    "retryIn_many": "Tentar de novo em {{count}} segundos",
+    "retryIn_other": "Tentar de novo em {{count}} segundos"
+  },
+  "settings": {
+    "title": "Configurações",
+    "tabs": {
+      "general": "Geral",
+      "hotkeys": "Atalhos",
+      "trade": "Trocas",
+      "overlay": "Overlay",
+      "platform": "Plataforma",
+      "waystones": "Pedras-guia",
+      "ingame": "No jogo"
+    },
+    "language": "Idioma",
+    "theme": "Tema",
+    "startMinimised": "Iniciar minimizado na bandeja",
+    "checkUpdates": "Verificar atualizações automaticamente",
+    "checkUpdatesHelp": "Procura uma nova versão logo após iniciar e uma vez por dia. Nada é baixado até você escolher instalar.",
+    "source": "Fonte de preços",
+    "leagueAuto": "Detectar a liga automaticamente",
+    "league": "Liga",
+    "leaguesFailed": "Não foi possível carregar as ligas: {{message}}",
+    "sellers": "Vendedores padrão",
+    "widenPct": "Ampliar intervalos dos atributos (%)",
+    "enableAllStats": "Ativar todos os atributos por padrão",
+    "contact": "E-mail de contato",
+    "contactHelp": "Opcional. Adicionado ao User-Agent para que a GGG possa contatar você se algo der errado.",
+    "autoHide": "Atraso para ocultar (ms)",
+    "opacity": "Opacidade (0,1–1)",
+    "side": "Posição",
+    "backend": "Backend da plataforma",
+    "backendHelp": "Deixe no automático, a menos que o diagnóstico recomende outra opção. Vale após reiniciar.",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saved": "Configurações salvas",
+    "discard": "Descartar alterações",
+    "saveFailed": "Não foi possível salvar: {{message}}",
+    "loadFailed": "Não foi possível carregar as configurações.",
+    "fixErrors": "Corrija os campos destacados antes de salvar.",
+    "externalChange": "As configurações foram alteradas em outro lugar.",
+    "reload": "Carregar a mais recente",
+    "listingCount": "Anúncios a buscar",
+    "convertPrices": "Comparar preços entre moedas",
+    "convertPricesHelp": "Busca as cotações de moedas no poe2scout para que anúncios em exalted, chaos e divine sejam contados juntos e cada um mostre seu valor em divine ou exalted.",
+    "groupBySeller": "Agrupar anúncios por vendedor",
+    "listingColumns": "Colunas dos anúncios",
+    "rememberFilters": "Lembrar a seleção de atributos por tipo de item",
+    "rememberFiltersHelp": "O próximo anel, arco etc. começa com os atributos que você deixou ativados ou desativados na última busca desse tipo.",
+    "forgetFilters": "Esquecer seleções lembradas",
+    "forgotFilters": "Esquecido.",
+    "autostart": "Iniciar o Divvy quando eu fizer login",
+    "scale": "Tamanho do painel",
+    "backdropDim": "Fundo atrás do painel",
+    "closePinnedOnGameFocus": "Fechar um painel fixado quando eu clicar de volta no jogo",
+    "readyNotice": "Mostrar um aviso sobre o jogo quando o Divvy o detectar",
+    "itemLinks": "Links do item no painel",
+    "results": "Preços e anúncios"
+  },
+  "theme": {
+    "system": "Sistema",
+    "dark": "Escuro",
+    "light": "Claro"
+  },
+  "side": {
+    "cursor": "Ao lado do cursor",
+    "left": "Borda esquerda",
+    "right": "Borda direita",
+    "last": "Última posição"
+  },
+  "backend": {
+    "auto": "Automático",
+    "windows": "Windows",
+    "macos": "macOS",
+    "x11": "X11 / XWayland",
+    "wayland": "Wayland (nativo)",
+    "fake": "Simulado (testes)"
+  },
+  "hotkeys": {
+    "help": "Clique em um atalho e pressione a nova combinação de teclas. Esc cancela e Limpar o remove. Pressionar um atalho de novo fecha a janela que ele abriu.",
+    "price_check": "Consulta de preço",
+    "price_check_pinned": "Consulta de preço (fixada)",
+    "open_settings": "Abrir configurações",
+    "pressKeys": "Pressione as teclas…",
+    "notSet": "Não definido",
+    "clear": "Limpar",
+    "clearAria": "Limpar o atalho de {{action}}",
+    "needsModifier": "Adicione Ctrl, Alt, Shift ou Meta (só as teclas F funcionam sozinhas).",
+    "rebindFailed": "Não foi possível definir o atalho: {{message}}",
+    "advancedCopy": "Cópia avançada de itens",
+    "advancedCopyHelp": "Usa Ctrl+Alt+C para incluir os níveis e intervalos dos modificadores.",
+    "open_trade": "Abrir no site de trocas"
+  },
+  "validation": {
+    "widen": "Insira um valor entre 0 e 100.",
+    "email": "Insira um e-mail válido ou deixe em branco.",
+    "league": "Escolha uma liga ou ative a detecção automática.",
+    "autoHide": "Insira um número inteiro entre 0 e 10000 (0 desativa a ocultação).",
+    "opacity": "Insira um valor entre 0,1 e 1.",
+    "hotkeyClash": "Este atalho já é usado por outra ação.",
+    "poesessid": "Use apenas letras e dígitos."
+  },
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "version": "Versão",
+    "os": "SO",
+    "backend": "Backend",
+    "dataVersion": "Dados do jogo",
+    "league": "Liga",
+    "settingsPath": "Arquivo de configurações",
+    "logPath": "Arquivo de log",
+    "capabilities": "Recursos",
+    "supported": "compatível",
+    "unsupported": "incompatível",
+    "missingPermissions": "Permissões ausentes",
+    "recentErrors": "Erros recentes",
+    "noErrors": "Nenhum erro registrado.",
+    "copyReport": "Copiar relatório",
+    "copied": "Relatório copiado para a área de transferência",
+    "copyFailed": "Não foi possível acessar a área de transferência",
+    "loadFailed": "Não foi possível carregar o diagnóstico.",
+    "onboardingLink": "Abrir o guia de configuração"
+  },
+  "capability": {
+    "window_tracking": "Rastreamento da janela do jogo",
+    "overlay_always_on_top": "Overlay sempre visível",
+    "overlay_click_through": "Overlay transparente a cliques",
+    "global_hotkeys": "Atalhos globais",
+    "passive_hook": "Captura passiva de entrada",
+    "keystroke_injection": "Injeção de teclas (copiar item)",
+    "clipboard": "Acesso à área de transferência"
+  },
+  "guidance": {
+    "accessibility": "macOS: abra Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e ative o Divvy. Isso é necessário para os atalhos e para copiar itens.",
+    "screenRecording": "macOS: abra Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e ative o Divvy para que ele encontre a janela do jogo. Depois, reinicie o Divvy.",
+    "wayland": "Modo Wayland nativo: o Divvy atribui os atalhos sozinho no Hyprland, sway e Wayfire, e o KDE pede que você os confirme; em outros compositores, atribua você mesmo o divvy --trigger. O overlay cobre o monitor do jogo em vez de acompanhar a janela do jogo, e a injeção de teclas pode não estar disponível. Use X11/XWayland se o seu compositor permitir.",
+    "gnome": "O GNOME não oferece os recursos do Wayland de que o Divvy precisa, então ele roda via XWayland (X11) nesse caso. Rode o jogo no XWayland também.",
+    "generic": "Permissão ausente: {{permission}}"
+  },
+  "tray": {
+    "priceCheck": "Consulta de preço (fixada)",
+    "settings": "Configurações…",
+    "diagnostics": "Diagnóstico",
+    "quit": "Sair do Divvy",
+    "tooltip": "Divvy"
+  },
+  "onboarding": {
+    "title": "Configurar o Divvy",
+    "intro": "Alguns passos específicos da sua plataforma para que as consultas de preço funcionem sem problemas. Você pode voltar aqui a qualquer momento pelo Diagnóstico.",
+    "stepsHeading": "Configuração para {{platform}}",
+    "loadFailed": "Não foi possível verificar as permissões.",
+    "required": "obrigatória",
+    "optional": "opcional",
+    "granted": "Concedida",
+    "notGranted": "Não concedida",
+    "openSettings": "Abrir Ajustes do Sistema",
+    "relaunch": "O macOS aplica esta permissão depois que o Divvy é reiniciado. Feche e abra o Divvy novamente depois de ativá-la.",
+    "requestFailed": "Não foi possível abrir os Ajustes do Sistema: {{message}}",
+    "details": "Detalhes técnicos",
+    "blockedHint": "Algumas permissões obrigatórias ainda estão faltando. O Divvy continuará funcionando com recursos reduzidos.",
+    "continueWithout": "Continuar sem elas",
+    "done": "Concluído",
+    "saveFailed": "Não foi possível salvar: {{message}}",
+    "permission": {
+      "accessibility": {
+        "name": "Acessibilidade",
+        "body": "O Divvy pressiona o atalho de copiar do jogo por você quando você usa o atalho de consulta de preço. O macOS exige acesso de Acessibilidade para isso."
+      },
+      "screen_recording": {
+        "name": "Gravação de Tela",
+        "body": "Permite que o Divvy leia os títulos das janelas para encontrar a janela do Path of Exile 2 com confiabilidade. O Divvy nunca captura a sua tela."
+      },
+      "input_monitoring": {
+        "name": "Monitoramento de Entrada",
+        "body": "Permite que o Divvy feche o overlay com Esc e reaja a Ctrl+rolagem enquanto o jogo está em foco."
+      },
+      "unknown": "Permissão: {{kind}}"
+    },
+    "windows": {
+      "windowedTitle": "Use o modo janela ou tela cheia sem bordas",
+      "windowedBody": "O overlay não consegue aparecer sobre a tela cheia exclusiva. Nas opções gráficas do jogo, escolha Janela ou Tela cheia em janela (sem bordas).",
+      "elevatedTitle": "O jogo está rodando como administrador?",
+      "elevatedBody": "O Windows bloqueia atalhos e teclas simuladas de um app comum para um app com privilégios elevados (UIPI). Se o jogo roda como administrador, rode o Divvy como administrador também."
+    },
+    "x11": {
+      "title": "Nenhuma configuração extra necessária",
+      "body": "O X11 oferece tudo de que o Divvy precisa: atalhos globais, rastreamento de janela e um overlay sobre o jogo."
+    },
+    "gnome": {
+      "title": "GNOME: apenas X11/XWayland",
+      "x11Body": "O GNOME não oferece os recursos do Wayland de que o Divvy precisa, então aqui o Divvy roda via XWayland. Rode o jogo no XWayland também (o padrão no Proton e no Wine).",
+      "waylandBody": "O GNOME não tem layer-shell, então no modo Wayland nativo o overlay não consegue ficar sobre o jogo. Mude o backend para X11 / XWayland nas Configurações."
+    },
+    "wayland": {
+      "degradedTitle": "O modo Wayland nativo tem limitações",
+      "degradedBody": "O Wayland isola os apps uns dos outros, então alguns recursos funcionam de outro jeito:",
+      "portal": "O Divvy vincula os próprios atalhos no Hyprland, no sway e no Wayfire (com o plugin ipc dele), só enquanto o jogo está em foco; o KDE e o GNOME pedem para você confirmá-los pelo portal GlobalShortcuts.",
+      "layerShell": "O overlay cobre o monitor em que o jogo está, pois o Wayland não deixa o Divvy ver onde fica a janela do jogo.",
+      "noTracking": "O Divvy não consegue ouvir as teclas enviadas ao jogo, então o Esc fecha o overlay quando ele está em foco (um overlay não fixado recebe o foco na hora).",
+      "triggerTitle": "Se os atalhos não funcionarem",
+      "triggerBody": "Em outros compositores, adicione um atalho de teclado que execute divvy --trigger: ele consulta o preço do item sob o cursor no Divvy em execução.",
+      "pinnedHint": "Adicione --pinned para uma consulta de preço fixada; divvy --settings abre as configurações.",
+      "example": {
+        "niri": "niri",
+        "labwc": "labwc (rc.xml)",
+        "kde": "KDE (comando de atalho personalizado)"
+      }
+    }
+  },
+  "dim": {
+    "none": "Nenhum",
+    "light": "Leve",
+    "medium": "Médio",
+    "strong": "Forte"
+  },
+  "links": {
+    "label": "Pesquisar este item",
+    "poe2db": "poe2db",
+    "wiki": "Wiki",
+    "craft_of_exile": "Craft of Exile"
+  },
+  "waystone": {
+    "heading": "Modificadores da pedra-guia",
+    "help": "Escolha como cada modificador é marcado ao consultar o preço de uma pedra-guia.",
+    "editFlags": "Editar marcações",
+    "markAs": "Marcar “{{mod}}” como {{flag}}",
+    "flagFor": "Marcação de {{mod}}",
+    "flag": {
+      "danger": "Perigo",
+      "warn": "Alerta",
+      "good": "Bom",
+      "ignore": "Ignorar"
+    },
+    "verdict": {
+      "danger_one": "Não faça: {{count}} modificador perigoso",
+      "danger_many": "Não faça: {{count}} modificadores perigosos",
+      "danger_other": "Não faça: {{count}} modificadores perigosos",
+      "warn_one": "Faça com cuidado: {{count}} alerta",
+      "warn_many": "Faça com cuidado: {{count}} alertas",
+      "warn_other": "Faça com cuidado: {{count}} alertas",
+      "good_one": "Vale a pena: {{count}} modificador desejado",
+      "good_many": "Vale a pena: {{count}} modificadores desejados",
+      "good_other": "Vale a pena: {{count}} modificadores desejados",
+      "clear": "Nenhum modificador marcado"
+    },
+    "summary": "{{danger}} perigo · {{warn}} alerta · {{good}} bom",
+    "count": {
+      "danger_one": "{{count}} perigo",
+      "danger_many": "{{count}} perigo",
+      "danger_other": "{{count}} perigo",
+      "warn_one": "{{count}} alerta",
+      "warn_many": "{{count}} alertas",
+      "warn_other": "{{count}} alertas",
+      "good_one": "{{count}} bom",
+      "good_many": "{{count}} bons",
+      "good_other": "{{count}} bons"
+    },
+    "preset": "Predefinição",
+    "presets": {
+      "dangers": "Perigos comuns",
+      "clear": "Limpar todas as marcações"
+    },
+    "search": "Buscar modificadores da pedra-guia",
+    "searchPlaceholder": "Buscar entre {{count}} modificadores da pedra-guia",
+    "group": {
+      "player": "Penalidades do jogador",
+      "monster": "Monstros",
+      "area": "Área e recompensas",
+      "other": "Outros modificadores marcados"
+    },
+    "footnote": "Os modificadores vêm dos dados do jogo do Divvy; # representa o valor rolado. Os modificadores que você marcar no painel também aparecem aqui."
+  },
+  "resultsLayout": {
+    "below": "Abaixo dos filtros",
+    "left": "À esquerda dos filtros",
+    "right": "À direita dos filtros",
+    "auto": "Ao lado dos filtros em itens com muitos atributos"
+  },
+  "ingame": {
+    "chat": "Comandos de chat",
+    "chatHelp": "Cada atalho abre o chat, cola o comando e o envia, enquanto o Path of Exile 2 está em foco.",
+    "commandText": "Comando {{n}}",
+    "commandHotkey": "Atalho do comando {{n}}",
+    "send": "Enviar",
+    "addCommand": "Adicionar comando",
+    "placeholders": "Marcadores",
+    "placeholderLast": "O último jogador para quem você sussurrou ou que sussurrou para você.",
+    "placeholderArea": "Sua área atual.",
+    "placeholderChain": "Envia várias linhas com uma tecla, por ex. {{example}}",
+    "gameLog": "Arquivo de log do jogo (Client.txt)",
+    "gameLogAuto": "Encontrar automaticamente",
+    "gameLogFound": "Lendo {{path}}",
+    "gameLogMissing": "Nenhum log do jogo encontrado. @area precisa dele; @last ainda funciona uma vez por comando, pela tecla de resposta do jogo (Ctrl+Enter).",
+    "stash": "Buscas no baú",
+    "stashHelp": "Cada atalho preenche a caixa de busca do baú ou do vendedor (Ctrl+F) com o seu texto.",
+    "searchText": "Busca {{n}}",
+    "searchHotkey": "Atalho da busca {{n}}",
+    "addSearch": "Adicionar busca",
+    "remove": "Remover {{what}}",
+    "ctrlScroll": "Trocar de aba do baú com Ctrl + roda do mouse",
+    "ctrlScrollHelp": "Cada passo da roda sobre o jogo pressiona uma vez a seta para a esquerda ou para a direita. Vale após reiniciar o Divvy."
+  }
+}

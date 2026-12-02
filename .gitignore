@@ -1,0 +1,15 @@
+/target
+target/
+node_modules/
+web/dist/
+coverage/
+.idea/
+.DS_Store
+/.claude/
+*.tsbuildinfo
+*.AppImage
+# Windows resources linked into cmd/divvy by `go run ./cmd/release package windows` (removed after the build).
+*.syso
+
+# Task (Taskfile.yml) checksums
+.task/

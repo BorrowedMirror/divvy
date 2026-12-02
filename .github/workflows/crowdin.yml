@@ -1,0 +1,75 @@
+name: Crowdin
+
+on:
+  push:
+    branches: [master]
+    paths: ["web/src/i18n/locales/en/translation.json"]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crowdin
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync translations
+    # Requires the secrets CROWDIN_PROJECT_ID and CROWDIN_PERSONAL_TOKEN in the Automation environment.
+    if: github.repository_owner == 'BorrowedMirror'
+    runs-on: ubuntu-latest
+    # Credentials as in data-refresh: the bot token pushes and opens the PR.
+    environment: Automation
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - name: Check the Crowdin secrets are set
+        id: secrets
+        env:
+          PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          if [ -n "$PROJECT_ID" ] && [ -n "$TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping the Crowdin sync: CROWDIN_PROJECT_ID and CROWDIN_PERSONAL_TOKEN are not set."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.secrets.outputs.configured == 'true'
+        with:
+          # The bot token (below) pushes the branch; a persisted GITHUB_TOKEN would override it.
+          persist-credentials: false
+      - name: Mint a BorrowedMirror Bot token
+        if: steps.secrets.outputs.configured == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Upload sources and download translations
+        if: steps.secrets.outputs.configured == 'true'
+        uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a # v3.6.0
+        with:
+          config: .crowdin.yml
+          upload_sources: true
+          upload_translations: false
+          download_translations: true
+          create_pull_request: true
+          localization_branch_name: i18n/crowdin
+          commit_message: "l10n(web): update translations from crowdin"
+          pull_request_title: "l10n(web): update translations from crowdin"
+          pull_request_body: "Automated translation sync from Crowdin. The i18n completeness tests in `web/src/i18n/i18n.test.ts` must pass before merging."
+          pull_request_base_branch_name: master
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}

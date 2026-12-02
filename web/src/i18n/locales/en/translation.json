@@ -1,0 +1,435 @@
+{
+  "update": {
+    "title": "App update",
+    "available": "Divvy {{version}} is available.",
+    "notes": "What's new",
+    "later": "Later",
+    "install": "Install and restart",
+    "installing": "Installing…"
+  },
+  "common": {
+    "loading": "Loading…",
+    "dismiss": "Dismiss"
+  },
+  "overlay": {
+    "title": "Price check",
+    "empty": "Hover an item in game and press {{hotkey}} to price check it.",
+    "openSettings": "Open settings",
+    "pin": "Pin overlay",
+    "unpin": "Unpin overlay",
+    "close": "Close overlay",
+    "league": "League",
+    "widen": "Widen ±%",
+    "widenAria": "Widen stat ranges by percent",
+    "status": "Sellers",
+    "stats": "Stats",
+    "misc": "Item properties",
+    "itemValue": "on item: {{value}}",
+    "min": "min",
+    "max": "max",
+    "statMin": "Minimum for {{stat}}",
+    "statMax": "Maximum for {{stat}}",
+    "search": "Search",
+    "loading": "Searching…",
+    "tierTitle": "Mod tier {{tier}} (1 is the best roll range)",
+    "possibleUniques": "Possible uniques",
+    "unidentifiedBase": "Unidentified",
+    "dragHint": "Drag to move the panel",
+    "source": {
+      "explicit": "explicit",
+      "implicit": "implicit",
+      "augment": "augment",
+      "enchant": "enchant",
+      "fractured": "fractured",
+      "crafted": "crafted",
+      "pseudo": "pseudo",
+      "sanctified": "sanctified",
+      "desecrated": "desecrated",
+      "skill": "skill"
+    }
+  },
+  "notice": {
+    "ready": "Ready and running in the background"
+  },
+  "item": {
+    "rarityLabel": "Rarity:",
+    "ilvl": "ilvl {{value}}",
+    "quality": "{{value}}% quality",
+    "gemLevel": "level {{value}}",
+    "waystoneTier": "tier {{value}}",
+    "stack": "{{current}}/{{max}}",
+    "corrupted": "Corrupted",
+    "unidentified": "Unidentified"
+  },
+  "rarity": {
+    "normal": "Normal",
+    "magic": "Magic",
+    "rare": "Rare",
+    "unique": "Unique",
+    "currency": "Currency",
+    "gem": "Gem",
+    "other": "Other"
+  },
+  "misc": {
+    "item_level": "Item level",
+    "quality": "Quality",
+    "gem_level": "Gem level",
+    "waystone_tier": "Waystone tier",
+    "sockets": "Sockets",
+    "corrupted": "Corrupted",
+    "any": "Any",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "status": {
+    "securable": "Instant",
+    "online": "Online",
+    "any": "Any"
+  },
+  "source": {
+    "trade": "Trade site",
+    "poe_ninja": "poe.ninja",
+    "poe2_scout": "poe2scout"
+  },
+  "results": {
+    "heading": "Prices · {{source}}",
+    "total_one": "{{count}} listing",
+    "total_other": "{{count}} listings",
+    "empty": "No listings match these filters. Try disabling some stats or widening the ranges.",
+    "min": "Min",
+    "median": "Median",
+    "max": "Max",
+    "listings": "Listings",
+    "price": "Price",
+    "seller": "Seller",
+    "age": "Listed",
+    "unknownSeller": "unknown",
+    "openTrade": "Open trade",
+    "column": {
+      "seller": "Seller",
+      "item_level": "Item level",
+      "stock": "Stock",
+      "listed": "Listed"
+    },
+    "whisper": "Whisper",
+    "copyWhisper": "Copy whisper to {{seller}}",
+    "whisperCopied": "Whisper copied",
+    "whisperCopiedHelp": "Paste it into the game chat with Ctrl+V.",
+    "sellerCount_one": "{{count}} listing from this seller",
+    "sellerCount_other": "{{count}} listings from this seller"
+  },
+  "age": {
+    "now": "just now"
+  },
+  "currency": {
+    "divine": "div",
+    "exalted": "ex",
+    "chaos": "chaos",
+    "gold": "gold"
+  },
+  "errors": {
+    "parse": "Couldn't read that item",
+    "trade": "The trade site returned an error",
+    "rate_limited": "Rate limited by the trade site",
+    "config": "Settings problem",
+    "platform": "Platform error",
+    "no_item": "No item on the clipboard",
+    "internal": "Something went wrong",
+    "commandFailed": "That action failed",
+    "retryIn_one": "Retry in {{count}} second",
+    "retryIn_other": "Retry in {{count}} seconds"
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "hotkeys": "Hotkeys",
+      "trade": "Trade",
+      "overlay": "Overlay",
+      "platform": "Platform",
+      "waystones": "Waystones",
+      "ingame": "In game"
+    },
+    "language": "Language",
+    "theme": "Theme",
+    "startMinimised": "Start minimised to tray",
+    "checkUpdates": "Check for updates automatically",
+    "checkUpdatesHelp": "Looks for a new release shortly after start and once a day. Nothing is downloaded until you choose to install.",
+    "source": "Price source",
+    "leagueAuto": "Detect league automatically",
+    "league": "League",
+    "leaguesFailed": "Couldn't load leagues: {{message}}",
+    "sellers": "Default sellers",
+    "widenPct": "Widen stat ranges (%)",
+    "enableAllStats": "Enable all stats by default",
+    "contact": "Contact e-mail",
+    "contactHelp": "Optional. Added to the User-Agent so GGG can reach you if something misbehaves.",
+    "autoHide": "Auto-hide delay (ms)",
+    "opacity": "Opacity (0.1–1)",
+    "side": "Position",
+    "backend": "Platform backend",
+    "backendHelp": "Leave on automatic unless diagnostics recommends otherwise. Takes effect after a restart.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Settings saved",
+    "discard": "Discard changes",
+    "saveFailed": "Couldn't save: {{message}}",
+    "loadFailed": "Couldn't load settings.",
+    "fixErrors": "Fix the highlighted fields before saving.",
+    "externalChange": "Settings were changed elsewhere.",
+    "reload": "Load latest",
+    "listingCount": "Listings to fetch",
+    "convertPrices": "Compare prices across currencies",
+    "convertPricesHelp": "Fetches currency rates from poe2scout so listings in exalted, chaos and divine count together and each shows its divine or exalted value.",
+    "groupBySeller": "Group listings by seller",
+    "listingColumns": "Listing columns",
+    "rememberFilters": "Remember stat choices per item type",
+    "rememberFiltersHelp": "The next ring, bow and so on starts with the stats you had on or off when you last searched one.",
+    "forgetFilters": "Forget remembered choices",
+    "forgotFilters": "Forgotten.",
+    "autostart": "Start Divvy when I log in",
+    "scale": "Panel size",
+    "backdropDim": "Backdrop behind the panel",
+    "closePinnedOnGameFocus": "Close a pinned panel when I click back into the game",
+    "readyNotice": "Show a notice over the game when Divvy finds it",
+    "itemLinks": "Item links in the panel",
+    "results": "Prices and listings"
+  },
+  "theme": {
+    "system": "System",
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "side": {
+    "cursor": "Next to cursor",
+    "left": "Left edge",
+    "right": "Right edge",
+    "last": "Last position"
+  },
+  "backend": {
+    "auto": "Automatic",
+    "windows": "Windows",
+    "macos": "macOS",
+    "x11": "X11 / XWayland",
+    "wayland": "Wayland (native)",
+    "fake": "Fake (testing)"
+  },
+  "hotkeys": {
+    "help": "Click a shortcut, then press the new key combination. Esc cancels, Clear removes it. Pressing a shortcut again closes the window it opened.",
+    "price_check": "Price check",
+    "price_check_pinned": "Price check (pinned)",
+    "open_settings": "Open settings",
+    "pressKeys": "Press keys…",
+    "notSet": "Not set",
+    "clear": "Clear",
+    "clearAria": "Clear the {{action}} shortcut",
+    "needsModifier": "Add Ctrl, Alt, Shift or Meta (only F-keys work alone).",
+    "rebindFailed": "Couldn't bind that shortcut: {{message}}",
+    "advancedCopy": "Advanced item copy",
+    "advancedCopyHelp": "Uses Ctrl+Alt+C so mod tiers and ranges are available.",
+    "open_trade": "Open on trade site"
+  },
+  "validation": {
+    "widen": "Enter a value between 0 and 100.",
+    "email": "Enter a valid e-mail address or leave it empty.",
+    "league": "Choose a league or turn on automatic detection.",
+    "autoHide": "Enter a whole number between 0 and 10000 (0 disables auto-hide).",
+    "opacity": "Enter a value between 0.1 and 1.",
+    "hotkeyClash": "This shortcut is already used by another action.",
+    "poesessid": "Use only letters and digits."
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "version": "Version",
+    "os": "OS",
+    "backend": "Backend",
+    "dataVersion": "Game data",
+    "league": "League",
+    "settingsPath": "Settings file",
+    "logPath": "Log file",
+    "capabilities": "Capabilities",
+    "supported": "supported",
+    "unsupported": "not supported",
+    "missingPermissions": "Missing permissions",
+    "recentErrors": "Recent errors",
+    "noErrors": "No errors recorded.",
+    "copyReport": "Copy report",
+    "copied": "Report copied to clipboard",
+    "copyFailed": "Couldn't access the clipboard",
+    "loadFailed": "Couldn't load diagnostics.",
+    "onboardingLink": "Open the setup guide"
+  },
+  "capability": {
+    "window_tracking": "Game window tracking",
+    "overlay_always_on_top": "Overlay stays on top",
+    "overlay_click_through": "Click-through overlay",
+    "global_hotkeys": "Global hotkeys",
+    "passive_hook": "Passive input hook",
+    "keystroke_injection": "Keystroke injection (copy item)",
+    "clipboard": "Clipboard access"
+  },
+  "guidance": {
+    "accessibility": "macOS: open System Settings → Privacy & Security → Accessibility and enable Divvy. This is needed for hotkeys and copying items.",
+    "screenRecording": "macOS: open System Settings → Privacy & Security → Screen Recording and enable Divvy so it can find the game window. Restart Divvy afterwards.",
+    "wayland": "Wayland-native mode: Divvy binds the hotkeys itself on Hyprland, sway and Wayfire, and KDE asks you to confirm them; on other compositors, bind divvy --trigger yourself. The overlay covers the game's monitor rather than following the game window, and keystroke injection may be unavailable. Use X11/XWayland if your compositor allows it.",
+    "gnome": "GNOME does not support the Wayland features Divvy needs, so it runs through XWayland (X11) there. Run the game under XWayland too.",
+    "generic": "Missing permission: {{permission}}"
+  },
+  "tray": {
+    "priceCheck": "Price check (pinned)",
+    "settings": "Settings…",
+    "diagnostics": "Diagnostics",
+    "quit": "Quit Divvy",
+    "tooltip": "Divvy"
+  },
+  "onboarding": {
+    "title": "Set up Divvy",
+    "intro": "A few platform-specific steps so price checks work smoothly. You can come back here any time from Diagnostics.",
+    "stepsHeading": "Setup for {{platform}}",
+    "loadFailed": "Couldn't check permissions.",
+    "required": "required",
+    "optional": "optional",
+    "granted": "Granted",
+    "notGranted": "Not granted",
+    "openSettings": "Open System Settings",
+    "relaunch": "macOS applies this permission after Divvy restarts. Quit and reopen Divvy once you've enabled it.",
+    "requestFailed": "Couldn't open System Settings: {{message}}",
+    "details": "Technical details",
+    "blockedHint": "Some required permissions are still missing. Divvy will keep working with reduced features.",
+    "continueWithout": "Continue without",
+    "done": "Done",
+    "saveFailed": "Couldn't save: {{message}}",
+    "permission": {
+      "accessibility": {
+        "name": "Accessibility",
+        "body": "Divvy presses the game's copy shortcut for you when you hit the price-check hotkey. macOS requires Accessibility access for that."
+      },
+      "screen_recording": {
+        "name": "Screen Recording",
+        "body": "Lets Divvy read window titles so it can find the Path of Exile 2 window reliably. Divvy never captures your screen."
+      },
+      "input_monitoring": {
+        "name": "Input Monitoring",
+        "body": "Lets Divvy close the overlay with Esc and react to Ctrl+scroll while the game has focus."
+      },
+      "unknown": "Permission: {{kind}}"
+    },
+    "windows": {
+      "windowedTitle": "Use windowed or borderless fullscreen",
+      "windowedBody": "The overlay can't appear above exclusive fullscreen. In the game's graphics options pick Windowed or Windowed Fullscreen (borderless).",
+      "elevatedTitle": "Running the game as administrator?",
+      "elevatedBody": "Windows blocks hotkeys and simulated keystrokes from a normal app to an elevated one (UIPI). If the game runs as administrator, run Divvy as administrator too."
+    },
+    "x11": {
+      "title": "No extra setup needed",
+      "body": "X11 supports everything Divvy needs: global hotkeys, window tracking and an overlay above the game."
+    },
+    "gnome": {
+      "title": "GNOME: X11/XWayland only",
+      "x11Body": "GNOME lacks the Wayland features Divvy needs, so Divvy runs through XWayland here. Run the game under XWayland too (the default for Proton and Wine).",
+      "waylandBody": "GNOME has no layer-shell, so in Wayland-native mode the overlay can't stay above the game. Switch the backend to X11 / XWayland in Settings."
+    },
+    "wayland": {
+      "degradedTitle": "Wayland-native mode has limits",
+      "degradedBody": "Wayland keeps apps isolated from each other, so some features work differently:",
+      "portal": "Divvy binds its hotkeys itself on Hyprland, sway and Wayfire (with its ipc plugin), only while the game has focus; KDE and GNOME ask you to confirm them through the GlobalShortcuts portal.",
+      "layerShell": "The overlay covers the monitor the game is on, as Wayland doesn't let Divvy see where the game window is.",
+      "noTracking": "Divvy can't hear keys sent to the game, so Esc closes the overlay once it has focus (an unpinned overlay takes it straight away).",
+      "triggerTitle": "If the hotkeys don't work",
+      "triggerBody": "On other compositors, add a keyboard shortcut that runs divvy --trigger: it price-checks the item under the cursor in the running Divvy.",
+      "pinnedHint": "Add --pinned for a pinned price check; divvy --settings opens the settings.",
+      "example": {
+        "niri": "niri",
+        "labwc": "labwc (rc.xml)",
+        "kde": "KDE (custom shortcut command)"
+      }
+    }
+  },
+  "dim": {
+    "none": "None",
+    "light": "Light",
+    "medium": "Medium",
+    "strong": "Strong"
+  },
+  "links": {
+    "label": "Look up this item",
+    "poe2db": "poe2db",
+    "wiki": "Wiki",
+    "craft_of_exile": "Craft of Exile"
+  },
+  "waystone": {
+    "heading": "Waystone mods",
+    "help": "Choose how each mod is flagged when you price-check a waystone.",
+    "editFlags": "Edit flags",
+    "markAs": "Flag “{{mod}}” as {{flag}}",
+    "flagFor": "Flag for {{mod}}",
+    "flag": {
+      "danger": "Danger",
+      "warn": "Warn",
+      "good": "Good",
+      "ignore": "Ignore"
+    },
+    "verdict": {
+      "danger_one": "Don't run: {{count}} dangerous mod",
+      "danger_other": "Don't run: {{count}} dangerous mods",
+      "warn_one": "Run with care: {{count}} warning",
+      "warn_other": "Run with care: {{count}} warnings",
+      "good_one": "Worth running: {{count}} wanted mod",
+      "good_other": "Worth running: {{count}} wanted mods",
+      "clear": "No flagged mods"
+    },
+    "summary": "{{danger}} danger · {{warn}} warn · {{good}} good",
+    "count": {
+      "danger_one": "{{count}} danger",
+      "danger_other": "{{count}} danger",
+      "warn_one": "{{count}} warn",
+      "warn_other": "{{count}} warn",
+      "good_one": "{{count}} good",
+      "good_other": "{{count}} good"
+    },
+    "preset": "Preset",
+    "presets": {
+      "dangers": "Common dangers",
+      "clear": "Clear all flags"
+    },
+    "search": "Search waystone mods",
+    "searchPlaceholder": "Search {{count}} waystone mods",
+    "group": {
+      "player": "Player penalties",
+      "monster": "Monsters",
+      "area": "Area and rewards",
+      "other": "Other flagged mods"
+    },
+    "footnote": "Mods come from Divvy's game data; # stands for the rolled value. Mods you flag from the panel appear here too."
+  },
+  "resultsLayout": {
+    "below": "Below the filters",
+    "left": "Left of the filters",
+    "right": "Right of the filters",
+    "auto": "Beside the filters for items with many stats"
+  },
+  "ingame": {
+    "chat": "Chat commands",
+    "chatHelp": "Each hotkey opens the chat, pastes the command and sends it, while Path of Exile 2 has focus.",
+    "commandText": "Command {{n}}",
+    "commandHotkey": "Command {{n}} hotkey",
+    "send": "Send",
+    "addCommand": "Add command",
+    "placeholders": "Placeholders",
+    "placeholderLast": "The last player you whispered or who whispered you.",
+    "placeholderArea": "Your current area.",
+    "placeholderChain": "Sends several lines with one key press, e.g. {{example}}",
+    "gameLog": "Game log file (Client.txt)",
+    "gameLogAuto": "Find automatically",
+    "gameLogFound": "Reading {{path}}",
+    "gameLogMissing": "No game log found. @area needs it; @last still works once per command, through the game's reply key (Ctrl+Enter).",
+    "stash": "Stash searches",
+    "stashHelp": "Each hotkey fills the stash or vendor search box (Ctrl+F) with its text.",
+    "searchText": "Search {{n}}",
+    "searchHotkey": "Search {{n}} hotkey",
+    "addSearch": "Add search",
+    "remove": "Remove {{what}}",
+    "ctrlScroll": "Switch stash tabs with Ctrl + mouse wheel",
+    "ctrlScrollHelp": "Each wheel step over the game presses the Left or Right arrow key once, with Ctrl still held. Takes effect after restarting Divvy (it needs a mouse hook, which adds a little input latency on Windows)."
+  }
+}

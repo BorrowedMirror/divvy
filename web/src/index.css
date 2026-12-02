@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+/* Design tokens. Dark is the default (game-adjacent); light via data-theme or system preference. */
+:root {
+  color-scheme: dark;
+  --k-bg: #0f0e0c;
+  --k-surface: #17150f;
+  --k-surface-2: #211e16;
+  --k-surface-3: #2d291e;
+  --k-line: #3a3426;
+  --k-fg: #ece4d0;
+  --k-muted: #9c927c;
+  --k-gold: #c8a45a;
+  --k-gold-bright: #e2c27a;
+  --k-good: #71c075;
+  --k-warn: #ff9a4a;
+  --k-bad: #ff8e80;
+  --k-augment: #6ea0f0;
+  /* In-game rarity colours. */
+  --k-rarity-normal: #c8c8c8;
+  --k-rarity-magic: #8888ff;
+  --k-rarity-rare: #ffff77;
+  --k-rarity-unique: #d27c3a;
+  --k-rarity-currency: #aa9e82;
+  --k-rarity-gem: #1ba29b;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --k-bg: #f6f2e8;
+  --k-surface: #fffdf7;
+  --k-surface-2: #f1ebdc;
+  --k-surface-3: #e5dcc6;
+  --k-line: #d4c8a8;
+  --k-fg: #23201a;
+  --k-muted: #6b6250;
+  --k-gold: #7c5b1d;
+  --k-gold-bright: #664a14;
+  --k-good: #256128;
+  --k-warn: #883b07;
+  --k-bad: #953123;
+  --k-augment: #2f63b8;
+  /* The in-game rarity hues, darkened to read on a light background. */
+  --k-rarity-normal: #5a5a5a;
+  --k-rarity-magic: #4040c8;
+  --k-rarity-rare: #7a6800;
+  --k-rarity-unique: #9a4f14;
+  --k-rarity-currency: #6b6048;
+  --k-rarity-gem: #0b6c67;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+    --k-bg: #f6f2e8;
+    --k-surface: #fffdf7;
+    --k-surface-2: #f1ebdc;
+    --k-surface-3: #e5dcc6;
+    --k-line: #d4c8a8;
+    --k-fg: #23201a;
+    --k-muted: #6b6250;
+    --k-gold: #7c5b1d;
+    --k-gold-bright: #664a14;
+    --k-good: #256128;
+    --k-warn: #883b07;
+    --k-bad: #953123;
+    --k-augment: #2f63b8;
+    /* The in-game rarity hues, darkened to read on a light background. */
+    --k-rarity-normal: #5a5a5a;
+    --k-rarity-magic: #4040c8;
+    --k-rarity-rare: #7a6800;
+    --k-rarity-unique: #9a4f14;
+    --k-rarity-currency: #6b6048;
+    --k-rarity-gem: #0b6c67;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--k-bg);
+  --color-surface: var(--k-surface);
+  --color-surface-2: var(--k-surface-2);
+  --color-surface-3: var(--k-surface-3);
+  --color-line: var(--k-line);
+  --color-fg: var(--k-fg);
+  --color-muted: var(--k-muted);
+  --color-gold: var(--k-gold);
+  --color-gold-bright: var(--k-gold-bright);
+  --color-good: var(--k-good);
+  --color-warn: var(--k-warn);
+  --color-bad: var(--k-bad);
+  --color-augment: var(--k-augment);
+  --color-rarity-normal: var(--k-rarity-normal);
+  --color-rarity-magic: var(--k-rarity-magic);
+  --color-rarity-rare: var(--k-rarity-rare);
+  --color-rarity-unique: var(--k-rarity-unique);
+  --color-rarity-currency: var(--k-rarity-currency);
+  --color-rarity-gem: var(--k-rarity-gem);
+  /* The system's own UI font: Segoe UI on Windows, San Francisco on macOS, the desktop font on
+     Linux. Nothing is bundled, so each platform looks native and every script has glyphs. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background: var(--k-bg);
+  color: var(--k-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Settings window bound over the game: transparent window, dimmed backdrop, top-anchored card. */
+html[data-overlay="1"],
+html[data-overlay="1"] body {
+  background: transparent;
+}
+.k-overlay-close {
+  display: none;
+}
+html[data-overlay="1"] .k-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  /* Top-anchored: switching tabs never moves the header or tabs; only the bottom edge moves. */
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 4vw 4vh;
+  background: rgb(0 0 0 / var(--k-backdrop-dim, 0.6));
+}
+/* The card sizes to the current tab, so nothing scrolls while the screen has room; past the
+   screen height only the inner body scrolls, so a scrollbar never runs over the card's edge. */
+html[data-overlay="1"] .k-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--k-bg);
+  border: 1px solid color-mix(in srgb, var(--k-gold) 35%, transparent);
+  border-radius: 0.75rem;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.7);
+}
+html[data-overlay="1"] .k-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+html[data-overlay="1"] main {
+  min-height: 0;
+}
+html[data-overlay="1"] [data-testid="settings-root"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 0;
+}
+html[data-overlay="1"] .k-overlay-close {
+  display: block;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  color: var(--k-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  z-index: 10;
+}
+html[data-overlay="1"] .k-overlay-close:hover {
+  color: var(--k-fg);
+  background: var(--k-surface-2);
+}
+/* Same gold ring as the other controls (Tailwind ring-2 ring-gold), not the browser's outline. */
+html[data-overlay="1"] .k-overlay-close:focus {
+  outline: none;
+}
+html[data-overlay="1"] .k-overlay-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--k-gold);
+}
+
+/* Settings window away from the game: borderless, the card fills the window (the shell cuts
+   the window's corners to the same 12px radius) and the title bar drags it. */
+.k-titlebar {
+  display: none;
+}
+html[data-overlay="0"],
+html[data-overlay="0"] body {
+  background: transparent;
+  overflow: hidden;
+}
+html[data-overlay="0"] main {
+  min-height: 0;
+}
+html[data-overlay="0"] .k-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+html[data-overlay="0"] .k-card {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--k-bg);
+  border: 1px solid color-mix(in srgb, var(--k-gold) 35%, transparent);
+  border-radius: 0.75rem;
+}
+html[data-overlay="0"] .k-titlebar {
+  --wails-draggable: drag;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 3.5rem 0 1rem;
+  border-bottom: 1px solid var(--k-line);
+  user-select: none;
+  cursor: default;
+}
+html[data-overlay="0"] .k-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+html[data-overlay="0"] [data-testid="settings-root"] {
+  min-height: 0;
+}
+html[data-overlay="0"] .k-overlay-close {
+  --wails-draggable: no-drag;
+  display: block;
+  user-select: none;
+  position: absolute;
+  top: 0.375rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  color: var(--k-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  z-index: 10;
+}
+html[data-overlay="0"] .k-overlay-close:hover {
+  color: var(--k-fg);
+  background: var(--k-surface-2);
+}
+html[data-overlay="0"] .k-overlay-close:focus {
+  outline: none;
+}
+html[data-overlay="0"] .k-overlay-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--k-gold);
+}
+
+/* The overlay window is transparent; only the panel card is opaque. */
+html[data-route="overlay"],
+html[data-route="overlay"] body {
+  background: transparent;
+  overflow-x: hidden;
+}
+/* The window is sized to the panel; it only scrolls when the panel is taller than the screen. */
+html[data-route="overlay"] body {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* The ready notice: a transparent window holding one card that fades in and out over
+   --k-notice-ms (the window's corners are cut to the card's 10px radius by the shell). */
+html[data-route="notice"],
+html[data-route="notice"] body {
+  background: transparent;
+  overflow: hidden;
+}
+.k-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--k-gold) 45%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--k-surface-2) 94%, transparent);
+  animation: k-notice var(--k-notice-ms, 4000ms) ease-out both;
+}
+@keyframes k-notice {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  6%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Without motion the card simply shows; the shell hides the window when the time is up. */
+@media (prefers-reduced-motion: reduce) {
+  .k-notice {
+    animation-name: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must beat every component's own duration. */
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must beat every component's own duration. */
+  }
+}

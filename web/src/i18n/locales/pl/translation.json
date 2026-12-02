@@ -1,0 +1,453 @@
+{
+  "update": {
+    "title": "Aktualizacja aplikacji",
+    "available": "Dostępna jest wersja Divvy {{version}}.",
+    "notes": "Co nowego",
+    "later": "Później",
+    "install": "Zainstaluj i uruchom ponownie",
+    "installing": "Instalowanie…"
+  },
+  "common": {
+    "loading": "Ładowanie…",
+    "dismiss": "Zamknij"
+  },
+  "overlay": {
+    "title": "Sprawdzanie ceny",
+    "empty": "Najedź w grze na przedmiot i naciśnij {{hotkey}}, aby sprawdzić jego cenę.",
+    "openSettings": "Otwórz ustawienia",
+    "pin": "Przypnij nakładkę",
+    "unpin": "Odepnij nakładkę",
+    "close": "Zamknij nakładkę",
+    "league": "Liga",
+    "widen": "Poszerz ±%",
+    "widenAria": "Poszerz zakresy statystyk o procent",
+    "status": "Sprzedający",
+    "stats": "Statystyki",
+    "misc": "Właściwości przedmiotu",
+    "itemValue": "na przedmiocie: {{value}}",
+    "min": "min",
+    "max": "maks",
+    "statMin": "Minimum dla {{stat}}",
+    "statMax": "Maksimum dla {{stat}}",
+    "search": "Szukaj",
+    "loading": "Wyszukiwanie…",
+    "tierTitle": "Tier modu {{tier}} (1 to najlepszy zakres wartości)",
+    "possibleUniques": "Możliwe unikaty",
+    "unidentifiedBase": "Niezidentyfikowany",
+    "dragHint": "Przeciągnij, aby przesunąć panel",
+    "source": {
+      "explicit": "jawny",
+      "implicit": "wrodzony",
+      "augment": "wzmocnienie",
+      "enchant": "zaklęcie",
+      "fractured": "pęknięty",
+      "crafted": "wytworzony",
+      "pseudo": "pseudo",
+      "sanctified": "uświęcony",
+      "desecrated": "zbezczeszczony",
+      "skill": "umiejętność"
+    }
+  },
+  "notice": {
+    "ready": "Gotowe i działa w tle"
+  },
+  "item": {
+    "rarityLabel": "Rzadkość:",
+    "ilvl": "ilvl {{value}}",
+    "quality": "{{value}}% jakości",
+    "gemLevel": "poziom {{value}}",
+    "waystoneTier": "tier {{value}}",
+    "stack": "{{current}}/{{max}}",
+    "corrupted": "Corrupted",
+    "unidentified": "Niezidentyfikowany"
+  },
+  "rarity": {
+    "normal": "Zwykły",
+    "magic": "Magiczny",
+    "rare": "Rzadki",
+    "unique": "Unikatowy",
+    "currency": "Waluta",
+    "gem": "Klejnot",
+    "other": "Inne"
+  },
+  "misc": {
+    "item_level": "Poziom przedmiotu",
+    "quality": "Jakość",
+    "gem_level": "Poziom klejnotu",
+    "waystone_tier": "Tier Waystone'a",
+    "sockets": "Gniazda",
+    "corrupted": "Corrupted",
+    "any": "Dowolne",
+    "yes": "Tak",
+    "no": "Nie"
+  },
+  "status": {
+    "securable": "Natychmiastowy",
+    "online": "Online",
+    "any": "Dowolny"
+  },
+  "source": {
+    "trade": "Strona handlu",
+    "poe_ninja": "poe.ninja",
+    "poe2_scout": "poe2scout"
+  },
+  "results": {
+    "heading": "Ceny · {{source}}",
+    "total_one": "{{count}} oferta",
+    "total_few": "{{count}} oferty",
+    "total_many": "{{count}} ofert",
+    "total_other": "{{count}} oferty",
+    "empty": "Brak ofert pasujących do filtrów. Wyłącz niektóre statystyki lub poszerz zakresy.",
+    "min": "Min",
+    "median": "Mediana",
+    "max": "Maks",
+    "listings": "Oferty",
+    "price": "Cena",
+    "seller": "Sprzedający",
+    "age": "Wystawiono",
+    "unknownSeller": "nieznany",
+    "openTrade": "Otwórz handel",
+    "column": {
+      "seller": "Sprzedający",
+      "item_level": "Poziom przedmiotu",
+      "stock": "Ilość",
+      "listed": "Wystawiono"
+    },
+    "whisper": "Szept",
+    "copyWhisper": "Kopiuj szept do {{seller}}",
+    "whisperCopied": "Skopiowano szept",
+    "whisperCopiedHelp": "Wklej go na czacie gry za pomocą Ctrl+V.",
+    "sellerCount_one": "{{count}} oferta od tego sprzedającego",
+    "sellerCount_few": "{{count}} oferty od tego sprzedającego",
+    "sellerCount_many": "{{count}} ofert od tego sprzedającego",
+    "sellerCount_other": "{{count}} oferty od tego sprzedającego"
+  },
+  "age": {
+    "now": "przed chwilą"
+  },
+  "currency": {
+    "divine": "div",
+    "exalted": "ex",
+    "chaos": "chaos",
+    "gold": "złoto"
+  },
+  "errors": {
+    "parse": "Nie udało się odczytać przedmiotu",
+    "trade": "Strona handlu zwróciła błąd",
+    "rate_limited": "Przekroczono limit zapytań strony handlu",
+    "config": "Problem z ustawieniami",
+    "platform": "Błąd platformy",
+    "no_item": "Brak przedmiotu w schowku",
+    "internal": "Coś poszło nie tak",
+    "commandFailed": "Akcja się nie powiodła",
+    "retryIn_one": "Ponów za {{count}} sekundę",
+    "retryIn_few": "Ponów za {{count}} sekundy",
+    "retryIn_many": "Ponów za {{count}} sekund",
+    "retryIn_other": "Ponów za {{count}} sekundy"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "tabs": {
+      "general": "Ogólne",
+      "hotkeys": "Skróty",
+      "trade": "Handel",
+      "overlay": "Nakładka",
+      "platform": "Platforma",
+      "waystones": "Waystone'y",
+      "ingame": "W grze"
+    },
+    "language": "Język",
+    "theme": "Motyw",
+    "startMinimised": "Uruchamiaj zminimalizowany do zasobnika",
+    "checkUpdates": "Automatycznie sprawdzaj aktualizacje",
+    "checkUpdatesHelp": "Szuka nowej wersji krótko po uruchomieniu i raz dziennie. Nic nie jest pobierane, dopóki nie zdecydujesz się zainstalować.",
+    "source": "Źródło cen",
+    "leagueAuto": "Wykrywaj ligę automatycznie",
+    "league": "Liga",
+    "leaguesFailed": "Nie udało się wczytać lig: {{message}}",
+    "sellers": "Domyślni sprzedający",
+    "widenPct": "Poszerz zakresy statystyk (%)",
+    "enableAllStats": "Domyślnie włączaj wszystkie statystyki",
+    "contact": "E-mail kontaktowy",
+    "contactHelp": "Opcjonalnie. Dodawany do User-Agenta, aby GGG mogło się z tobą skontaktować, gdy coś działa źle.",
+    "autoHide": "Opóźnienie autoukrywania (ms)",
+    "opacity": "Krycie (0,1–1)",
+    "side": "Położenie",
+    "backend": "Backend platformy",
+    "backendHelp": "Zostaw automatyczny, chyba że diagnostyka zaleca inaczej. Zmiana działa po ponownym uruchomieniu.",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano ustawienia",
+    "discard": "Odrzuć zmiany",
+    "saveFailed": "Nie udało się zapisać: {{message}}",
+    "loadFailed": "Nie udało się wczytać ustawień.",
+    "fixErrors": "Popraw wyróżnione pola przed zapisaniem.",
+    "externalChange": "Ustawienia zostały zmienione gdzie indziej.",
+    "reload": "Wczytaj najnowsze",
+    "listingCount": "Liczba ofert do pobrania",
+    "convertPrices": "Porównuj ceny między walutami",
+    "convertPricesHelp": "Pobiera kursy walut z poe2scout, aby oferty w exalted, chaos i divine liczyły się razem, a każda pokazywała swoją wartość w divine lub exalted.",
+    "groupBySeller": "Grupuj oferty według sprzedającego",
+    "listingColumns": "Kolumny ofert",
+    "rememberFilters": "Zapamiętuj wybór statystyk dla typu przedmiotu",
+    "rememberFiltersHelp": "Następny pierścień, łuk itd. zaczyna ze statystykami włączonymi lub wyłączonymi przy ostatnim wyszukiwaniu takiego przedmiotu.",
+    "forgetFilters": "Zapomnij zapamiętane wybory",
+    "forgotFilters": "Zapomniano.",
+    "autostart": "Uruchamiaj Divvy po zalogowaniu",
+    "scale": "Rozmiar panelu",
+    "backdropDim": "Tło za panelem",
+    "closePinnedOnGameFocus": "Zamykaj przypięty panel, gdy kliknę z powrotem w grę",
+    "readyNotice": "Pokazuj powiadomienie nad grą, gdy Divvy ją wykryje",
+    "itemLinks": "Linki do przedmiotu w panelu",
+    "results": "Ceny i oferty"
+  },
+  "theme": {
+    "system": "Systemowy",
+    "dark": "Ciemny",
+    "light": "Jasny"
+  },
+  "side": {
+    "cursor": "Obok kursora",
+    "left": "Lewa krawędź",
+    "right": "Prawa krawędź",
+    "last": "Ostatnia pozycja"
+  },
+  "backend": {
+    "auto": "Automatyczny",
+    "windows": "Windows",
+    "macos": "macOS",
+    "x11": "X11 / XWayland",
+    "wayland": "Wayland (natywny)",
+    "fake": "Atrapa (testy)"
+  },
+  "hotkeys": {
+    "help": "Kliknij skrót, a potem naciśnij nową kombinację klawiszy. Esc anuluje, Wyczyść go usuwa. Ponowne naciśnięcie skrótu zamyka okno, które otworzył.",
+    "price_check": "Sprawdzanie ceny",
+    "price_check_pinned": "Sprawdzanie ceny (przypięte)",
+    "open_settings": "Otwórz ustawienia",
+    "pressKeys": "Naciśnij klawisze…",
+    "notSet": "Nie ustawiono",
+    "clear": "Wyczyść",
+    "clearAria": "Wyczyść skrót: {{action}}",
+    "needsModifier": "Dodaj Ctrl, Alt, Shift lub Meta (same działają tylko klawisze F).",
+    "rebindFailed": "Nie udało się przypisać skrótu: {{message}}",
+    "advancedCopy": "Zaawansowane kopiowanie przedmiotu",
+    "advancedCopyHelp": "Używa Ctrl+Alt+C, aby udostępnić tiery i zakresy modów.",
+    "open_trade": "Otwórz na stronie handlu"
+  },
+  "validation": {
+    "widen": "Wpisz wartość od 0 do 100.",
+    "email": "Wpisz poprawny adres e-mail lub zostaw pole puste.",
+    "league": "Wybierz ligę lub włącz automatyczne wykrywanie.",
+    "autoHide": "Wpisz liczbę całkowitą od 0 do 10000 (0 wyłącza autoukrywanie).",
+    "opacity": "Wpisz wartość od 0,1 do 1.",
+    "hotkeyClash": "Ten skrót jest już używany przez inną akcję.",
+    "poesessid": "Używaj tylko liter i cyfr."
+  },
+  "diagnostics": {
+    "title": "Diagnostyka",
+    "version": "Wersja",
+    "os": "System",
+    "backend": "Backend",
+    "dataVersion": "Dane gry",
+    "league": "Liga",
+    "settingsPath": "Plik ustawień",
+    "logPath": "Plik logu",
+    "capabilities": "Możliwości",
+    "supported": "obsługiwane",
+    "unsupported": "nieobsługiwane",
+    "missingPermissions": "Brakujące uprawnienia",
+    "recentErrors": "Ostatnie błędy",
+    "noErrors": "Brak zarejestrowanych błędów.",
+    "copyReport": "Kopiuj raport",
+    "copied": "Skopiowano raport do schowka",
+    "copyFailed": "Brak dostępu do schowka",
+    "loadFailed": "Nie udało się wczytać diagnostyki.",
+    "onboardingLink": "Otwórz przewodnik konfiguracji"
+  },
+  "capability": {
+    "window_tracking": "Śledzenie okna gry",
+    "overlay_always_on_top": "Nakładka zawsze na wierzchu",
+    "overlay_click_through": "Nakładka przepuszczająca kliknięcia",
+    "global_hotkeys": "Globalne skróty",
+    "passive_hook": "Pasywne przechwytywanie wejścia",
+    "keystroke_injection": "Wstrzykiwanie klawiszy (kopiowanie przedmiotu)",
+    "clipboard": "Dostęp do schowka"
+  },
+  "guidance": {
+    "accessibility": "macOS: otwórz Ustawienia systemowe → Prywatność i ochrona → Dostępność i włącz aplikację Divvy. Jest to potrzebne do skrótów i kopiowania przedmiotów.",
+    "screenRecording": "macOS: otwórz Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i włącz aplikację Divvy, aby mogła znaleźć okno gry. Następnie uruchom ponownie aplikację Divvy.",
+    "wayland": "Tryb natywny Wayland: w Hyprland, sway i Wayfire Divvy sam przypisuje skróty, a KDE prosi o ich potwierdzenie; w innych kompozytorach przypisz divvy --trigger samodzielnie. Nakładka zakrywa monitor gry zamiast podążać za oknem gry, a wstrzykiwanie klawiszy może być niedostępne. Użyj X11/XWayland, jeśli twój kompozytor na to pozwala.",
+    "gnome": "GNOME nie obsługuje funkcji Waylanda, których potrzebuje Divvy, więc działa tam przez XWayland (X11). Uruchom grę również przez XWayland.",
+    "generic": "Brak uprawnienia: {{permission}}"
+  },
+  "tray": {
+    "priceCheck": "Sprawdzanie ceny (przypięte)",
+    "settings": "Ustawienia…",
+    "diagnostics": "Diagnostyka",
+    "quit": "Zamknij aplikację Divvy",
+    "tooltip": "Divvy"
+  },
+  "onboarding": {
+    "title": "Konfiguracja aplikacji Divvy",
+    "intro": "Kilka kroków zależnych od platformy, aby sprawdzanie cen działało bez problemów. Możesz tu wrócić w dowolnym momencie z poziomu Diagnostyki.",
+    "stepsHeading": "Konfiguracja dla: {{platform}}",
+    "loadFailed": "Nie udało się sprawdzić uprawnień.",
+    "required": "wymagane",
+    "optional": "opcjonalne",
+    "granted": "Przyznano",
+    "notGranted": "Nie przyznano",
+    "openSettings": "Otwórz Ustawienia systemowe",
+    "relaunch": "macOS zastosuje to uprawnienie po ponownym uruchomieniu aplikacji Divvy. Po jego włączeniu zamknij i ponownie otwórz aplikację Divvy.",
+    "requestFailed": "Nie udało się otworzyć Ustawień systemowych: {{message}}",
+    "details": "Szczegóły techniczne",
+    "blockedHint": "Nadal brakuje niektórych wymaganych uprawnień. Divvy będzie działać z ograniczonymi funkcjami.",
+    "continueWithout": "Kontynuuj bez nich",
+    "done": "Gotowe",
+    "saveFailed": "Nie udało się zapisać: {{message}}",
+    "permission": {
+      "accessibility": {
+        "name": "Dostępność",
+        "body": "Po naciśnięciu skrótu sprawdzania ceny Divvy naciska za ciebie skrót kopiowania w grze. macOS wymaga do tego dostępu w sekcji Dostępność."
+      },
+      "screen_recording": {
+        "name": "Nagrywanie ekranu",
+        "body": "Pozwala aplikacji Divvy odczytywać tytuły okien, aby niezawodnie znajdować okno Path of Exile 2. Divvy nigdy nie nagrywa twojego ekranu."
+      },
+      "input_monitoring": {
+        "name": "Monitorowanie wprowadzania",
+        "body": "Pozwala aplikacji Divvy zamykać nakładkę klawiszem Esc i reagować na Ctrl+kółko myszy, gdy gra jest aktywna."
+      },
+      "unknown": "Uprawnienie: {{kind}}"
+    },
+    "windows": {
+      "windowedTitle": "Użyj trybu okna lub pełnego ekranu bez ramek",
+      "windowedBody": "Nakładka nie może pojawić się nad wyłącznym trybem pełnoekranowym. W opcjach grafiki gry wybierz tryb okna lub pełny ekran w oknie (bez ramek).",
+      "elevatedTitle": "Gra działa jako administrator?",
+      "elevatedBody": "Windows blokuje skróty i symulowane naciśnięcia klawiszy wysyłane ze zwykłej aplikacji do aplikacji z podwyższonymi uprawnieniami (UIPI). Jeśli gra działa jako administrator, uruchom aplikację Divvy również jako administrator."
+    },
+    "x11": {
+      "title": "Nie trzeba nic więcej konfigurować",
+      "body": "X11 obsługuje wszystko, czego potrzebuje Divvy: globalne skróty, śledzenie okna i nakładkę nad grą."
+    },
+    "gnome": {
+      "title": "GNOME: tylko X11/XWayland",
+      "x11Body": "GNOME nie ma funkcji Waylanda, których potrzebuje Divvy, więc tutaj Divvy działa przez XWayland. Uruchom grę również przez XWayland (domyślnie w Proton i Wine).",
+      "waylandBody": "GNOME nie obsługuje layer-shell, więc w trybie natywnym Wayland nakładka nie może pozostać nad grą. Zmień backend na X11 / XWayland w Ustawieniach."
+    },
+    "wayland": {
+      "degradedTitle": "Tryb natywny Wayland ma ograniczenia",
+      "degradedBody": "Wayland izoluje aplikacje od siebie, więc niektóre funkcje działają inaczej:",
+      "portal": "W Hyprland, sway i Wayfire (z jego wtyczką ipc) Divvy sam przypisuje swoje skróty, tylko gdy gra ma fokus; KDE i GNOME proszą o ich potwierdzenie przez portal GlobalShortcuts.",
+      "layerShell": "Nakładka zakrywa monitor, na którym jest gra, ponieważ Wayland nie pozwala Divvy sprawdzić, gdzie jest okno gry.",
+      "noTracking": "Divvy nie słyszy klawiszy wysyłanych do gry, więc Esc zamyka nakładkę dopiero, gdy ma ona fokus (nieprzypięta nakładka przejmuje go od razu).",
+      "triggerTitle": "Jeśli skróty nie działają",
+      "triggerBody": "W innych kompozytorach dodaj skrót klawiszowy uruchamiający divvy --trigger: sprawdza on cenę przedmiotu pod kursorem w działającej aplikacji Divvy.",
+      "pinnedHint": "Dodaj --pinned, aby sprawdzić cenę w przypiętej nakładce; divvy --settings otwiera ustawienia.",
+      "example": {
+        "niri": "niri",
+        "labwc": "labwc (rc.xml)",
+        "kde": "KDE (polecenie własnego skrótu)"
+      }
+    }
+  },
+  "dim": {
+    "none": "Brak",
+    "light": "Lekkie",
+    "medium": "Średnie",
+    "strong": "Mocne"
+  },
+  "links": {
+    "label": "Wyszukaj ten przedmiot",
+    "poe2db": "poe2db",
+    "wiki": "Wiki",
+    "craft_of_exile": "Craft of Exile"
+  },
+  "waystone": {
+    "heading": "Modyfikatory Waystone'a",
+    "help": "Wybierz, jak oznaczać każdy modyfikator podczas sprawdzania ceny Waystone'a.",
+    "editFlags": "Edytuj oznaczenia",
+    "markAs": "Oznacz „{{mod}}” jako {{flag}}",
+    "flagFor": "Oznaczenie dla {{mod}}",
+    "flag": {
+      "danger": "Niebezpieczny",
+      "warn": "Ostrzeżenie",
+      "good": "Dobry",
+      "ignore": "Ignoruj"
+    },
+    "verdict": {
+      "danger_one": "Nie odpalaj: {{count}} niebezpieczny modyfikator",
+      "danger_few": "Nie odpalaj: {{count}} niebezpieczne modyfikatory",
+      "danger_many": "Nie odpalaj: {{count}} niebezpiecznych modyfikatorów",
+      "danger_other": "Nie odpalaj: {{count}} niebezpiecznego modyfikatora",
+      "warn_one": "Ostrożnie: {{count}} ostrzeżenie",
+      "warn_few": "Ostrożnie: {{count}} ostrzeżenia",
+      "warn_many": "Ostrożnie: {{count}} ostrzeżeń",
+      "warn_other": "Ostrożnie: {{count}} ostrzeżenia",
+      "good_one": "Warto: {{count}} pożądany modyfikator",
+      "good_few": "Warto: {{count}} pożądane modyfikatory",
+      "good_many": "Warto: {{count}} pożądanych modyfikatorów",
+      "good_other": "Warto: {{count}} pożądanego modyfikatora",
+      "clear": "Brak oznaczonych modyfikatorów"
+    },
+    "summary": "Niebezpieczne: {{danger}} · Ostrzeżenia: {{warn}} · Dobre: {{good}}",
+    "count": {
+      "danger_one": "Niebezpieczne: {{count}}",
+      "danger_few": "Niebezpieczne: {{count}}",
+      "danger_many": "Niebezpieczne: {{count}}",
+      "danger_other": "Niebezpieczne: {{count}}",
+      "warn_one": "Ostrzeżenia: {{count}}",
+      "warn_few": "Ostrzeżenia: {{count}}",
+      "warn_many": "Ostrzeżenia: {{count}}",
+      "warn_other": "Ostrzeżenia: {{count}}",
+      "good_one": "Dobre: {{count}}",
+      "good_few": "Dobre: {{count}}",
+      "good_many": "Dobre: {{count}}",
+      "good_other": "Dobre: {{count}}"
+    },
+    "preset": "Zestaw",
+    "presets": {
+      "dangers": "Typowe zagrożenia",
+      "clear": "Wyczyść wszystkie oznaczenia"
+    },
+    "search": "Szukaj modyfikatorów Waystone'a",
+    "searchPlaceholder": "Szukaj wśród {{count}} modyfikatorów Waystone'a",
+    "group": {
+      "player": "Kary dla gracza",
+      "monster": "Potwory",
+      "area": "Obszar i nagrody",
+      "other": "Inne oznaczone modyfikatory"
+    },
+    "footnote": "Modyfikatory pochodzą z danych gry Divvy; # oznacza wylosowaną wartość. Modyfikatory oznaczone w panelu również pojawiają się tutaj."
+  },
+  "resultsLayout": {
+    "below": "Pod filtrami",
+    "left": "Na lewo od filtrów",
+    "right": "Na prawo od filtrów",
+    "auto": "Obok filtrów dla przedmiotów z wieloma statystykami"
+  },
+  "ingame": {
+    "chat": "Polecenia czatu",
+    "chatHelp": "Każdy skrót otwiera czat, wkleja polecenie i je wysyła, gdy Path of Exile 2 jest aktywne.",
+    "commandText": "Polecenie {{n}}",
+    "commandHotkey": "Skrót polecenia {{n}}",
+    "send": "Wyślij",
+    "addCommand": "Dodaj polecenie",
+    "placeholders": "Symbole zastępcze",
+    "placeholderLast": "Ostatni gracz, do którego szeptałeś lub który szeptał do ciebie.",
+    "placeholderArea": "Twój obecny obszar.",
+    "placeholderChain": "Wysyła kilka wierszy jednym naciśnięciem, np. {{example}}",
+    "gameLog": "Plik dziennika gry (Client.txt)",
+    "gameLogAuto": "Znajdź automatycznie",
+    "gameLogFound": "Odczyt {{path}}",
+    "gameLogMissing": "Nie znaleziono dziennika gry. @area go wymaga; @last nadal działa raz na polecenie, przez klawisz odpowiedzi gry (Ctrl+Enter).",
+    "stash": "Wyszukiwania w skrytce",
+    "stashHelp": "Każdy skrót wpisuje swój tekst w pole wyszukiwania skrytki lub handlarza (Ctrl+F).",
+    "searchText": "Wyszukiwanie {{n}}",
+    "searchHotkey": "Skrót wyszukiwania {{n}}",
+    "addSearch": "Dodaj wyszukiwanie",
+    "remove": "Usuń: {{what}}",
+    "ctrlScroll": "Przełączaj zakładki skrytki za pomocą Ctrl + kółka myszy",
+    "ctrlScrollHelp": "Każdy krok kółka nad grą naciska raz klawisz strzałki w lewo lub w prawo. Działa po ponownym uruchomieniu Divvy."
+  }
+}

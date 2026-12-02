@@ -1,0 +1,435 @@
+{
+  "update": {
+    "title": "Uygulama güncellemesi",
+    "available": "Divvy {{version}} kullanıma sunuldu.",
+    "notes": "Yenilikler",
+    "later": "Daha sonra",
+    "install": "Yükle ve yeniden başlat",
+    "installing": "Yükleniyor…"
+  },
+  "common": {
+    "loading": "Yükleniyor…",
+    "dismiss": "Kapat"
+  },
+  "overlay": {
+    "title": "Fiyat kontrolü",
+    "empty": "Oyunda bir eşyanın üzerine gelin ve fiyatını görmek için {{hotkey}} tuşuna basın.",
+    "openSettings": "Ayarları aç",
+    "pin": "Arayüzü sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "close": "Arayüzü kapat",
+    "league": "Lig",
+    "widen": "Genişlet ±%",
+    "widenAria": "Özellik aralıklarını yüzde olarak genişlet",
+    "status": "Satıcılar",
+    "stats": "Özellikler",
+    "misc": "Eşya nitelikleri",
+    "itemValue": "eşyada: {{value}}",
+    "min": "min",
+    "max": "maks",
+    "statMin": "{{stat}} için en az",
+    "statMax": "{{stat}} için en çok",
+    "search": "Ara",
+    "loading": "Aranıyor…",
+    "tierTitle": "Mod kademesi {{tier}} (1 en iyi değer aralığıdır)",
+    "possibleUniques": "Olası eşsizler",
+    "unidentifiedBase": "Tanımlanmamış",
+    "dragHint": "Paneli taşımak için sürükleyin",
+    "source": {
+      "explicit": "açık",
+      "implicit": "örtük",
+      "augment": "güçlendirme",
+      "enchant": "efsun",
+      "fractured": "kırık",
+      "crafted": "üretilmiş",
+      "pseudo": "sözde",
+      "sanctified": "kutsanmış",
+      "desecrated": "kirletilmiş",
+      "skill": "yetenek"
+    }
+  },
+  "notice": {
+    "ready": "Hazır ve arka planda çalışıyor"
+  },
+  "item": {
+    "rarityLabel": "Nadirlik:",
+    "ilvl": "eşya sv. {{value}}",
+    "quality": "%{{value}} kalite",
+    "gemLevel": "seviye {{value}}",
+    "waystoneTier": "kademe {{value}}",
+    "stack": "{{current}}/{{max}}",
+    "corrupted": "Bozulmuş",
+    "unidentified": "Tanımlanmamış"
+  },
+  "rarity": {
+    "normal": "Normal",
+    "magic": "Büyülü",
+    "rare": "Nadir",
+    "unique": "Eşsiz",
+    "currency": "Para birimi",
+    "gem": "Taş",
+    "other": "Diğer"
+  },
+  "misc": {
+    "item_level": "Eşya seviyesi",
+    "quality": "Kalite",
+    "gem_level": "Taş seviyesi",
+    "waystone_tier": "Waystone kademesi",
+    "sockets": "Yuvalar",
+    "corrupted": "Bozulmuş",
+    "any": "Herhangi",
+    "yes": "Evet",
+    "no": "Hayır"
+  },
+  "status": {
+    "securable": "Anında",
+    "online": "Çevrimiçi",
+    "any": "Herhangi"
+  },
+  "source": {
+    "trade": "Ticaret sitesi",
+    "poe_ninja": "poe.ninja",
+    "poe2_scout": "poe2scout"
+  },
+  "results": {
+    "heading": "Fiyatlar · {{source}}",
+    "total_one": "{{count}} ilan",
+    "total_other": "{{count}} ilan",
+    "empty": "Bu filtrelere uyan ilan yok. Bazı özellikleri kapatmayı veya aralıkları genişletmeyi deneyin.",
+    "min": "Min",
+    "median": "Medyan",
+    "max": "Maks",
+    "listings": "İlanlar",
+    "price": "Fiyat",
+    "seller": "Satıcı",
+    "age": "İlan tarihi",
+    "unknownSeller": "bilinmiyor",
+    "openTrade": "Ticareti aç",
+    "column": {
+      "seller": "Satıcı",
+      "item_level": "Eşya seviyesi",
+      "stock": "Stok",
+      "listed": "İlan tarihi"
+    },
+    "whisper": "Fısılda",
+    "copyWhisper": "{{seller}} için fısıltıyı kopyala",
+    "whisperCopied": "Fısıltı kopyalandı",
+    "whisperCopiedHelp": "Ctrl+V ile oyun sohbetine yapıştırın.",
+    "sellerCount_one": "Bu satıcıdan {{count}} ilan",
+    "sellerCount_other": "Bu satıcıdan {{count}} ilan"
+  },
+  "age": {
+    "now": "az önce"
+  },
+  "currency": {
+    "divine": "div",
+    "exalted": "ex",
+    "chaos": "chaos",
+    "gold": "gold"
+  },
+  "errors": {
+    "parse": "Eşya okunamadı",
+    "trade": "Ticaret sitesi bir hata döndürdü",
+    "rate_limited": "Ticaret sitesinin istek sınırına ulaşıldı",
+    "config": "Ayar sorunu",
+    "platform": "Platform hatası",
+    "no_item": "Panoda eşya yok",
+    "internal": "Bir şeyler ters gitti",
+    "commandFailed": "İşlem başarısız oldu",
+    "retryIn_one": "{{count}} saniye sonra yeniden denenecek",
+    "retryIn_other": "{{count}} saniye sonra yeniden denenecek"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "tabs": {
+      "general": "Genel",
+      "hotkeys": "Kısayollar",
+      "trade": "Ticaret",
+      "overlay": "Arayüz",
+      "platform": "Platform",
+      "waystones": "Waystone'lar",
+      "ingame": "Oyun içi"
+    },
+    "language": "Dil",
+    "theme": "Tema",
+    "startMinimised": "Sistem tepsisinde küçültülmüş başlat",
+    "checkUpdates": "Güncellemeleri otomatik denetle",
+    "checkUpdatesHelp": "Başlatmadan kısa süre sonra ve günde bir kez yeni sürüm arar. Siz yüklemeyi seçene kadar hiçbir şey indirilmez.",
+    "source": "Fiyat kaynağı",
+    "leagueAuto": "Ligi otomatik algıla",
+    "league": "Lig",
+    "leaguesFailed": "Ligler yüklenemedi: {{message}}",
+    "sellers": "Varsayılan satıcılar",
+    "widenPct": "Özellik aralıklarını genişlet (%)",
+    "enableAllStats": "Tüm özellikleri varsayılan olarak etkinleştir",
+    "contact": "İletişim e-postası",
+    "contactHelp": "İsteğe bağlı. Bir sorun olursa GGG size ulaşabilsin diye User-Agent'a eklenir.",
+    "autoHide": "Otomatik gizleme gecikmesi (ms)",
+    "opacity": "Opaklık (0.1–1)",
+    "side": "Konum",
+    "backend": "Platform altyapısı",
+    "backendHelp": "Tanılama aksini önermedikçe otomatikte bırakın. Yeniden başlatmadan sonra geçerli olur.",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Ayarlar kaydedildi",
+    "discard": "Değişiklikleri at",
+    "saveFailed": "Kaydedilemedi: {{message}}",
+    "loadFailed": "Ayarlar yüklenemedi.",
+    "fixErrors": "Kaydetmeden önce işaretli alanları düzeltin.",
+    "externalChange": "Ayarlar başka bir yerde değiştirildi.",
+    "reload": "Son hâlini yükle",
+    "listingCount": "Getirilecek ilan sayısı",
+    "convertPrices": "Fiyatları para birimleri arasında karşılaştır",
+    "convertPricesHelp": "poe2scout'tan döviz kurlarını alır; böylece exalted, chaos ve divine ilanları birlikte sayılır ve her biri divine veya exalted değerini gösterir.",
+    "groupBySeller": "İlanları satıcıya göre grupla",
+    "listingColumns": "İlan sütunları",
+    "rememberFilters": "Özellik seçimlerini eşya türüne göre hatırla",
+    "rememberFiltersHelp": "Bir sonraki yüzük, yay vb. o türü en son aradığınızda açık veya kapalı olan özelliklerle başlar.",
+    "forgetFilters": "Hatırlanan seçimleri unut",
+    "forgotFilters": "Unutuldu.",
+    "autostart": "Oturum açtığımda Divvy'yi başlat",
+    "scale": "Panel boyutu",
+    "backdropDim": "Panelin arkasındaki arka plan",
+    "closePinnedOnGameFocus": "Oyuna geri tıkladığımda sabitlenmiş paneli kapat",
+    "readyNotice": "Divvy oyunu bulduğunda oyunun üzerinde bildirim göster",
+    "itemLinks": "Paneldeki eşya bağlantıları",
+    "results": "Fiyatlar ve ilanlar"
+  },
+  "theme": {
+    "system": "Sistem",
+    "dark": "Koyu",
+    "light": "Açık"
+  },
+  "side": {
+    "cursor": "İmlecin yanında",
+    "left": "Sol kenar",
+    "right": "Sağ kenar",
+    "last": "Son konum"
+  },
+  "backend": {
+    "auto": "Otomatik",
+    "windows": "Windows",
+    "macos": "macOS",
+    "x11": "X11 / XWayland",
+    "wayland": "Wayland (yerel)",
+    "fake": "Sahte (test için)"
+  },
+  "hotkeys": {
+    "help": "Bir kısayola tıklayın, ardından yeni tuş birleşimine basın. Esc iptal eder, Temizle kısayolu kaldırır. Bir kısayola tekrar basmak, açtığı pencereyi kapatır.",
+    "price_check": "Fiyat kontrolü",
+    "price_check_pinned": "Fiyat kontrolü (sabit)",
+    "open_settings": "Ayarları aç",
+    "pressKeys": "Tuşlara basın…",
+    "notSet": "Atanmadı",
+    "clear": "Temizle",
+    "clearAria": "{{action}} kısayolunu temizle",
+    "needsModifier": "Ctrl, Alt, Shift veya Meta ekleyin (yalnızca F tuşları tek başına çalışır).",
+    "rebindFailed": "Kısayol atanamadı: {{message}}",
+    "advancedCopy": "Gelişmiş eşya kopyalama",
+    "advancedCopyHelp": "Mod kademeleri ve aralıkları için Ctrl+Alt+C kullanır.",
+    "open_trade": "Ticaret sitesinde aç"
+  },
+  "validation": {
+    "widen": "0 ile 100 arasında bir değer girin.",
+    "email": "Geçerli bir e-posta adresi girin veya boş bırakın.",
+    "league": "Bir lig seçin veya otomatik algılamayı açın.",
+    "autoHide": "0 ile 10000 arasında bir tam sayı girin (0 otomatik gizlemeyi kapatır).",
+    "opacity": "0.1 ile 1 arasında bir değer girin.",
+    "hotkeyClash": "Bu kısayol başka bir işlem tarafından kullanılıyor.",
+    "poesessid": "Yalnızca harf ve rakam kullanın."
+  },
+  "diagnostics": {
+    "title": "Tanılama",
+    "version": "Sürüm",
+    "os": "İşletim sistemi",
+    "backend": "Altyapı",
+    "dataVersion": "Oyun verisi",
+    "league": "Lig",
+    "settingsPath": "Ayar dosyası",
+    "logPath": "Günlük dosyası",
+    "capabilities": "Yetenekler",
+    "supported": "destekleniyor",
+    "unsupported": "desteklenmiyor",
+    "missingPermissions": "Eksik izinler",
+    "recentErrors": "Son hatalar",
+    "noErrors": "Kayıtlı hata yok.",
+    "copyReport": "Raporu kopyala",
+    "copied": "Rapor panoya kopyalandı",
+    "copyFailed": "Panoya erişilemedi",
+    "loadFailed": "Tanılama yüklenemedi.",
+    "onboardingLink": "Kurulum rehberini aç"
+  },
+  "capability": {
+    "window_tracking": "Oyun penceresi takibi",
+    "overlay_always_on_top": "Arayüz her zaman üstte",
+    "overlay_click_through": "Tıklamaları geçiren arayüz",
+    "global_hotkeys": "Genel kısayollar",
+    "passive_hook": "Pasif giriş dinleme",
+    "keystroke_injection": "Tuş vuruşu gönderme (eşya kopyalama)",
+    "clipboard": "Pano erişimi"
+  },
+  "guidance": {
+    "accessibility": "macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünü açın ve Divvy'yı etkinleştirin. Kısayollar ve eşya kopyalama için gereklidir.",
+    "screenRecording": "macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın ve oyun penceresini bulabilmesi için Divvy'yı etkinleştirin. Ardından Divvy'yı yeniden başlatın.",
+    "wayland": "Yerel Wayland modu: Hyprland, sway ve Wayfire'da Divvy kısayolları kendisi atar, KDE ise onaylamanızı ister; diğer compositor'lerde divvy --trigger'ı kendiniz atayın. Arayüz oyun penceresini takip etmek yerine oyunun bulunduğu monitörü kaplar ve tuş vuruşu gönderme kullanılamayabilir. Compositor'ünüz izin veriyorsa X11/XWayland kullanın.",
+    "gnome": "GNOME, Divvy'nın ihtiyaç duyduğu Wayland özelliklerini desteklemez; bu yüzden orada XWayland (X11) üzerinden çalışır. Oyunu da XWayland altında çalıştırın.",
+    "generic": "Eksik izin: {{permission}}"
+  },
+  "tray": {
+    "priceCheck": "Fiyat kontrolü (sabit)",
+    "settings": "Ayarlar…",
+    "diagnostics": "Tanılama",
+    "quit": "Divvy'dan çık",
+    "tooltip": "Divvy"
+  },
+  "onboarding": {
+    "title": "Divvy'yı kur",
+    "intro": "Fiyat kontrollerinin sorunsuz çalışması için platformunuza özel birkaç adım. Buraya istediğiniz zaman Tanılama'dan geri dönebilirsiniz.",
+    "stepsHeading": "{{platform}} için kurulum",
+    "loadFailed": "İzinler kontrol edilemedi.",
+    "required": "gerekli",
+    "optional": "isteğe bağlı",
+    "granted": "Verildi",
+    "notGranted": "Verilmedi",
+    "openSettings": "Sistem Ayarları'nı aç",
+    "relaunch": "macOS bu izni Divvy yeniden başlatıldıktan sonra uygular. İzni etkinleştirdikten sonra Divvy'dan çıkıp yeniden açın.",
+    "requestFailed": "Sistem Ayarları açılamadı: {{message}}",
+    "details": "Teknik ayrıntılar",
+    "blockedHint": "Bazı gerekli izinler hâlâ eksik. Divvy kısıtlı özelliklerle çalışmaya devam edecek.",
+    "continueWithout": "İzin vermeden devam et",
+    "done": "Bitti",
+    "saveFailed": "Kaydedilemedi: {{message}}",
+    "permission": {
+      "accessibility": {
+        "name": "Erişilebilirlik",
+        "body": "Fiyat kontrolü kısayoluna bastığınızda Divvy oyunun kopyalama kısayoluna sizin yerinize basar. macOS bunun için Erişilebilirlik erişimi gerektirir."
+      },
+      "screen_recording": {
+        "name": "Ekran Kaydı",
+        "body": "Divvy'nın Path of Exile 2 penceresini güvenilir şekilde bulabilmesi için pencere başlıklarını okumasına izin verir. Divvy ekranınızı asla kaydetmez."
+      },
+      "input_monitoring": {
+        "name": "Girdi İzleme",
+        "body": "Oyun odaktayken Divvy'nın arayüzü Esc ile kapatmasına ve Ctrl+kaydırmaya tepki vermesine izin verir."
+      },
+      "unknown": "İzin: {{kind}}"
+    },
+    "windows": {
+      "windowedTitle": "Pencereli veya kenarlıksız tam ekran kullanın",
+      "windowedBody": "Arayüz, özel tam ekran modunun üzerinde görünemez. Oyunun grafik seçeneklerinde Pencereli veya Pencereli Tam Ekran'ı (kenarlıksız) seçin.",
+      "elevatedTitle": "Oyunu yönetici olarak mı çalıştırıyorsunuz?",
+      "elevatedBody": "Windows, normal bir uygulamadan yükseltilmiş bir uygulamaya giden kısayolları ve benzetilmiş tuş vuruşlarını engeller (UIPI). Oyun yönetici olarak çalışıyorsa Divvy'yı da yönetici olarak çalıştırın."
+    },
+    "x11": {
+      "title": "Ek kurulum gerekmez",
+      "body": "X11, Divvy'nın ihtiyaç duyduğu her şeyi destekler: genel kısayollar, pencere takibi ve oyunun üzerinde bir arayüz."
+    },
+    "gnome": {
+      "title": "GNOME: yalnızca X11/XWayland",
+      "x11Body": "GNOME'da Divvy'nın ihtiyaç duyduğu Wayland özellikleri yok; bu yüzden Divvy burada XWayland üzerinden çalışır. Oyunu da XWayland altında çalıştırın (Proton ve Wine'da varsayılan).",
+      "waylandBody": "GNOME'da layer-shell yok; bu yüzden yerel Wayland modunda arayüz oyunun üzerinde kalamaz. Ayarlar'dan altyapıyı X11 / XWayland olarak değiştirin."
+    },
+    "wayland": {
+      "degradedTitle": "Yerel Wayland modunun sınırları var",
+      "degradedBody": "Wayland uygulamaları birbirinden yalıtır, bu yüzden bazı özellikler farklı çalışır:",
+      "portal": "Divvy, Hyprland, sway ve Wayfire'da (ipc eklentisiyle) kısayollarını yalnızca oyun odaktayken kendisi atar; KDE ve GNOME bunları GlobalShortcuts portalı üzerinden onaylamanızı ister.",
+      "layerShell": "Wayland, Divvy'nin oyun penceresinin nerede olduğunu görmesine izin vermediği için arayüz oyunun bulunduğu monitörü kaplar.",
+      "noTracking": "Divvy oyuna gönderilen tuşları duyamaz; bu yüzden Esc arayüzü yalnızca arayüz odaktayken kapatır (sabitlenmemiş bir arayüz odağı hemen alır).",
+      "triggerTitle": "Kısayollar çalışmazsa",
+      "triggerBody": "Diğer compositor'lerde divvy --trigger komutunu çalıştıran bir klavye kısayolu ekleyin: bu komut, çalışan Divvy'da imlecin altındaki eşyanın fiyatını kontrol eder.",
+      "pinnedHint": "Sabitlenmiş bir fiyat kontrolü için --pinned ekleyin; divvy --settings ayarları açar.",
+      "example": {
+        "niri": "niri",
+        "labwc": "labwc (rc.xml)",
+        "kde": "KDE (özel kısayol komutu)"
+      }
+    }
+  },
+  "dim": {
+    "none": "Yok",
+    "light": "Hafif",
+    "medium": "Orta",
+    "strong": "Güçlü"
+  },
+  "links": {
+    "label": "Bu eşyayı ara",
+    "poe2db": "poe2db",
+    "wiki": "Wiki",
+    "craft_of_exile": "Craft of Exile"
+  },
+  "waystone": {
+    "heading": "Waystone modları",
+    "help": "Bir waystone'un fiyatını kontrol ederken her modun nasıl işaretleneceğini seçin.",
+    "editFlags": "İşaretleri düzenle",
+    "markAs": "“{{mod}}” modunu {{flag}} olarak işaretle",
+    "flagFor": "{{mod}} için işaret",
+    "flag": {
+      "danger": "Tehlike",
+      "warn": "Uyarı",
+      "good": "İyi",
+      "ignore": "Yoksay"
+    },
+    "verdict": {
+      "danger_one": "Koşmayın: {{count}} tehlikeli mod",
+      "danger_other": "Koşmayın: {{count}} tehlikeli mod",
+      "warn_one": "Dikkatli koşun: {{count}} uyarı",
+      "warn_other": "Dikkatli koşun: {{count}} uyarı",
+      "good_one": "Koşmaya değer: {{count}} istenen mod",
+      "good_other": "Koşmaya değer: {{count}} istenen mod",
+      "clear": "İşaretli mod yok"
+    },
+    "summary": "{{danger}} tehlike · {{warn}} uyarı · {{good}} iyi",
+    "count": {
+      "danger_one": "{{count}} tehlike",
+      "danger_other": "{{count}} tehlike",
+      "warn_one": "{{count}} uyarı",
+      "warn_other": "{{count}} uyarı",
+      "good_one": "{{count}} iyi",
+      "good_other": "{{count}} iyi"
+    },
+    "preset": "Hazır ayar",
+    "presets": {
+      "dangers": "Yaygın tehlikeler",
+      "clear": "Tüm işaretleri temizle"
+    },
+    "search": "Waystone modlarında ara",
+    "searchPlaceholder": "{{count}} waystone modunda ara",
+    "group": {
+      "player": "Oyuncu cezaları",
+      "monster": "Canavarlar",
+      "area": "Bölge ve ödüller",
+      "other": "Diğer işaretli modlar"
+    },
+    "footnote": "Modlar Divvy'nin oyun verilerinden gelir; # gelen değeri temsil eder. Panelden işaretlediğiniz modlar da burada görünür."
+  },
+  "resultsLayout": {
+    "below": "Filtrelerin altında",
+    "left": "Filtrelerin solunda",
+    "right": "Filtrelerin sağında",
+    "auto": "Çok özellikli eşyalarda filtrelerin yanında"
+  },
+  "ingame": {
+    "chat": "Sohbet komutları",
+    "chatHelp": "Her kısayol, Path of Exile 2 odaktayken sohbeti açar, komutu yapıştırır ve gönderir.",
+    "commandText": "Komut {{n}}",
+    "commandHotkey": "Komut {{n}} kısayolu",
+    "send": "Gönder",
+    "addCommand": "Komut ekle",
+    "placeholders": "Yer tutucular",
+    "placeholderLast": "En son fısıldadığınız veya size fısıldayan oyuncu.",
+    "placeholderArea": "Bulunduğunuz bölge.",
+    "placeholderChain": "Tek tuşla birden fazla satır gönderir, ör. {{example}}",
+    "gameLog": "Oyun günlük dosyası (Client.txt)",
+    "gameLogAuto": "Otomatik bul",
+    "gameLogFound": "{{path}} okunuyor",
+    "gameLogMissing": "Oyun günlüğü bulunamadı. @area için gerekir; @last, oyunun yanıt tuşuyla (Ctrl+Enter) komut başına bir kez çalışmaya devam eder.",
+    "stash": "Depo aramaları",
+    "stashHelp": "Her kısayol, depo veya satıcı arama kutusunu (Ctrl+F) kendi metniyle doldurur.",
+    "searchText": "Arama {{n}}",
+    "searchHotkey": "Arama {{n}} kısayolu",
+    "addSearch": "Arama ekle",
+    "remove": "{{what}} öğesini kaldır",
+    "ctrlScroll": "Ctrl + fare tekerleğiyle depo sekmeleri arasında geçiş yap",
+    "ctrlScrollHelp": "Oyunun üzerindeki her tekerlek adımı, sol veya sağ ok tuşuna bir kez basar. Divvy yeniden başlatıldıktan sonra geçerli olur."
+  }
+}

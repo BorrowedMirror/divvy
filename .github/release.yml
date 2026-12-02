@@ -1,0 +1,53 @@
+# Release notes GitHub generates for each tag (`gh release create --generate-notes` in
+# workflows/release-slsa.yml), grouped by the labels workflows/pr-labels.yml applies from each pull
+# request's Conventional Commits title. A pull request goes in the first category it matches.
+# release-slsa.yml adds .github/release-notes-footer.md (install and verify) after the notes.
+changelog:
+  exclude:
+    labels:
+      - type/release
+  categories:
+    - title: Breaking changes
+      labels:
+        - type/breaking-change
+    - title: Features
+      labels:
+        - type/feat
+    - title: Bug fixes
+      labels:
+        - type/fix
+    - title: Performance
+      labels:
+        - type/perf
+    - title: Translations
+      labels:
+        - type/l10n
+    - title: Internationalisation
+      labels:
+        - type/i18n
+    - title: Documentation
+      labels:
+        - type/docs
+    - title: Refactoring
+      labels:
+        - type/refactor
+    - title: Tests
+      labels:
+        - type/test
+    # Renovate's build(deps) updates go under Dependencies instead.
+    - title: Build and CI
+      labels:
+        - type/build
+        - type/ci
+      exclude:
+        labels:
+          - area/deps
+    - title: Reverts
+      labels:
+        - type/revert
+    - title: Dependencies
+      labels:
+        - area/deps
+    - title: Other changes
+      labels:
+        - "*"
