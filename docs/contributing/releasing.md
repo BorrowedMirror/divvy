@@ -28,7 +28,7 @@ The version lives in the `VERSION` file (SemVer without a leading `v`, e.g. `0.2
    draft's notes from the pull requests merged since the previous release, grouped by label (see [Release
    notes](#release-notes)).
 5. Check the draft (install one package per OS if possible) and publish it. Publishing makes `update.json` visible to
-   installed copies.
+   installed copies. Publishing a stable release also updates the AUR packages (see [AUR](#aur)).
 
 The first release, `v0.1.0`, is the repository's initial commit, `release: v0.1.0`, pushed to `master` and tagged by
 hand; a release commit's ` (#N)` is optional, since only a commit on `master` is released.
@@ -86,6 +86,35 @@ repository variable and the private key as a secret of the `Release` environment
 Installed builds trust only the key they were built with, so keep the private key safe: losing or rotating it means
 users must reinstall by hand to get later updates.
 
+## AUR
+
+Three Arch User Repository packages live in `build/aur/`:
+
+- `divvy` builds the release tag against the system's GTK3 and WebKitGTK. It links in no updater key, so it never checks
+  for updates.
+- `divvy-bin` installs the release's prebuilt Linux binary (the x86_64 or aarch64 tar.gz) against the same system
+  libraries. Run outside an AppImage, the binary announces updates but leaves installing them to pacman (see
+  [Updates](#updates)).
+- `divvy-git` builds `master` the same way as `divvy`.
+
+`.github/workflows/aur.yml` publishes all three when a stable release is published (pre-releases are skipped). It copies
+`build/aur/<package>` with its symlinks resolved and sets `pkgver`: the release's version for `divvy` and `divvy-bin`,
+with the SHA-256 of their source (the tag's source archive for `divvy`, the x86_64 and aarch64 archives' lines in the
+release's `SHA256SUMS.txt` for `divvy-bin`), and for `divvy-git` what its `pkgver()` gives at the tag
+(`0.2.0.r0.g<commit>`), so its changes reach the AUR once per release rather than with every commit. It then generates
+`.SRCINFO` with `makepkg` in an Arch Linux container and pushes to the AUR in a commit signed with a signing-only subkey
+of the maintainer's GPG key. A change for a version the AUR already has bumps `pkgrel`; no change pushes nothing.
+Changes under `build/aur/` reach the AUR with the next release, or sooner by running the workflow on the latest
+release's tag:
+
+```sh
+gh workflow run aur.yml --ref v0.2.0
+```
+
+`divvy` and `divvy-git` share `build/aur/divvy.desktop` through a symlink in each directory; after changing it, update
+its checksum in both `PKGBUILD`s (`makepkg -g`). To try a package, run `makepkg -si` in a copy of its directory made
+with `cp -L`.
+
 ## Release notes
 
 There is no changelog file. Each release's notes are GitHub's generated release notes: the pull requests merged since
@@ -130,6 +159,8 @@ gh api repos/BorrowedMirror/divvy/releases/generate-notes -f tag_name=v0.2.0 -f 
 | --- | --- | --- | --- |
 | `DIVVY_UPDATER_PUBKEY` | variable | repository | updater public key, linked into every package |
 | `DIVVY_UPDATER_PRIVATE_KEY` | secret | `Release` environment | signs the update artifacts into `update.json` |
+| `AUR_SSH_PRIVATE_KEY` | secret | `AUR` environment | an SSH key on the AUR maintainer's account, which pushes the AUR packages |
+| `AUR_GPG_PRIVATE_KEY`, `AUR_GPG_PASSPHRASE` | secrets | `AUR` environment | a signing-only subkey of the maintainer's GPG key and its passphrase, which sign the AUR commits |
 | `APP_CLIENT_ID` | variable | `Automation` environment | the BorrowedMirror Bot GitHub App, which opens the data-refresh, fixtures and Crowdin pull requests and pushes release tags |
 | `APP_PRIVATE_KEY` | secret | `Automation` environment | that app's private key |
 | `CROWDIN_PROJECT_ID`, `CROWDIN_PERSONAL_TOKEN` | secrets | `Automation` environment | translation sync in `crowdin.yml` |
@@ -137,6 +168,6 @@ gh api repos/BorrowedMirror/divvy/releases/generate-notes -f tag_name=v0.2.0 -f 
 Coverage uploads to Codecov use OIDC, so there is no Codecov token.
 
 The `Release` environment deploys only from `v*` tags and should require a reviewer; only the `Draft release` job of
-`release-slsa.yml` uses it, so a release asks for one approval, for the job that signs. The `Automation` environment
-deploys only from `master`. Both rules are enforced once the repository is public (private repositories on GitHub Free
-cannot enforce them).
+`release-slsa.yml` uses it, so a release asks for one approval, for the job that signs. The `AUR` environment, which
+only `aur.yml` uses, deploys only from `v*` tags too. The `Automation` environment deploys only from `master`. These
+rules are enforced once the repository is public (private repositories on GitHub Free cannot enforce them).

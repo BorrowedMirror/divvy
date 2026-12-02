@@ -1,0 +1,160 @@
+name: AUR
+
+# Publishing a stable release pushes divvy, divvy-bin and divvy-git (build/aur/<package>) to the
+# AUR at that version: divvy with the SHA-256 of the tag's source archive, divvy-bin with those of
+# the Linux binary archives from the release's SHA256SUMS.txt, and divvy-git with the pkgver its
+# pkgver() gives at the tag, so its PKGBUILD and divvy.desktop changes reach the AUR once per
+# release rather than per commit. To push again, run this workflow on the release's tag:
+# gh workflow run aur.yml --ref vX.Y.Z (see docs/contributing/releasing.md).
+on:
+  release:
+    # Published, or a pre-release made a release; pre-releases themselves never reach the AUR.
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.package }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [divvy, divvy-bin, divvy-git]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the AUR SSH key and deploys only from v* tags.
+    environment: AUR
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: pkgver and source checksum
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not a stable release tag (vX.Y.Z); run this workflow on one."
+            exit 1
+          fi
+          version="${TAG#v}"
+          # sums lists <sha256sums array>=<sum> for each release download the PKGBUILD has.
+          sums=()
+          case "$PACKAGE" in
+            divvy)
+              curl -fsSL -o "$RUNNER_TEMP/source.tar.gz" "https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$TAG.tar.gz"
+              sums+=("sha256sums=$(sha256sum "$RUNNER_TEMP/source.tar.gz" | cut -d' ' -f1)")
+              ;;
+            divvy-bin)
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP"
+              for arch in x86_64 aarch64; do
+                sums+=("sha256sums_$arch=$(awk -v f="divvy-$version-linux-$arch.tar.gz" '$2 == f { print $1 }' "$RUNNER_TEMP/SHA256SUMS.txt")")
+              done
+              ;;
+            divvy-git)
+              # Its source is the git repository (checksum SKIP).
+              version="$version.r0.g${GITHUB_SHA::7}"
+              ;;
+          esac
+          for s in "${sums[@]}"; do
+            if ! [[ "${s#*=}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::No ${s%%=*} checksum for $PACKAGE $TAG."
+              exit 1
+            fi
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sums=${sums[*]}" >> "$GITHUB_OUTPUT"
+      # The host key is the ED25519 one https://aur.archlinux.org lists.
+      - name: Clone the AUR repository
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          echo 'aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN' > ~/.ssh/known_hosts
+          git config --global core.sshCommand 'ssh -i ~/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes'
+          git clone "ssh://aur@aur.archlinux.org/$PACKAGE.git" "$RUNNER_TEMP/aur"
+      # The package directory is copied with its symlinks resolved (divvy.desktop is shared), and
+      # only the first checksum of each array, the release download's, is set (divvy-git has
+      # none). pkgrel is 1 for a new version; a change to a version the AUR already has bumps it,
+      # and no change leaves nothing to push.
+      - name: PKGBUILD
+        id: pkgbuild
+        env:
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ steps.release.outputs.version }}
+          SUMS: ${{ steps.release.outputs.sums }}
+        run: |
+          aur="$RUNNER_TEMP/aur"
+          render() {
+            cp -L "build/aur/$PACKAGE"/* "$aur/"
+            sed -i -e "s/^pkgver=.*/pkgver=$VERSION/" -e "s/^pkgrel=.*/pkgrel=$1/" "$aur/PKGBUILD"
+            for s in $SUMS; do
+              sed -i "s/^${s%%=*}=('[0-9a-f]*'/${s%%=*}=('${s#*=}'/" "$aur/PKGBUILD"
+            done
+            git -C "$aur" add -A -- ':!.SRCINFO'
+          }
+          current="$(sed -n 's/^pkgver=//p' "$aur/PKGBUILD" 2>/dev/null || true)"
+          if [ "$current" = "$VERSION" ]; then
+            rel="$(sed -n 's/^pkgrel=//p' "$aur/PKGBUILD")"
+            render "$rel"
+            if git -C "$aur" diff --cached --quiet; then
+              echo "$PACKAGE $VERSION-$rel on the AUR is up to date."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            render "$((rel + 1))"
+          else
+            render 1
+          fi
+          git -C "$aur" diff --cached
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # makepkg won't run as root, and checks that it could write its build directories even
+      # though --printsrcinfo writes nothing.
+      - name: .SRCINFO
+        if: steps.pkgbuild.outputs.changed == 'true'
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$RUNNER_TEMP/aur:/pkg" -w /pkg \
+            archlinux/archlinux:base@sha256:4006da67b1e8c79dae3229417f6e8a97395b79f518b14a70cf819abc4a2025e1 \
+            makepkg --printsrcinfo > "$RUNNER_TEMP/SRCINFO"
+          mv "$RUNNER_TEMP/SRCINFO" "$RUNNER_TEMP/aur/.SRCINFO"
+          cat "$RUNNER_TEMP/aur/.SRCINFO"
+      - name: Push to the AUR
+        if: steps.pkgbuild.outputs.changed == 'true'
+        env:
+          AUR_GPG_PRIVATE_KEY: ${{ secrets.AUR_GPG_PRIVATE_KEY }}
+          AUR_GPG_PASSPHRASE: ${{ secrets.AUR_GPG_PASSPHRASE }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 700 "$GNUPGHOME"
+          echo allow-preset-passphrase > "$GNUPGHOME/gpg-agent.conf"
+          printf '%s\n' "$AUR_GPG_PRIVATE_KEY" | gpg --batch --import
+          read -r subkey keygrip < <(gpg --with-colons --with-keygrip -K |
+            awk -F: '$1 == "sec" { s = 0 } $1 == "ssb" { s = ($12 ~ /s/) } s && $1 == "fpr" { f = $10 } s && $1 == "grp" { print f, $10; exit }') || true
+          if [ -z "$keygrip" ]; then
+            echo "::error::AUR_GPG_PRIVATE_KEY holds no signing subkey."
+            exit 1
+          fi
+          printf '%s\n' "${AUR_GPG_PASSPHRASE%$'\n'}" | "$(gpgconf --list-dirs libexecdir)/gpg-preset-passphrase" --preset "$keygrip"
+
+          cd "$RUNNER_TEMP/aur"
+          git add -A
+          git -c user.name='Amir Zarrinkafsh' -c user.email='3339418+nightah@users.noreply.github.com' \
+            -c user.signingkey="$subkey!" commit -S -m "Update to $VERSION"
+          git log -1 --show-signature
+          git push origin HEAD:master

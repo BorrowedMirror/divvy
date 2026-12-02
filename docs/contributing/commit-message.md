@@ -26,6 +26,7 @@ Reverts: `revert: <original header>` with body `This reverts commit <SHA>.`
 
 | Scope | Description |
 | --- | --- |
+| `aur` | the AUR packages in build/aur (build) |
 | `cargo` | Cargo configuration of tools/game-extract (build) |
 | `codecov` | Codecov (ci) |
 | `commitlint` | commitlint configuration (ci) |
