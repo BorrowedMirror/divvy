@@ -86,7 +86,7 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` |
 | `make generate` | `go generate ./...` |
 | `make package:windows` | cross-compiles `divvy.exe` (no cgo) with its icon, manifest and version info, then builds the per-user NSIS installer `target/go/divvy-<version>-windows-x64-setup.exe` and the update exe |
-| `make package:linux` | builds `target/go/divvy-<version>-linux-x86_64.AppImage` with `wails3 generate appimage` (downloads linuxdeploy on first use) |
+| `make package:linux` | builds `target/go/divvy-<version>-linux-x86_64.AppImage` with `wails3 generate appimage` (downloads linuxdeploy on first use), and `divvy-<version>-linux-x86_64.tar.gz` of the binary |
 | `make package:macos` | universal `Divvy.app`, `target/go/divvy-<version>-macos-universal.dmg` and the update zip; macOS only |
 | `make screenshots` | retakes every screenshot in [docs/screenshots.md](docs/screenshots.md) from the browser preview after a web change (needs Chromium; `NAMES="price-check settings-trade"` for only some) |
 | `make notices` | writes `target/go/THIRD-PARTY-NOTICES.html` |

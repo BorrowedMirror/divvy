@@ -1,6 +1,10 @@
 package main
 
 import (
+	"archive/tar"
+	"compress/gzip"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -89,4 +93,44 @@ func write(t *testing.T, path, content string) {
 	t.Helper()
 	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 	require.NoError(t, os.WriteFile(path, []byte(content), 0o644))
+}
+
+func TestWriteTarGz(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "bin"), "binary")
+	write(t, filepath.Join(dir, "LICENSE"), "licence")
+	dst := filepath.Join(dir, "divvy-1.0.0-linux-x86_64.tar.gz")
+	require.NoError(t, writeTarGz(dst, "divvy-1.0.0-linux-x86_64", []archiveFile{
+		{filepath.Join(dir, "bin"), "divvy", 0o755},
+		{filepath.Join(dir, "LICENSE"), "LICENSE", 0o644},
+	}))
+
+	f, err := os.Open(dst)
+	require.NoError(t, err)
+	defer f.Close()
+	gz, err := gzip.NewReader(f)
+	require.NoError(t, err)
+	tr := tar.NewReader(gz)
+	type entry struct {
+		name     string
+		mode     int64
+		uid, gid int
+		content  string
+	}
+	var got []entry
+	for {
+		h, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		require.NoError(t, err)
+		b, err := io.ReadAll(tr)
+		require.NoError(t, err)
+		got = append(got, entry{h.Name, h.Mode, h.Uid, h.Gid, string(b)})
+	}
+	assert.Equal(t, []entry{
+		{"divvy-1.0.0-linux-x86_64/", 0o755, 0, 0, ""},
+		{"divvy-1.0.0-linux-x86_64/divvy", 0o755, 0, 0, "binary"},
+		{"divvy-1.0.0-linux-x86_64/LICENSE", 0o644, 0, 0, "licence"},
+	}, got)
 }

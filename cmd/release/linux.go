@@ -1,11 +1,16 @@
 package main
 
 import (
+	"archive/tar"
+	"compress/gzip"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
+	"time"
 )
 
 var linuxArch = map[string]string{"amd64": "x86_64", "arm64": "aarch64"}
@@ -50,6 +55,19 @@ func (p packager) linux(ctx context.Context) error {
 		return err
 	}
 
+	archive := p.out(p.artifact(fmt.Sprintf("linux-%s.tar.gz", arch)))
+	if err := writeTarGz(archive, strings.TrimSuffix(filepath.Base(archive), ".tar.gz"), []archiveFile{
+		{bin, binaryName, 0o755},
+		{desktop, binaryName + ".desktop", 0o644},
+		{icon, binaryName + ".png", 0o644},
+		{filepath.Join(p.root, "LICENSE"), "LICENSE", 0o644},
+	}); err != nil {
+		return err
+	}
+	if err := p.done(archive); err != nil {
+		return err
+	}
+
 	// Kept between runs so linuxdeploy is downloaded once.
 	build := p.out("appimage")
 	if err := os.MkdirAll(build, 0o755); err != nil {
@@ -67,4 +85,55 @@ func (p packager) linux(ctx context.Context) error {
 		return err
 	}
 	return p.done(final)
+}
+
+type archiveFile struct {
+	src, name string
+	mode      int64
+}
+
+// writeTarGz writes files under dir/ in a gzipped tarball owned by root.
+func writeTarGz(dst, dir string, files []archiveFile) (err error) {
+	f, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	gz := gzip.NewWriter(f)
+	tw := tar.NewWriter(gz)
+	if err := tw.WriteHeader(&tar.Header{Typeflag: tar.TypeDir, Name: dir + "/", Mode: 0o755, ModTime: time.Now()}); err != nil {
+		return err
+	}
+	for _, file := range files {
+		if err := addFile(tw, dir+"/"+file.name, file.src, file.mode); err != nil {
+			return err
+		}
+	}
+	if err := tw.Close(); err != nil {
+		return err
+	}
+	return gz.Close()
+}
+
+func addFile(tw *tar.Writer, name, src string, mode int64) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	st, err := in.Stat()
+	if err != nil {
+		return err
+	}
+	if err := tw.WriteHeader(&tar.Header{
+		Typeflag: tar.TypeReg, Name: name, Mode: mode, Size: st.Size(), ModTime: st.ModTime(),
+	}); err != nil {
+		return err
+	}
+	_, err = io.Copy(tw, in)
+	return err
 }

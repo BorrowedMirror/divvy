@@ -111,7 +111,9 @@ The native macOS client copies items with **Cmd+C**, which Divvy sends by defaul
 CrossOver/Wine set `DIVVY_MACOS_COPY_MODIFIER=ctrl`.
 
 ### Linux
-An x86_64 AppImage is provided.
+AppImages and tar.gz archives of the binary (`divvy`, its desktop entry and icon, and the licence) are provided for
+x86_64 and aarch64. The archived binary uses the system's GTK3, WebKitGTK 4.1 and gtk-layer-shell, so install
+your distribution's runtime packages for them first. Only the AppImage installs updates itself.
 
 Divvy picks a backend at start-up: the **Settings → Platform** override, else `DIVVY_BACKEND`, else auto-detection.
 Auto-detection chooses X11 whenever `DISPLAY` is set (XWayland running, GNOME included), Wayland-native when only
