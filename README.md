@@ -127,6 +127,9 @@ starts.
 | **GNOME** (Wayland or X11) | **X11/XWayland by default.** GNOME does not implement `wlr-layer-shell`, so a forced Wayland-native overlay cannot stay above the game. |
 | **Wayland-native** (no XWayland, or `DIVVY_BACKEND=wayland`) | Degraded: overlay anchored to the output via layer-shell (no game-window tracking; the panel covers the whole output, dimmed unless pinned; where the compositor supports `wlr-foreign-toplevel-management`, the panel, settings and ready notice open on the game's monitor, and the panel closes when the game takes focus back); hotkeys bound by Divvy where the compositor allows it, else compositor shortcuts to `divvy --trigger` (see **Hotkeys by compositor** below); keystroke injection via the virtual-keyboard protocol (wlroots compositors) or `ydotool` (needs `ydotoold`); no passive input hook. |
 
+If the regular price-check panel moves your tiles on a tiling compositor, try **Settings → Overlay → Keep price check
+windowed**. It stops Divvy from requesting fullscreen for the panel, even if the game reports itself as fullscreen.
+
 **Wayfire.** Wayfire lets a focused fullscreen game cover XWayland windows whatever they ask, so a pinned panel drops
 behind the game when you click back into it. Keep it on top with a rule in the `[window-rules]` section of
 `wayfire.ini` (the `window-rules` plugin must be enabled):

@@ -165,7 +165,7 @@ func (f *Flow) layoutOverlay(w Window, card point) {
 	// drawn inside), so the pointer never enters the game and focus-follows-mouse WMs (openbox)
 	// cannot hand focus back to it; a backdrop click closes the panel.
 	if g, ok := f.gameWindowIfUnpinned(); ok {
-		f.coverGame(w, g.Rect, g.Fullscreen)
+		f.coverGame(w, g.Rect, g.Fullscreen && !st.Settings().Overlay.DisableFullscreen)
 		f.d.RoundWindow(w, 0, 0, 0)
 		f.setLayout(coverLayout(card, g.Rect, w.ScaleFactor(), zoom))
 		return

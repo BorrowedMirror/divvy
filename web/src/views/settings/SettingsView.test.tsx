@@ -169,7 +169,13 @@ describe("SettingsView", () => {
     await user.click(screen.getByRole("combobox", { name: "Backdrop behind the panel" }));
     await user.click(await screen.findByRole("option", { name: "Strong" }));
     await user.click(screen.getByRole("switch", { name: "Close a pinned panel when I click back into the game" }));
-    expect(draft().overlay).toMatchObject({ scale: 1.25, backdrop_dim: 0.8, close_pinned_on_game_focus: true });
+    await user.click(screen.getByRole("switch", { name: "Keep price check windowed" }));
+    expect(draft().overlay).toMatchObject({
+      scale: 1.25,
+      backdrop_dim: 0.8,
+      close_pinned_on_game_focus: true,
+      disable_fullscreen: true,
+    });
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.click(screen.getByRole("switch", { name: "Start Divvy when I log in" }));
     expect(draft().ui.autostart).toBe(true);
@@ -357,6 +363,7 @@ describe("SettingsView", () => {
           listing_columns: ["seller", "listed"],
           scale: 1,
           backdrop_dim: 0.6,
+          disable_fullscreen: false,
           close_pinned_on_game_focus: false,
           ready_notice: true,
           links: { poe2db: true, wiki: true, craft_of_exile: true },

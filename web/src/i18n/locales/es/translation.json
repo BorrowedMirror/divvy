@@ -194,6 +194,7 @@
     "autostart": "Iniciar Divvy al iniciar sesión",
     "scale": "Tamaño del panel",
     "backdropDim": "Fondo detrás del panel",
+    "disableOverlayFullscreen": "Mantener la consulta de precios en modo ventana",
     "closePinnedOnGameFocus": "Cerrar un panel fijado al volver a hacer clic en el juego",
     "readyNotice": "Mostrar un aviso sobre el juego cuando Divvy lo detecte",
     "itemLinks": "Enlaces del objeto en el panel",

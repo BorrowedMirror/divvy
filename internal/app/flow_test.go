@@ -775,22 +775,27 @@ func TestFocusGuardTakesFocusBackFromTheGameAFewTimes(t *testing.T) {
 
 // Unpinned, the panel covers the game, so it is fullscreen over a fullscreen game; pinned, it
 // is just the card.
-func TestPricePanelOverAFullscreenGameIsFullscreenUnlessPinned(t *testing.T) {
+func TestPricePanelFullscreenCanBeDisabled(t *testing.T) {
 	item := corpusText(t, "gloves/rare-stocky-mitts")
 	fullscreen := game()
 	fullscreen.Fullscreen = true
 	testCases := []struct {
-		name     string
-		pinned   bool
-		expected bool
+		name              string
+		pinned            bool
+		disableFullscreen bool
+		expected          bool
 	}{
-		{"Unpinned", false, true},
-		{"Pinned", true, false},
+		{"Unpinned", false, false, true},
+		{"Pinned", true, false, false},
+		{"UnpinnedFullscreenDisabled", false, true, false},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			st := newTestState(t)
+			s := st.Settings()
+			s.Overlay.DisableFullscreen = tc.disableFullscreen
+			st.setSettings(s)
 			synctest.Test(t, func(t *testing.T) {
 				a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: fullscreen, ItemText: item, AdvancedText: item})
 				_, _, err := a.handleItemText(item, tc.pinned)

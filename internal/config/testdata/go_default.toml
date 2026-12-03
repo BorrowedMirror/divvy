@@ -85,6 +85,7 @@ auto_detect = true
 auto_hide_ms = 400
 backdrop_dim = 0.6
 close_pinned_on_game_focus = false
+disable_fullscreen = false
 group_by_seller = true
 listing_columns = ['seller', 'listed']
 opacity = 0.95

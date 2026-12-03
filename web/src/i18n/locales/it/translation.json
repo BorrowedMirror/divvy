@@ -194,6 +194,7 @@
     "autostart": "Avvia Divvy all'accesso",
     "scale": "Dimensione del pannello",
     "backdropDim": "Sfondo dietro il pannello",
+    "disableOverlayFullscreen": "Mostra la verifica del prezzo in modalità finestra",
     "closePinnedOnGameFocus": "Chiudi un pannello fissato quando torno a cliccare nel gioco",
     "readyNotice": "Mostra un avviso sul gioco quando Divvy lo rileva",
     "itemLinks": "Link dell'oggetto nel pannello",

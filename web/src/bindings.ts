@@ -653,6 +653,8 @@ export type OverlaySettings_Serialize = {
 	 * nearly black).
 	 */
 	backdrop_dim: number | null,
+	/** DisableFullscreen keeps the unpinned overlay windowed even over a fullscreen game. */
+	disable_fullscreen: boolean,
 	/**
 	 * ClosePinnedOnGameFocus closes a pinned panel as soon as the game window gets focus
 	 * again.
@@ -684,6 +686,8 @@ export type OverlaySettings_Deserialize = {
 	 * nearly black).
 	 */
 	backdrop_dim: number | null,
+	/** DisableFullscreen keeps the unpinned overlay windowed even over a fullscreen game. */
+	disable_fullscreen: boolean,
 	/**
 	 * ClosePinnedOnGameFocus closes a pinned panel as soon as the game window gets focus
 	 * again.

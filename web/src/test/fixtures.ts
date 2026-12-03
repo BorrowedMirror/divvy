@@ -174,6 +174,7 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
       listing_columns: ["seller", "listed"],
       scale: 1,
       backdrop_dim: 0.6,
+      disable_fullscreen: false,
       close_pinned_on_game_focus: false,
       ready_notice: true,
       links: { poe2db: true, wiki: true, craft_of_exile: true },

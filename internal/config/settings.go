@@ -92,6 +92,8 @@ type OverlaySettings struct {
 	// BackdropDim is how dark the backdrop behind the unpinned panel is (0 = none, 0.9 =
 	// nearly black).
 	BackdropDim float64 `json:"backdrop_dim" koanf:"backdrop_dim"`
+	// DisableFullscreen keeps the unpinned overlay windowed even over a fullscreen game.
+	DisableFullscreen bool `json:"disable_fullscreen" koanf:"disable_fullscreen"`
 	// ClosePinnedOnGameFocus closes a pinned panel as soon as the game window gets focus
 	// again.
 	ClosePinnedOnGameFocus bool `json:"close_pinned_on_game_focus" koanf:"close_pinned_on_game_focus"`
