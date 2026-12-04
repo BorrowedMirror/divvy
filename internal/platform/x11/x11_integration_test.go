@@ -361,12 +361,21 @@ func TestX11EndToEnd(t *testing.T) {
 		if !slices.Contains(seen, platform.InputEvent{Type: platform.KeyDown, Key: "F5"}) {
 			t.Fatalf("no KeyDown F5 in %v", seen)
 		}
-		// Keyboard only: the wheel is not recorded.
+		// Keyboard only: the wheel is not recorded. RECORD delivers in server order, so the F6
+		// after it bounds the wait: anything recorded for the click arrives before F6's KeyUp.
 		run(t, display, "xdotool", "click", "5")
-		select {
-		case ev := <-input:
-			t.Fatalf("keyboard-only hook saw %v", ev)
-		case <-time.After(200 * time.Millisecond):
+		run(t, display, "xdotool", "key", "F6")
+		deadline = time.After(5 * time.Second)
+		for done := false; !done; {
+			select {
+			case ev := <-input:
+				if ev.Key != "F6" {
+					t.Fatalf("keyboard-only hook saw %v", ev)
+				}
+				done = ev.Type == platform.KeyUp
+			case <-deadline:
+				t.Fatal("hook did not see F6")
+			}
 		}
 		// Stopping frees the process-wide hook for a mouse-recording one.
 		stopHook()

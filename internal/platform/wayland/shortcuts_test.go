@@ -221,6 +221,8 @@ func TestShortcutsBindThroughThePortal(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("no hotkey event")
 	}
+	// Only the Deactivated signal can end this wait, however slowly it arrives.
+	setReleaseWait(t, time.Hour)
 	released := make(chan struct{})
 	go func() {
 		s.WaitReleased()
@@ -229,7 +231,7 @@ func TestShortcutsBindThroughThePortal(t *testing.T) {
 	portal.activate("Deactivated", "price-check")
 	select {
 	case <-released:
-	case <-time.After(releaseWait / 2):
+	case <-time.After(30 * time.Second):
 		t.Fatal("still waiting after the release")
 	}
 
@@ -488,3 +490,10 @@ func (k *countingKeys) bind(b []keyBinding) error {
 }
 
 func (*countingKeys) run(ctx context.Context, _, _ func(string)) { <-ctx.Done() }
+
+func setReleaseWait(t *testing.T, d time.Duration) {
+	t.Helper()
+	old := releaseWait
+	releaseWait = d
+	t.Cleanup(func() { releaseWait = old })
+}

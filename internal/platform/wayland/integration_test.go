@@ -238,7 +238,16 @@ func swayKeysScenario(t *testing.T, parts platform.Parts) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("sway did not report the hotkey")
 	}
-	start := time.Now()
-	s.WaitReleased()
-	assert.Less(t, time.Since(start), releaseWait, "sway reported the release")
+	// Only sway's release can end this wait, however slowly it arrives.
+	setReleaseWait(t, time.Hour)
+	released := make(chan struct{})
+	go func() {
+		s.WaitReleased()
+		close(released)
+	}()
+	select {
+	case <-released:
+	case <-time.After(30 * time.Second):
+		t.Fatal("sway did not report the release")
+	}
 }

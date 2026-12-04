@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -35,9 +36,13 @@ type fakeUpdaterState struct {
 
 	mu     sync.Mutex
 	errors []string
+	reads  int
 }
 
 func (f *fakeUpdaterState) Settings() config.Settings {
+	f.mu.Lock()
+	f.reads++
+	f.mu.Unlock()
 	s := config.DefaultSettings()
 	s.UI.CheckUpdates = f.checkUpdates
 	return s
@@ -50,6 +55,12 @@ func (f *fakeUpdaterState) RecordError(msg string, err error) {
 		msg += ": " + err.Error()
 	}
 	f.errors = append(f.errors, msg)
+}
+
+func (f *fakeUpdaterState) settingsReads() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.reads
 }
 
 func (f *fakeUpdaterState) recorded() []string {
@@ -250,15 +261,26 @@ func TestLoopChecksWhileEnabled(t *testing.T) {
 }
 
 func TestLoopSkipsChecksWhileDisabled(t *testing.T) {
-	rel := &fakeReleases{release: &updater.Release{Version: "9.9.9"}}
-	emit, emits := recordEmits()
-	up := &Updater{u: rel, st: &fakeUpdaterState{}, emit: emit}
-	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
-	defer cancel()
+	synctest.Test(t, func(t *testing.T) {
+		rel := &fakeReleases{release: &updater.Release{Version: "9.9.9"}}
+		emit, emits := recordEmits()
+		st := &fakeUpdaterState{}
+		up := &Updater{u: rel, st: st, emit: emit}
+		ctx, cancel := context.WithCancel(t.Context())
+		done := make(chan struct{})
+		go func() { up.loop(ctx); close(done) }()
 
-	up.loop(ctx)
-	assert.Zero(t, rel.checkCount())
-	assert.Empty(t, emits)
+		time.Sleep(firstCheckDelay + 2*checkInterval + checkInterval/2)
+		synctest.Wait()
+		cancel()
+		<-done
+
+		// The settings reads prove the loop reached all three checks, so the zero below is not
+		// a loop that never ran.
+		assert.Equal(t, 3, st.settingsReads())
+		assert.Zero(t, rel.checkCount())
+		assert.Empty(t, emits)
+	})
 }
 
 func TestCheckAndNotify(t *testing.T) {

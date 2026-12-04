@@ -30,8 +30,11 @@ const (
 	bindDelay = 150 * time.Millisecond
 	// Long enough for the user to answer a portal dialog.
 	responseTimeout = 30 * time.Second
-	releaseWait     = time.Second
 )
+
+// releaseWait is how long WaitReleased waits for a Deactivated signal. A var so tests can make
+// the fallback unreachable and so check that only the signal ended the wait.
+var releaseWait = time.Second
 
 // Shortcuts is a [platform.HotkeyHost] over the XDG GlobalShortcuts portal, on a D-Bus
 // connection of its own: the portal sends a session's Activated and Deactivated signals only to

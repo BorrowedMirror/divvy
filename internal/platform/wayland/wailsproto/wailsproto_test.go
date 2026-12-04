@@ -26,6 +26,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -220,9 +221,14 @@ type writerFunc func([]byte) (int, error)
 func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 
 func scenario(app *application.App, overlay *application.WebviewWindow, logs *bytes.Buffer, logMu *sync.Mutex) error {
-	// The pending window is run from a goroutine; wait until its GtkWindow exists.
+	// The pending window is run from a goroutine; wait until its GtkWindow exists. Wails sets it
+	// on the GTK thread without a lock, so read it there.
+	native := func() (p unsafe.Pointer) {
+		application.InvokeSync(func() { p = overlay.NativeWindow() })
+		return p
+	}
 	deadline := time.Now().Add(10 * time.Second)
-	for overlay.NativeWindow() == nil {
+	for native() == nil {
 		if time.Now().After(deadline) {
 			return errors.New("overlay never got a native window")
 		}
@@ -232,7 +238,7 @@ func scenario(app *application.App, overlay *application.WebviewWindow, logs *by
 	if err != nil {
 		return err
 	}
-	ov, err := parts.Overlay(overlay.NativeWindow())
+	ov, err := parts.Overlay(native())
 	if err != nil {
 		return err
 	}
