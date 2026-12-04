@@ -1,0 +1,147 @@
+name: PR Packages
+
+# When CI finishes for a pull request, the BorrowedMirror Bot links the packages it built (the
+# package job in ci.yml) in a comment on the pull request, and edits that comment on every later
+# push. Renovate's pull requests get no comment.
+on:
+  # Runs in the base repository, so pull requests from forks get the comment too. Nothing from
+  # the pull request is checked out, downloaded or run: this only reads the run's artifact list.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  find:
+    name: Find the packages
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # list the run's artifacts
+      pull-requests: read # find the run's pull request
+    outputs:
+      pr: ${{ steps.find.outputs.pr }}
+      body: ${{ steps.find.outputs.body }}
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      # The run's own pull_requests list is empty for forks, so the pull request is looked up by
+      # its head. A run for a commit the pull request has since moved past posts nothing, so an
+      # older run finishing late never replaces a newer comment.
+      - name: Find the pull request and its packages
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          # shellcheck disable=SC2016 # $ENV is jq's, not the shell's.
+          pr="$(gh api "repos/$REPOSITORY/pulls?state=open&head=$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq '.[] | select(.head.sha == $ENV.HEAD_SHA) | "\(.number) \(.user.login)"' | head -n1)"
+          read -r number author <<< "$pr"
+          if [ -z "$number" ]; then
+            echo "No open pull request has $HEAD_OWNER:$HEAD_BRANCH at ${HEAD_SHA::7}; nothing to post."
+            exit 0
+          fi
+          if [ "$author" = "renovate[bot]" ]; then
+            echo "#$number is Renovate's; nothing to post."
+            exit 0
+          fi
+
+          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith("divvy-")) | select(.expired | not) | [.name, .id] | @tsv' \
+            > "$RUNNER_TEMP/artifacts.tsv"
+          if [ ! -s "$RUNNER_TEMP/artifacts.tsv" ]; then
+            echo "CI run #$RUN_NUMBER built no packages; nothing to post."
+            exit 0
+          fi
+
+          # Artifacts are named divvy-<version>-<matrix name>, as ci.yml's package job uploads them.
+          rows=""
+          version=""
+          for entry in "windows|Windows (x64)" "linux|Linux (x86_64)" "linux-arm64|Linux (aarch64)" "macos|macOS (universal)"; do
+            suffix="${entry%%|*}"
+            label="${entry#*|}"
+            name="" id=""
+            while IFS=$'\t' read -r n i; do
+              case "$n" in *-"$suffix") name="$n" id="$i" ;; esac
+            done < "$RUNNER_TEMP/artifacts.tsv"
+            if [ -n "$id" ]; then
+              version="${name#divvy-}"
+              version="${version%-"$suffix"}"
+              rows+="| $label | [$name](https://github.com/$REPOSITORY/actions/runs/$RUN_ID/artifacts/$id) |"$'\n'
+            else
+              rows+="| $label | build failed, see the run |"$'\n'
+            fi
+          done
+
+          {
+            echo "<!-- divvy-test-builds -->"
+            echo "## Test builds"
+            echo
+            echo "Packages of this pull request at ${HEAD_SHA::7}, versioned \`$version\`, from [CI run #$RUN_NUMBER]($RUN_URL). The updater is off in these builds, so they never update themselves to a release."
+            echo
+            echo "| Platform | Download |"
+            echo "|---|---|"
+            printf '%s' "$rows"
+            echo
+            echo "Each download is a zip and needs a GitHub sign-in. They are kept for 14 days, and this comment is updated on every push."
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md"
+          {
+            echo "pr=$number"
+            echo "body=$(base64 -w0 "$RUNNER_TEMP/body.md")"
+          } >> "$GITHUB_OUTPUT"
+
+  comment:
+    name: Comment
+    needs: find
+    if: needs.find.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The bot's credentials live in the Automation environment, which deploys only from master,
+    # where workflow_run runs.
+    environment: Automation
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - name: Mint a BorrowedMirror Bot token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+      # One comment per pull request: the bot's earlier one, found by its marker, is edited.
+      - name: Post or update the comment
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR: ${{ needs.find.outputs.pr }}
+          BODY: ${{ needs.find.outputs.body }}
+        run: |
+          printf '%s' "$BODY" | base64 -d > "$RUNNER_TEMP/body.md"
+          existing="$(gh api --paginate "repos/$REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.type == "Bot" and (.body | startswith("<!-- divvy-test-builds -->"))) | .id' | head -n1)"
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPOSITORY/issues/comments/$existing" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+            echo "Updated the comment on #$PR."
+          else
+            gh api "repos/$REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+            echo "Commented on #$PR."
+          fi

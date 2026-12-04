@@ -272,9 +272,33 @@ jobs:
           path: ${{ steps.go-cache.outputs.paths }}
           key: ${{ steps.go-cache.outputs.key }}
 
-  package-windows:
-    name: Windows installer
-    runs-on: ubuntu-latest
+  # The packages a release ships, built from every pull request and master commit and kept as
+  # workflow artifacts for trying a change before it is released. They are stamped
+  # VERSION-pr.<number>.g<sha> (VERSION-<branch>.g<sha> off a pull request) and built without the
+  # updater key, so the updater is off: a test build never replaces itself with a release.
+  package:
+    name: Package (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      # The release's runners (release-slsa.yml): linuxdeploy's gtk plugin finds no gdk-pixbuf
+      # loaders on Ubuntu 26.04, and 24.04 keeps the AppImage's glibc floor the release's.
+      matrix:
+        include:
+          - name: windows
+            label: Windows
+            os: ubuntu-24.04
+          - name: linux
+            label: Linux
+            os: ubuntu-24.04
+          - name: linux-arm64
+            label: Linux (arm64)
+            os: ubuntu-24.04-arm
+            target: linux
+          - name: macos
+            label: macOS
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - name: Harden the runner (audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -283,7 +307,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: apt install nsis
+      - if: startsWith(matrix.name, 'linux')
+        uses: $/.github/actions/linux-deps
+        with:
+          # linuxdeploy (run by `wails3 generate appimage`) shells out to `file`.
+          extra: file
+      - if: matrix.name == 'windows'
+        name: apt install nsis
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends nsis
@@ -291,12 +321,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      # Lint's cache, which holds the GOOS=windows builds.
+      # Lint's cache holds the GOOS=windows builds; the other targets have none of their own, and
+      # restoring one is only a head start.
       - name: Restore the Go cache
-        id: go-cache
         uses: $/.github/actions/go-cache
         with:
-          name: lint
+          name: ${{ matrix.name == 'windows' && 'lint' || 'test' }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
@@ -307,11 +337,42 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
       - run: pnpm --dir web build
-      - run: |
-          wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
-          "$wails" task package:windows
-      - name: Installer contains divvy.exe
+      # A pre-release of VERSION that names the pull request (or branch) and commit; anything but
+      # letters, digits and hyphens in a branch name becomes a hyphen.
+      - name: Version
+        id: version
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$PR" ]; then
+            pre="pr.$PR"
+          else
+            pre="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9-' '-')"
+          fi
+          echo "version=$(cat VERSION)-$pre.g${SHA::7}" >> "$GITHUB_OUTPUT"
+      # cmd/release directly, not task package:<os>, whose web dependency would build the frontend
+      # again.
+      - name: Package ${{ matrix.name }}
+        env:
+          TARGET: ${{ matrix.target || matrix.name }}
+          DIVVY_RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: go run ./cmd/release package "$TARGET"
+      - if: matrix.name == 'windows'
+        name: Installer contains divvy.exe
         run: 7z l target/go/divvy-*-windows-x64-setup.exe | grep -E ' divvy\.exe$'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: divvy-${{ steps.version.outputs.version }}-${{ matrix.name }}
+          path: |
+            target/go/divvy-*.exe
+            target/go/divvy-*.AppImage
+            target/go/divvy-*.tar.gz
+            target/go/divvy-*.dmg
+            target/go/divvy-*.app.zip
+          if-no-files-found: error
+          retention-days: 14
 
   web:
     name: Web
