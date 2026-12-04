@@ -787,6 +787,11 @@ function OverlayTab({ s, update, errors }: TabProps) {
         />
       </Row>
       <SwitchField
+        label={t("settings.disableOverlayFullscreen")}
+        checked={s.overlay.disable_fullscreen}
+        onChange={(disable_fullscreen) => setOverlay({ disable_fullscreen })}
+      />
+      <SwitchField
         label={t("settings.closePinnedOnGameFocus")}
         checked={s.overlay.close_pinned_on_game_focus}
         onChange={(close_pinned_on_game_focus) => setOverlay({ close_pinned_on_game_focus })}

@@ -304,7 +304,7 @@ const defaultSettingsJSON = `{"version":1,` +
 	`"trade":{"source":"trade","sellers":"any","widen_pct":10,"enable_all_stats":false,` +
 	`"listing_count":20,"convert_prices":true,"remember_filters":true,"contact":null,"poesessid":null},` +
 	`"overlay":{"auto_hide_ms":400,"opacity":0.95,"side":"cursor","group_by_seller":true,` +
-	`"listing_columns":["seller","listed"],"scale":1,"backdrop_dim":0.6,` +
+	`"listing_columns":["seller","listed"],"scale":1,"backdrop_dim":0.6,"disable_fullscreen":false,` +
 	`"close_pinned_on_game_focus":false,"ready_notice":true,"links":{"poe2db":true,"wiki":true,"craft_of_exile":true},` +
 	`"results":"below"},` +
 	`"waystone":{"flags":{"Monsters fire # additional Projectiles":"danger",` +

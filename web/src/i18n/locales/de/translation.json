@@ -191,6 +191,7 @@
     "autostart": "Divvy beim Anmelden starten",
     "scale": "Panelgröße",
     "backdropDim": "Hintergrund hinter dem Panel",
+    "disableOverlayFullscreen": "Preisabfrage im Fenstermodus anzeigen",
     "closePinnedOnGameFocus": "Angeheftetes Panel schließen, wenn ich zurück ins Spiel klicke",
     "readyNotice": "Hinweis über dem Spiel anzeigen, wenn Divvy es findet",
     "itemLinks": "Links zum Gegenstand im Panel",

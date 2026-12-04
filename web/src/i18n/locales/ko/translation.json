@@ -186,6 +186,7 @@
     "autostart": "로그인할 때 Divvy 시작",
     "scale": "패널 크기",
     "backdropDim": "패널 뒤 배경",
+    "disableOverlayFullscreen": "가격 확인을 창 모드로 표시",
     "closePinnedOnGameFocus": "게임을 다시 클릭하면 고정된 패널 닫기",
     "readyNotice": "Divvy이 게임을 감지하면 게임 위에 알림 표시",
     "checkUpdates": "업데이트 자동 확인",

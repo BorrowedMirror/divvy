@@ -186,6 +186,7 @@
     "autostart": "เปิด Divvy เมื่อฉันเข้าสู่ระบบ",
     "scale": "ขนาดแผง",
     "backdropDim": "พื้นหลังด้านหลังแผง",
+    "disableOverlayFullscreen": "แสดงการตรวจสอบราคาในโหมดหน้าต่าง",
     "closePinnedOnGameFocus": "ปิดแผงที่ปักหมุดไว้เมื่อฉันคลิกกลับเข้าเกม",
     "readyNotice": "แสดงการแจ้งเตือนบนเกมเมื่อ Divvy พบเกม",
     "checkUpdates": "ตรวจหาอัปเดตโดยอัตโนมัติ",

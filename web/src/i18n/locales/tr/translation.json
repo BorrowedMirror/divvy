@@ -191,6 +191,7 @@
     "autostart": "Oturum açtığımda Divvy'yi başlat",
     "scale": "Panel boyutu",
     "backdropDim": "Panelin arkasındaki arka plan",
+    "disableOverlayFullscreen": "Fiyat kontrolünü pencere modunda göster",
     "closePinnedOnGameFocus": "Oyuna geri tıkladığımda sabitlenmiş paneli kapat",
     "readyNotice": "Divvy oyunu bulduğunda oyunun üzerinde bildirim göster",
     "itemLinks": "Paneldeki eşya bağlantıları",

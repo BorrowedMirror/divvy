@@ -191,6 +191,7 @@
     "autostart": "Start Divvy when I log in",
     "scale": "Panel size",
     "backdropDim": "Backdrop behind the panel",
+    "disableOverlayFullscreen": "Keep price check windowed",
     "closePinnedOnGameFocus": "Close a pinned panel when I click back into the game",
     "readyNotice": "Show a notice over the game when Divvy finds it",
     "itemLinks": "Item links in the panel",

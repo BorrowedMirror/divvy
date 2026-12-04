@@ -186,6 +186,7 @@
     "autostart": "ログイン時に Divvy を起動する",
     "scale": "パネルのサイズ",
     "backdropDim": "パネルの背後の背景",
+    "disableOverlayFullscreen": "価格チェックをウィンドウモードで表示",
     "closePinnedOnGameFocus": "ゲームをクリックして戻ったら固定したパネルを閉じる",
     "readyNotice": "Divvy がゲームを検出したらゲーム上に通知を表示する",
     "checkUpdates": "アップデートを自動的に確認",

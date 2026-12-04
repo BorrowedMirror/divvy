@@ -194,6 +194,7 @@
     "autostart": "Iniciar o Divvy quando eu fizer login",
     "scale": "Tamanho do painel",
     "backdropDim": "Fundo atrás do painel",
+    "disableOverlayFullscreen": "Mostrar a consulta de preço em modo janela",
     "closePinnedOnGameFocus": "Fechar um painel fixado quando eu clicar de volta no jogo",
     "readyNotice": "Mostrar um aviso sobre o jogo quando o Divvy o detectar",
     "itemLinks": "Links do item no painel",

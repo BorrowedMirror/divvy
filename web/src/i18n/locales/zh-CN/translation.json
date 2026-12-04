@@ -186,6 +186,7 @@
     "autostart": "登录时启动 Divvy",
     "scale": "面板大小",
     "backdropDim": "面板背后的背景",
+    "disableOverlayFullscreen": "以窗口模式显示查价面板",
     "closePinnedOnGameFocus": "点击回到游戏时关闭已固定的面板",
     "readyNotice": "Divvy 检测到游戏时在游戏上方显示提示",
     "checkUpdates": "自动检查更新",
