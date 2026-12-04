@@ -1,5 +1,5 @@
-# Codecov: one flag per internal Go package (target/go/coverage/<pkg>.out, uploaded by ci.yml)
-# plus web (web/coverage/lcov.info).
+# Codecov: one flag per internal Go package (target/go/coverage/<pkg>.out, uploaded by ci.yml; the
+# Linux integration suites and e2e.yml's X11 run add to them) plus web (web/coverage/lcov.info).
 codecov:
   require_ci_to_pass: true
   notify:
@@ -19,20 +19,43 @@ coverage:
       default:
         target: auto
         threshold: 1%
+      # Per flag: what the Linux unit, integration and e2e runs reach, less a small margin. platform
+      # and autostart also hold Windows- and macOS-only files, measured only on those runners.
       core:
         flags: [core]
-        target: 90%
+        target: 98%
       data:
         flags: [data]
-        target: 90%
+        target: 95%
       trade:
         flags: [trade]
-        target: 90%
+        target: 97%
       config:
         flags: [config]
-        target: 90%
+        target: 93%
       platform:
         flags: [platform]
+        target: 85%
+      app:
+        flags: [app]
+        target: 95%
+      ipc:
+        flags: [ipc]
+        target: 98%
+      shell:
+        flags: [shell]
+        target: 94%
+      gamelog:
+        flags: [gamelog]
+        target: 94%
+      bindgen:
+        flags: [bindgen]
+        target: 96%
+      enum:
+        flags: [enum]
+        target: 95%
+      autostart:
+        flags: [autostart]
         target: 70%
       web:
         flags: [web]
@@ -56,6 +79,16 @@ flag_management:
       paths: [internal/app/]
     - name: ipc
       paths: [internal/ipc/]
+    - name: shell
+      paths: [internal/shell/]
+    - name: gamelog
+      paths: [internal/gamelog/]
+    - name: autostart
+      paths: [internal/autostart/]
+    - name: bindgen
+      paths: [internal/bindgen/]
+    - name: enum
+      paths: [internal/enum/]
     - name: web
       paths: [web/src/]
 
@@ -71,6 +104,9 @@ ignore:
   - "**/testdata/**"
   - "internal/platform/platformtest/**"
   - "internal/core/coretest/**"
+  # Generated (mkwinsyscall) and a source fixture bindgen's tests parse, never run.
+  - "internal/platform/win/zsyscall_windows.go"
+  - "internal/bindgen/fixture/**"
 
 comment:
   layout: "condensed_header, diff, flags, files"
