@@ -42,3 +42,26 @@ func TestUnavailablePartsFailAsUnsupported(t *testing.T) {
 	assert.False(t, found)
 	assert.True(t, u.IsGameFocused())
 }
+
+func TestErrorMessagesForEveryKind(t *testing.T) {
+	testCases := []struct {
+		name     string
+		have     error
+		sentinel error
+		expected string
+	}{
+		{"PermissionDenied", PermissionDenied(PermissionAccessibility), ErrPermissionDenied, "permission `accessibility` has not been granted"},
+		{"HotkeyConflict", HotkeyConflict("Ctrl+D"), ErrHotkeyConflict, "hotkey already registered by another application: Ctrl+D"},
+		{"AlreadyStarted", ErrAlreadyStarted, ErrAlreadyStarted, "already started"},
+		{"NoItemText", ErrNoItemText, ErrNoItemText, "clipboard did not contain item text"},
+		{"BackendWithoutCause", ErrBackend, ErrBackend, "backend error"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.ErrorIs(t, tc.have, tc.sentinel)
+			assert.Equal(t, tc.expected, tc.have.Error())
+		})
+	}
+	assert.NotErrorIs(t, PermissionDenied(PermissionAccessibility), errors.New("permission `accessibility` has not been granted"))
+}

@@ -67,6 +67,7 @@ func TestConvertsWithRates(t *testing.T) {
 	assert.Nil(t, rate(rates, "bad"))
 	assert.Equal(t, new(20.0), convert(rates, 1, "divine", "chaos"))
 	assert.Nil(t, convert(rates, 1, "bad", "chaos"))
+	assert.Nil(t, convert(rates, 1, "divine", "bad"))
 	ls := func() []Listing {
 		return []Listing{
 			listing(1, "divine"),
@@ -113,6 +114,8 @@ func TestEquivalentsAndRatesInSummaries(t *testing.T) {
 	assert.Nil(t, equivalent(pp(30, "exalted"), rates), "already exalted")
 	assert.Nil(t, equivalent(pp(2, "divine"), rates), "already divine")
 	assert.Nil(t, equivalent(pp(1, "mirror"), rates), "unknown rate")
+	noDivine := &ExchangeRates{Base: "chaos", Rates: map[string]float64{"exalted": 10}}
+	assert.Nil(t, equivalent(pp(0.5, "divine"), noDivine), "a fraction of a divine without a divine rate")
 	s := Summarise(SourceTrade, 3, []Listing{listing(1, "chaos"), listing(2, "chaos"), listing(20, "exalted")}, nil)
 	assert.Equal(t, pp(2, "chaos"), s.Max, "without rates the exalted listing is left out")
 	s.TradeURL = new("u")

@@ -61,3 +61,42 @@ func TestQuoteExec(t *testing.T) {
 		})
 	}
 }
+
+func TestApplicationsDirFallsBackToTheHomeDirectory(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_DATA_HOME", "relative/ignored")
+	dir, err := applicationsDir()
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(home, ".local", "share", "applications"), dir)
+
+	t.Setenv("HOME", "")
+	_, err = applicationsDir()
+	require.Error(t, err)
+	_, err = EnsureDesktopEntry("app.divvy", "Divvy")
+	require.Error(t, err)
+}
+
+func TestWriteDesktopEntryReportsFilesystemErrors(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "file")
+	require.NoError(t, os.WriteFile(file, nil, 0o600))
+	_, err := writeDesktopEntry(filepath.Join(file, "applications", "app.divvy.desktop"), []byte("x"))
+	require.Error(t, err, "the directory cannot be made under a file")
+
+	// A directory where the entry should be cannot be replaced, and no temporary file is left.
+	target := filepath.Join(dir, "applications", "app.divvy.desktop")
+	require.NoError(t, os.MkdirAll(target, 0o750))
+	_, err = writeDesktopEntry(target, []byte("x"))
+	require.Error(t, err)
+	entries, err := os.ReadDir(filepath.Dir(target))
+	require.NoError(t, err)
+	assert.Len(t, entries, 1)
+
+	if os.Geteuid() != 0 {
+		readOnly := filepath.Join(dir, "read-only")
+		require.NoError(t, os.Mkdir(readOnly, 0o500))
+		_, err = writeDesktopEntry(filepath.Join(readOnly, "app.divvy.desktop"), []byte("x"))
+		require.ErrorIs(t, err, os.ErrPermission)
+	}
+}

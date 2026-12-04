@@ -87,3 +87,18 @@ func setUserEnv(t *testing.T, env map[string]string) {
 		t.Setenv(k, env[k])
 	}
 }
+
+func TestResolveFailsWhenALaterDirectoryNeedsHome(t *testing.T) {
+	setUserEnv(t, map[string]string{"XDG_CONFIG_HOME": "/cfg"})
+	_, err := Resolve()
+	require.ErrorIs(t, err, ErrNoConfigDir, "no cache directory")
+
+	setUserEnv(t, map[string]string{"XDG_CONFIG_HOME": "/cfg", "XDG_CACHE_HOME": "/cache"})
+	_, err = Resolve()
+	require.ErrorIs(t, err, ErrNoConfigDir, "no state directory")
+
+	setUserEnv(t, map[string]string{"XDG_CONFIG_HOME": "/cfg", "XDG_CACHE_HOME": "/cache", "XDG_STATE_HOME": "/state"})
+	p, err := Resolve()
+	require.NoError(t, err)
+	assert.Equal(t, "/state/divvy/logs", p.LogDir)
+}

@@ -3,6 +3,8 @@
 package wayland
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -81,4 +83,73 @@ func TestLazyVirtualKeyboardRetriesAndUsesFallback(t *testing.T) {
 	require.NoError(t, vk.SendChord(chord))
 	require.NoError(t, vk.SendChord(chord))
 	assert.Equal(t, 2, fallback.n)
+}
+
+func TestVirtualKeyboardWaitsForTheHotkeyReleaseBeforeTyping(t *testing.T) {
+	var order []string
+	fallback := &recordingSim{record: func() { order = append(order, "typed") }}
+	vk := &virtualKeyboard{display: "divvy-no-such-display", fallback: fallback, beforeKeys: func() { order = append(order, "released") }}
+	require.NoError(t, vk.SendChord(platform.NewChord("KeyC", platform.Ctrl)))
+	assert.Equal(t, []string{"released", "typed"}, order)
+
+	order = nil
+	require.ErrorIs(t, vk.SendChord(platform.NewChord("NoSuchKey")), platform.ErrInvalidChord)
+	assert.Empty(t, order, "an invalid chord neither waits nor types")
+}
+
+type recordingSim struct{ record func() }
+
+func (r *recordingSim) SendChord(platform.Chord) error { r.record(); return nil }
+
+// fakeCommands puts executables named names, which record their arguments to name.args, on
+// PATH.
+func fakeCommands(t *testing.T, names ...string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for _, n := range names {
+		script := "#!/bin/sh\necho \"$@\" > " + filepath.Join(dir, n+".args") + "\n"
+		require.NoError(t, os.WriteFile(filepath.Join(dir, n), []byte(script), 0o755))
+	}
+	t.Setenv("PATH", dir)
+	return dir
+}
+
+func TestNewWiresShortcutsYdotoolAndWLClipboard(t *testing.T) {
+	bin := fakeCommands(t, "ydotool", "wl-paste", "wl-copy")
+	data := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", data)
+	t.Setenv("APPIMAGE", "/opt/Divvy.AppImage")
+	t.Setenv("SWAYSOCK", "")
+
+	opts := Options{Probe: platform.EnvProbe{OS: "linux", WaylandDisplay: "x", Desktop: "sway"}, AppID: "app.divvy", AppName: "Divvy", display: "divvy-no-such-display"}
+	parts, err := New(opts)
+	require.NoError(t, err)
+
+	shortcuts, ok := parts.HotkeyHost.(*Shortcuts)
+	require.True(t, ok, "%T", parts.HotkeyHost)
+	assert.Equal(t, "app.divvy", shortcuts.appID)
+	assert.Nil(t, shortcuts.keys, "no sway socket to bind keys through")
+	entry, err := os.ReadFile(filepath.Join(data, "applications", "app.divvy.desktop"))
+	require.NoError(t, err)
+	assert.Contains(t, string(entry), "Exec=\"/opt/Divvy.AppImage\"")
+
+	clip, ok := parts.Clipboard.(*wlClipboard)
+	require.True(t, ok, "%T", parts.Clipboard)
+	assert.Equal(t, filepath.Join(bin, "wl-paste"), clip.paste)
+	assert.False(t, slices.ContainsFunc(parts.Capabilities.Notes, func(n string) bool { return strings.Contains(n, "wl-clipboard") }))
+
+	// Without a virtual keyboard, ydotool types the chord, once the hotkey is released.
+	assert.True(t, parts.Capabilities.KeystrokeInjection)
+	require.NoError(t, parts.InputSimulator.SendChord(platform.NewChord("KeyC", platform.Ctrl)))
+	args, err := os.ReadFile(filepath.Join(bin, "ydotool.args"))
+	require.NoError(t, err)
+	assert.Equal(t, "key 29:1 46:1 46:0 29:0\n", string(args))
+
+	// A desktop entry that cannot be written leaves the portal to fail later, not New.
+	file := filepath.Join(t.TempDir(), "file")
+	require.NoError(t, os.WriteFile(file, nil, 0o600))
+	t.Setenv("XDG_DATA_HOME", file)
+	parts, err = New(opts)
+	require.NoError(t, err)
+	assert.IsType(t, &Shortcuts{}, parts.HotkeyHost)
 }

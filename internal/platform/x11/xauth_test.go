@@ -37,3 +37,11 @@ func TestFindXauthMatchesHostAndDisplay(t *testing.T) {
 	_, _, ok = findXauth(bytes.NewReader(wild), "", "9")
 	assert.True(t, ok, "wildcard entry")
 }
+
+func TestFindXauthStopsAtATruncatedEntry(t *testing.T) {
+	entry := xauthEntry(familyWild, "", "", "MIT-MAGIC-COOKIE-1", []byte("cookie"))
+	for _, n := range []int{1, 3, len(entry) - 1} {
+		_, _, ok := findXauth(bytes.NewReader(entry[:n]), "", "0")
+		assert.False(t, ok, "cut at %d bytes", n)
+	}
+}

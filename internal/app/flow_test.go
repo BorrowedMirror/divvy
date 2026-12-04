@@ -109,6 +109,11 @@ type fakeDesktop struct {
 	region        platform.Rect
 	outputAt      map[Window][2]int32
 	utility       map[Window]bool
+	directMoves   int
+
+	// Failures and gaps a test can switch on.
+	openErr, raiseErr, anchorErr, moveErr error
+	noCursor, noMonitor                   bool
 }
 
 var _ Desktop = (*fakeDesktop)(nil)
@@ -119,10 +124,15 @@ func (d *fakeDesktop) Notice() Window   { return &d.notice }
 func (d *fakeDesktop) CursorPosition() (x, y float64, ok bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.cursor[0], d.cursor[1], true
+	return d.cursor[0], d.cursor[1], !d.noCursor
 }
 
 func (d *fakeDesktop) MonitorAt(float64, float64) (Area, bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.noMonitor {
+		return Area{}, false
+	}
 	return Area{X: 0, Y: 0, Width: 1920, Height: 1080}, true
 }
 
@@ -134,19 +144,25 @@ func (d *fakeDesktop) Emit(name string, payload any) {
 
 func (d *fakeDesktop) OpenURL(u string) error {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.openErr != nil {
+		return d.openErr
+	}
 	d.opened = append(d.opened, u)
-	d.mu.Unlock()
 	return nil
 }
 
 func (d *fakeDesktop) BringToFront(w Window, _ *uint64, focus bool) error {
+	d.mu.Lock()
+	err := d.raiseErr
+	d.mu.Unlock()
 	if focus {
 		w.Focus()
 		d.mu.Lock()
 		d.raised++
 		d.mu.Unlock()
 	}
-	return nil
+	return err
 }
 func (d *fakeDesktop) ShowInactive(w Window) { w.Show() }
 func (d *fakeDesktop) DetachFromGame(w Window) {
@@ -190,7 +206,19 @@ func (d *fakeDesktop) RoundWindow(w Window, width, height, radius int32) {
 	}
 	d.rounded[w] = [3]int32{width, height, radius}
 }
-func (d *fakeDesktop) MoveDirect(Window, int32, int32) error { return nil }
+
+func (d *fakeDesktop) MoveDirect(Window, int32, int32) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.directMoves++
+	return d.moveErr
+}
+
+// change sets failure knobs while the flow's goroutines may be reading them.
+func (d *fakeDesktop) change(f func(d *fakeDesktop)) { d.mu.Lock(); f(d); d.mu.Unlock() }
+
+func (d *fakeDesktop) directMoveCount() int { d.mu.Lock(); defer d.mu.Unlock(); return d.directMoves }
+
 func (d *fakeDesktop) CoverOutput(w Window, on, keyboard bool) bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -259,10 +287,10 @@ func (d *fakeDesktop) coveringOutput(w Window) bool {
 
 func (d *fakeDesktop) AnchorLayer(_ Window, right bool, top, side int32) error {
 	d.mu.Lock()
+	defer d.mu.Unlock()
 	d.anchored++
 	d.anchor = [3]int32{top, side, map[bool]int32{false: 0, true: 1}[right]}
-	d.mu.Unlock()
-	return nil
+	return d.anchorErr
 }
 
 // lastAnchor is the last AnchorLayer call's top and side margins, and 1 for the right edge.

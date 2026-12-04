@@ -12,12 +12,15 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/platform/platformtest"
 )
 
@@ -141,7 +144,7 @@ func TestHookForwardsDOMQueries(t *testing.T) {
 		{"settings", `[data-testid="settings-root"]`},
 	}, got)
 
-	usage := "err usage: dom <overlay|settings> <css selector>"
+	usage := "err usage: dom <overlay|notice|settings> <css selector>"
 	for _, line := range []string{"dom", "dom overlay", "dom overlay   ", "dom diagnostics body", "dom  body"} {
 		assert.Equal(t, usage, run(line, actions), line)
 	}
@@ -190,4 +193,108 @@ func TestDOMBridgeMatchesRepliesByID(t *testing.T) {
 	cancel()
 	_, err = NewDOMBridge(bus.emit, time.Minute).Query(ctx, "settings", "body")
 	require.ErrorIs(t, err, context.Canceled)
+}
+
+func TestHookStartFailsOnATakenPort(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	var lc net.ListenConfig
+	ln, err := lc.Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer ln.Close()
+	_, err = a.StartTestHook(t.Context(), ln.Addr().(*net.TCPAddr).Port, HookActions{})
+	require.Error(t, err)
+}
+
+func TestHookTriggersAPriceCheck(t *testing.T) {
+	item := corpusText(t, "gloves/rare-stocky-mitts")
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: game(), ItemText: item, AdvancedText: item})
+		assert.Equal(t, "ok", a.handleHookLine(t.Context(), "trigger 1", HookActions{}))
+		synctest.Wait()
+		assert.True(t, d.overlay.IsVisible())
+		assert.True(t, a.st.pinned.Load())
+	})
+}
+
+func TestHookRejectsBadItemText(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	assert.True(t, strings.HasPrefix(a.handleHookLine(t.Context(), "text {", HookActions{}), "err "))
+	reply := a.handleHookLine(t.Context(), `text "Item Class: Nonsense\nRarity: Rare\n--------\nWhat"`, HookActions{})
+	assert.True(t, strings.HasPrefix(reply, "err "), reply)
+}
+
+func TestHookReadsAndSavesSettings(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, _, _ := newTestAppOn(t, st, platformtest.Options{})
+		run := func(line string) string { return a.handleHookLine(t.Context(), line, HookActions{}) }
+		var got config.Settings
+		require.NoError(t, json.Unmarshal([]byte(run("settings")), &got))
+		assert.Equal(t, a.st.Settings(), got)
+
+		got.UI.Language = "de"
+		b, err := json.Marshal(got)
+		require.NoError(t, err)
+		assert.Equal(t, "ok", run("save_settings "+string(b)))
+		assert.Equal(t, "de", a.st.Settings().UI.Language)
+
+		assert.True(t, strings.HasPrefix(run("save_settings {"), "err "))
+		got.Overlay.Scale = 9
+		b, err = json.Marshal(got)
+		require.NoError(t, err)
+		reply := run("save_settings " + string(b))
+		assert.True(t, strings.HasPrefix(reply, "err "), reply)
+		assert.Contains(t, reply, "overlay.scale")
+	})
+}
+
+func TestHookRunsTrayItems(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	var ran []string
+	tray := func(ok bool, err error) HookActions {
+		return HookActions{
+			Tray: func(item string) (bool, error) {
+				ran = append(ran, item)
+				return ok, err
+			},
+			TrayPresent: func() bool { return ok },
+		}
+	}
+	run := func(line string, actions HookActions) string { return a.handleHookLine(t.Context(), line, actions) }
+	assert.Equal(t, "ok", run("tray open_settings", tray(true, nil)))
+	assert.Equal(t, "err tray is not available", run("tray open_diagnostics", tray(false, nil)))
+	assert.Equal(t, "err menu gone", run("tray price_check", tray(true, errors.New("menu gone"))))
+	assert.Equal(t, []string{"open_settings", "open_diagnostics", "price_check"}, ran)
+
+	var state map[string]any
+	require.NoError(t, json.Unmarshal([]byte(run("state", tray(true, nil))), &state))
+	assert.Equal(t, true, state["tray_present"])
+	assert.Equal(t, false, state["can_copy"], "no game window to copy from")
+}
+
+func TestHookQuitsAfterReplying(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, _, _ := newTestAppOn(t, st, platformtest.Options{})
+		var quit atomic.Bool
+		assert.Equal(t, "ok", a.handleHookLine(t.Context(), "quit", HookActions{Quit: func() { quit.Store(true) }}))
+		assert.False(t, quit.Load(), "not before the reply")
+		time.Sleep(time.Second)
+		assert.True(t, quit.Load())
+		assert.Equal(t, "ok", a.handleHookLine(t.Context(), "quit", HookActions{}))
+	})
+}
+
+func TestDOMBridgeIgnoresMalformedReplies(t *testing.T) {
+	bus := &fakeBus{}
+	bridge := NewDOMBridge(bus.emit, time.Second)
+	bus.answer = func(q domQuery) {
+		bridge.OnReply(make(chan int))
+		bridge.OnReply("not an object")
+		bridge.OnReply(map[string]any{"id": q.ID, "exists": false})
+	}
+	reply, err := bridge.Query(t.Context(), "notice", "body")
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"exists":false,"visible":false,"text":""}`, reply)
 }

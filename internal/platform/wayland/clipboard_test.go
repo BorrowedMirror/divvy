@@ -4,6 +4,9 @@ package wayland
 
 import (
 	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -97,4 +100,50 @@ func TestRunCmdReturnsWhenAChildKeepsTheOutputOpen(t *testing.T) {
 	_, err := runCmd("sh", nil, "-c", "sleep 30 & echo served")
 	require.NoError(t, err)
 	assert.Less(t, time.Since(start), 5*time.Second)
+}
+
+func TestWLClipboardWrapsCommandFailures(t *testing.T) {
+	c, _ := fakeClipboard(func(call) ([]byte, error) { return nil, errors.New("no data-control") })
+	require.EqualError(t, c.SetText("x"), "backend error: wl-copy: no data-control")
+	require.EqualError(t, c.Clear(), "backend error: wl-copy --clear: no data-control")
+	assert.False(t, c.HasNonText(), "an unreadable clipboard is not reported as an image")
+
+	c, _ = fakeClipboard(func(call) ([]byte, error) { return nil, nil })
+	text, ok, err := c.Text()
+	require.NoError(t, err)
+	assert.False(t, ok, "empty output is an empty clipboard")
+	assert.Empty(t, text)
+}
+
+func TestDetectWLClipboardNeedsBothCommands(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir)
+	assert.Nil(t, detectWLClipboard())
+
+	paste := filepath.Join(dir, "wl-paste")
+	require.NoError(t, os.WriteFile(paste, []byte("#!/bin/sh\n"), 0o755))
+	assert.Nil(t, detectWLClipboard(), "wl-copy missing")
+
+	cp := filepath.Join(dir, "wl-copy")
+	require.NoError(t, os.WriteFile(cp, []byte("#!/bin/sh\n"), 0o755))
+	c := detectWLClipboard()
+	require.NotNil(t, c)
+	assert.Equal(t, paste, c.paste)
+	assert.Equal(t, cp, c.copy)
+	assert.NotNil(t, c.run)
+}
+
+func TestRunCmdPassesStdinAndReportsStderr(t *testing.T) {
+	out, err := runCmd("sh", []byte("from stdin"), "-c", "cat")
+	require.NoError(t, err)
+	assert.Equal(t, "from stdin", string(out))
+
+	_, err = runCmd("sh", nil, "-c", "echo '  Nothing is copied  ' >&2; exit 1")
+	require.EqualError(t, err, "Nothing is copied")
+	assert.True(t, isEmptyClipboard(err))
+
+	_, err = runCmd("sh", nil, "-c", "exit 3")
+	var exit *exec.ExitError
+	require.ErrorAs(t, err, &exit, "without stderr, the exit status")
+	assert.Equal(t, 3, exit.ExitCode())
 }

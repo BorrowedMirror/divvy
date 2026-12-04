@@ -7,16 +7,22 @@ import (
 )
 
 // Clipboard implements platform.Clipboard with Wails' clipboard (it runs on the UI thread).
-type Clipboard struct{ app *application.App }
+type Clipboard struct{ cb textClipboard }
+
+// textClipboard is the part of Wails' clipboard manager Clipboard uses.
+type textClipboard interface {
+	Text() (string, bool)
+	SetText(text string) bool
+}
 
 // NewClipboard returns a clipboard on app.
-func NewClipboard(a *application.App) Clipboard { return Clipboard{app: a} }
+func NewClipboard(a *application.App) Clipboard { return Clipboard{cb: a.Clipboard} }
 
 var _ platform.Clipboard = Clipboard{}
 
 // Text returns the clipboard text; ok is false when it holds none.
 func (c Clipboard) Text() (string, bool, error) {
-	text, ok := c.app.Clipboard.Text()
+	text, ok := c.cb.Text()
 	if !ok || text == "" {
 		return "", false, nil
 	}
@@ -25,7 +31,7 @@ func (c Clipboard) Text() (string, bool, error) {
 
 // SetText replaces the clipboard with text.
 func (c Clipboard) SetText(text string) error {
-	if !c.app.Clipboard.SetText(text) {
+	if !c.cb.SetText(text) {
 		return platform.Backend("clipboard: could not set text")
 	}
 	return nil

@@ -325,3 +325,74 @@ func TestLegacyKalandraSettingsAreAdoptedOnce(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, ok, "adopted a directory")
 }
+
+func TestSaveToAnEmptyPathFailsWithoutLeavingATempFile(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	s := DefaultSettings()
+	requireIOError(t, Save(Paths{}, &s), "")
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	assert.Empty(t, entries)
+}
+
+func TestSaveFailsWhenTheTempFileExists(t *testing.T) {
+	paths := Under(t.TempDir())
+	require.NoError(t, os.MkdirAll(paths.ConfigDir, 0o700))
+	// Save names its temp file after the next sequence number; occupy that name.
+	tmp := filepath.Join(paths.ConfigDir, fmt.Sprintf(".settings.toml.%d.%d.tmp", os.Getpid(), saveSeq.Load()))
+	require.NoError(t, os.WriteFile(tmp, []byte("someone else's"), 0o600))
+	s := DefaultSettings()
+	requireIOError(t, Save(paths, &s), paths.SettingsFile)
+	assert.NoFileExists(t, paths.SettingsFile)
+}
+
+func TestAdoptLegacySettingsReportsIOErrors(t *testing.T) {
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "old", "settings.toml")
+	require.NoError(t, os.MkdirAll(filepath.Dir(legacy), 0o755))
+	require.NoError(t, os.WriteFile(legacy, []byte("version = 1\n"), 0o640))
+
+	blocked := Under(filepath.Join(dir, "blocked"))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "blocked"), nil, 0o600))
+	ok, err := AdoptLegacySettings(blocked, legacy)
+	assert.False(t, ok)
+	requireIOError(t, err, blocked.ConfigDir)
+
+	missingParent := Under(filepath.Join(dir, "new"))
+	missingParent.SettingsFile = filepath.Join(missingParent.ConfigDir, "nested", "settings.toml")
+	ok, err = AdoptLegacySettings(missingParent, legacy)
+	assert.False(t, ok)
+	requireIOError(t, err, missingParent.SettingsFile)
+}
+
+func TestAdoptLegacySettingsKeepsThePermissionBits(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no POSIX permission bits")
+	}
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "old.toml")
+	require.NoError(t, os.WriteFile(legacy, []byte("version = 1\n"), 0o600))
+	require.NoError(t, os.Chmod(legacy, 0o640))
+	paths := Under(filepath.Join(dir, "new"))
+	ok, err := AdoptLegacySettings(paths, legacy)
+	require.NoError(t, err)
+	require.True(t, ok)
+	info, err := os.Stat(paths.SettingsFile)
+	require.NoError(t, err)
+	assert.Equal(t, os.FileMode(0o640), info.Mode().Perm())
+}
+
+func TestAdoptLegacySettingsReportsAnUnreadableFile(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs POSIX permissions enforced for a non-root user")
+	}
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "old.toml")
+	require.NoError(t, os.WriteFile(legacy, []byte("version = 1\n"), 0o600))
+	require.NoError(t, os.Chmod(legacy, 0o000))
+	paths := Under(filepath.Join(dir, "new"))
+	ok, err := AdoptLegacySettings(paths, legacy)
+	assert.False(t, ok)
+	requireIOError(t, err, paths.SettingsFile)
+}

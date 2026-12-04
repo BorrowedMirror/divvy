@@ -14,6 +14,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"image/png"
 	"log/slog"
@@ -87,6 +88,11 @@ func TestWailsOverlayIsALayerSurface(t *testing.T) {
 		"SWAYSOCK="+ipc, "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=sway", "GDK_BACKEND=wayland",
 		"WEBKIT_DISABLE_COMPOSITING_MODE=1", "LIBGL_ALWAYS_SOFTWARE=1", "WAYLAND_DEBUG="+os.Getenv("DIVVY_PROTO_WLDEBUG"),
 		"DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/divvy-test-bus")
+	// Under go test -cover the child, which exits from TestMain, writes its counters to the
+	// parent's coverage directory, whose files the parent merges into one profile.
+	if dir := flag.Lookup("test.gocoverdir"); dir != nil && dir.Value.String() != "" {
+		cmd.Env = append(cmd.Env, "GOCOVERDIR="+dir.Value.String())
+	}
 	// DIVVY_PROTO_JSCSIG=keep leaves JSC on SIGUSR1 (to see the crash MoveJSCSignal prevents).
 	if v := os.Getenv("DIVVY_PROTO_JSCSIG"); v != "" {
 		cmd.Env = append(cmd.Env, "DIVVY_PROTO_JSCSIG="+v)

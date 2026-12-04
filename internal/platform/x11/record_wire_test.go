@@ -3,6 +3,7 @@ package x11
 import (
 	"bytes"
 	"encoding/binary"
+	"io"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -83,4 +84,24 @@ func TestSetupAndRecordWire(t *testing.T) {
 
 	_, _, err = readRecordReply(bytes.NewReader(make([]byte, 32)))
 	require.Error(t, err, "x11 error")
+
+	event := make([]byte, 32)
+	event[0] = 12
+	cat, data, err = readRecordReply(bytes.NewReader(event))
+	require.NoError(t, err)
+	assert.Equal(t, uint8(0xff), cat, "events are skipped")
+	assert.Nil(t, data)
+}
+
+func TestTruncatedWire(t *testing.T) {
+	require.ErrorIs(t, readSetupReply(bytes.NewReader([]byte{1, 0, 11})), io.ErrUnexpectedEOF)
+	require.ErrorIs(t, readSetupReply(bytes.NewReader([]byte{1, 0, 11, 0, 0, 0, 1, 0, 9})), io.ErrUnexpectedEOF, "additional data")
+
+	_, _, err := readRecordReply(bytes.NewReader(make([]byte, 31)))
+	require.ErrorIs(t, err, io.ErrUnexpectedEOF)
+	reply := make([]byte, 32+4)
+	reply[0] = 1
+	binary.LittleEndian.PutUint32(reply[4:], 8)
+	_, _, err = readRecordReply(bytes.NewReader(reply))
+	require.ErrorIs(t, err, io.ErrUnexpectedEOF, "reply data")
 }

@@ -240,6 +240,10 @@ func TestPluraliseExamples(t *testing.T) {
 	assert.True(t, ok)
 	assert.Equal(t, "#% chance to fire # additional Projectiles", p)
 	assert.Equal(t, 1, i)
+	p, i, ok = pluraliseAdditional("a Projectile pierces")
+	assert.True(t, ok)
+	assert.Equal(t, "# additional Projectiles pierces", p)
+	assert.Equal(t, 0, i)
 	_, _, ok = pluraliseAdditional("+# to maximum Life")
 	assert.False(t, ok)
 }

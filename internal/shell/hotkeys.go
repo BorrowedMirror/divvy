@@ -13,7 +13,7 @@ import (
 // Hotkeys implements platform.HotkeyHost with Wails' global shortcuts (Win32 RegisterHotKey,
 // Carbon hot keys, X11 grabs, the XDG GlobalShortcuts portal on Wayland).
 type Hotkeys struct {
-	app *application.App
+	shortcuts shortcutManager
 	// x11 makes Wails grab the keys through X11 even in a Wayland session (see NewHotkeys).
 	x11     bool
 	started sync.Once
@@ -25,12 +25,18 @@ type Hotkeys struct {
 
 var _ platform.HotkeyHost = (*Hotkeys)(nil)
 
+// shortcutManager is the part of Wails' global shortcut manager Hotkeys uses.
+type shortcutManager interface {
+	Register(accelerator string, callback func()) error
+	Unregister(accelerator string) error
+}
+
 // NewHotkeys returns a hotkey host on app's global shortcut manager. x11 is true when Divvy uses
 // its X11 backend on Linux: Wails picks X11 key grabs or the Wayland GlobalShortcuts portal from
 // the session type, but under XWayland the game (Proton/Wine) is an X11 window, so the keys must
 // be grabbed through X11.
 func NewHotkeys(a *application.App, x11 bool) *Hotkeys {
-	return &Hotkeys{app: a, x11: x11, bound: map[platform.HotkeyAction]string{}, events: make(chan platform.HotkeyEvent, 64)}
+	return &Hotkeys{shortcuts: a.GlobalShortcut, x11: x11, bound: map[platform.HotkeyAction]string{}, events: make(chan platform.HotkeyEvent, 64)}
 }
 
 func (h *Hotkeys) register(accel string, callback func()) error {
@@ -50,12 +56,12 @@ func (h *Hotkeys) register(accel string, callback func()) error {
 			restore := setEnv("XDG_SESSION_TYPE", "x11")
 			defer restore()
 		}
-		err = h.app.GlobalShortcut.Register(accel, callback)
+		err = h.shortcuts.Register(accel, callback)
 	})
 	if first {
 		return err
 	}
-	return h.app.GlobalShortcut.Register(accel, callback)
+	return h.shortcuts.Register(accel, callback)
 }
 
 func setEnv(key, value string) (restore func()) {
@@ -90,7 +96,7 @@ func (h *Hotkeys) Register(action platform.HotkeyAction, chord platform.Chord) e
 		if old == accel {
 			return nil
 		}
-		_ = h.app.GlobalShortcut.Unregister(old)
+		_ = h.shortcuts.Unregister(old)
 		delete(h.bound, action)
 	}
 	for _, other := range h.bound {
@@ -127,7 +133,7 @@ func (h *Hotkeys) Unregister(action platform.HotkeyAction) error {
 		return nil
 	}
 	delete(h.bound, action)
-	return h.app.GlobalShortcut.Unregister(accel)
+	return h.shortcuts.Unregister(accel)
 }
 
 // UnregisterAll releases every chord.
@@ -136,7 +142,7 @@ func (h *Hotkeys) UnregisterAll() error {
 	defer h.mu.Unlock()
 	var first error
 	for action, accel := range h.bound {
-		if err := h.app.GlobalShortcut.Unregister(accel); err != nil && first == nil {
+		if err := h.shortcuts.Unregister(accel); err != nil && first == nil {
 			first = platform.Backend("unregister %s: %w", accel, err)
 		}
 		delete(h.bound, action)

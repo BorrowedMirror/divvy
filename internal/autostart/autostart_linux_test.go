@@ -33,3 +33,15 @@ func TestSetTogglesTheXDGEntry(t *testing.T) {
 	t.Setenv("HOME", "")
 	assert.Error(t, Set(true), "no config directory")
 }
+
+func TestSetReportsAnUnwritableEntry(t *testing.T) {
+	cfg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", cfg)
+	t.Setenv("APPIMAGE", "/home/u/Apps/divvy.AppImage")
+	require.NoError(t, os.WriteFile(filepath.Join(cfg, "autostart"), nil, 0o600))
+	require.Error(t, Set(true), "autostart is a file, not a directory")
+
+	require.NoError(t, os.Remove(filepath.Join(cfg, "autostart")))
+	require.NoError(t, os.MkdirAll(filepath.Join(cfg, "autostart", "divvy.desktop", "child"), 0o755))
+	require.Error(t, Set(false), "the entry path is a non-empty directory")
+}

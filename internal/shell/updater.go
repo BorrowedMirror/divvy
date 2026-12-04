@@ -17,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/updater/providers/endpoint"
 
 	"github.com/BorrowedMirror/divvy/internal/app"
+	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/ipc"
 )
 
@@ -30,16 +31,29 @@ var (
 	UpdateManifestURL = "https://github.com/BorrowedMirror/divvy/releases/latest/download/update.json"
 )
 
-const (
+var (
 	// firstCheckDelay keeps startup (hotkeys, league detection) fast.
 	firstCheckDelay = 30 * time.Second
 	checkInterval   = 24 * time.Hour
 )
 
+// releases is the part of Wails' updater that Updater drives after Init.
+type releases interface {
+	Check(ctx context.Context) (*updater.Release, error)
+	DownloadAndInstall(ctx context.Context) error
+	Restart(ctx context.Context) error
+}
+
+// updaterState is the part of app.State the updater reads and reports to.
+type updaterState interface {
+	Settings() config.Settings
+	RecordError(msg string, err error)
+}
+
 // Updater checks for signed updates in the background and installs one on request.
 type Updater struct {
-	u    *updater.Updater
-	st   *app.State
+	u    releases
+	st   updaterState
 	emit func(event string, payload any)
 
 	selfUpdate bool
@@ -68,6 +82,10 @@ func publicKey() ([]byte, error) {
 // StartUpdater configures Wails' updater and, until ctx is done, checks for updates in the
 // background, if this build enables updates. It returns nil when it does not.
 func StartUpdater(ctx context.Context, a *application.App, st *app.State, emit func(string, any)) *Updater {
+	return startUpdater(ctx, a.Updater, st, emit)
+}
+
+func startUpdater(ctx context.Context, u *updater.Updater, st updaterState, emit func(string, any)) *Updater {
 	key, err := publicKey()
 	if err != nil {
 		st.RecordError("updater unavailable", err)
@@ -82,7 +100,7 @@ func StartUpdater(ctx context.Context, a *application.App, st *app.State, emit f
 		st.RecordError("updater unavailable", err)
 		return nil
 	}
-	if err := a.Updater.Init(updater.Config{
+	if err := u.Init(updater.Config{
 		CurrentVersion: app.Version,
 		Providers:      []updater.Provider{provider},
 		PublicKey:      key,
@@ -92,7 +110,7 @@ func StartUpdater(ctx context.Context, a *application.App, st *app.State, emit f
 		st.RecordError("updater unavailable", err)
 		return nil
 	}
-	up := &Updater{u: a.Updater, st: st, emit: emit, selfUpdate: canSelfUpdate(runtime.GOOS, os.Getenv)}
+	up := &Updater{u: u, st: st, emit: emit, selfUpdate: canSelfUpdate(runtime.GOOS, os.Getenv)}
 	go up.loop(ctx)
 	return up
 }
