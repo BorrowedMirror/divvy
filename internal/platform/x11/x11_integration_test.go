@@ -363,16 +363,18 @@ func TestX11EndToEnd(t *testing.T) {
 		}
 		// Keyboard only: the wheel is not recorded. RECORD delivers in server order, so the F6
 		// after it bounds the wait: anything recorded for the click arrives before F6's KeyUp.
+		// Some xdotool builds press Alt around a function key, so other keys may come too.
 		run(t, display, "xdotool", "click", "5")
 		run(t, display, "xdotool", "key", "F6")
+		f6Up := platform.InputEvent{Type: platform.KeyUp, Key: "F6"}
 		deadline = time.After(5 * time.Second)
 		for done := false; !done; {
 			select {
 			case ev := <-input:
-				if ev.Key != "F6" {
+				if ev.Type != platform.KeyDown && ev.Type != platform.KeyUp {
 					t.Fatalf("keyboard-only hook saw %v", ev)
 				}
-				done = ev.Type == platform.KeyUp
+				done = ev == f6Up
 			case <-deadline:
 				t.Fatal("hook did not see F6")
 			}
