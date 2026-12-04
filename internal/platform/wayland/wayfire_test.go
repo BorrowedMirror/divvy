@@ -91,17 +91,28 @@ func TestWayfireBindsEachKeyForPressAndRelease(t *testing.T) {
 	assert.Equal(t, map[string]any{"binding": "<ctrl> KEY_D"}, press["data"])
 	rel := nextRequest(t, reqs)
 	assert.Equal(t, map[string]any{"binding": "<ctrl> KEY_D", "mode": "release"}, rel["data"])
+	// The fake has the requests before the client has read their replies: an event for an id the
+	// client has not stored yet would be dropped as another client's.
+	require.Eventually(t, func() bool {
+		k.idMu.Lock()
+		defer k.idMu.Unlock()
+		return len(k.ids) == 2
+	}, 10*time.Second, 5*time.Millisecond)
 
 	send(map[string]any{"event": "command-binding", "binding-id": 1})
-	assert.Equal(t, "price-check", <-pressed)
+	assert.Equal(t, "price-check", next(t, pressed))
 	send(map[string]any{"event": "command-binding", "binding-id": 2})
-	assert.Equal(t, "price-check", <-released)
+	assert.Equal(t, "price-check", next(t, released))
 
 	// Quitting unregisters Divvy's own bindings, and nothing else.
 	cancel()
 	ids := []any{nextRequest(t, reqs)["data"], nextRequest(t, reqs)["data"]}
 	assert.ElementsMatch(t, []any{map[string]any{"binding-id": float64(1)}, map[string]any{"binding-id": float64(2)}}, ids)
-	<-done
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("run did not return after cancel")
+	}
 }
 
 // serveWayfire answers each request on each connection to socket with answer's reply; the test
