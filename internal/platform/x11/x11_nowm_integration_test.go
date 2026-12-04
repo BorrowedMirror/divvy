@@ -5,6 +5,8 @@ package x11
 import (
 	"context"
 	"os"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -21,6 +23,30 @@ func requirePrivateServer(t *testing.T) {
 	if os.Getenv("DIVVY_X11TEST_DISPLAY") != "" {
 		t.Skip("needs a private Xvfb")
 	}
+}
+
+// Named rather than a closure so that waitBlockedSending can find this goroutine's stack.
+func trackUntilDone(ctx context.Context, conn *xConn, events <-chan xgb.Event, out chan<- platform.WindowEvent, done chan<- struct{}) {
+	trackEvents(ctx, conn, events, out)
+	close(done)
+}
+
+func waitBlockedSending(t *testing.T) {
+	t.Helper()
+	// Only the stack shows the send is blocked; once it is, a cancel can only end that send.
+	require.Eventually(t, func() bool {
+		buf := make([]byte, 1<<20)
+		buf = buf[:runtime.Stack(buf, true)]
+		for g := range strings.SplitSeq(string(buf), "\n\n") {
+			// A send without its ctx case compiles to a plain channel send, which must still
+			// get as far as the cancel to fail there.
+			parked := strings.Contains(g, "[select") || strings.Contains(g, "[chan send")
+			if parked && strings.Contains(g, "x11.trackEvents.func1(") && strings.Contains(g, "x11.trackUntilDone(") {
+				return true
+			}
+		}
+		return false
+	}, 10*time.Second, time.Millisecond, "trackEvents never blocked sending")
 }
 
 func setProperty8(t *testing.T, x *xConn, win xproto.Window, prop, typ xproto.Atom, value string) {
@@ -259,13 +285,9 @@ func TestX11WithoutWindowManager(t *testing.T) {
 			}
 			out := make(chan platform.WindowEvent)
 			done := make(chan struct{})
-			go func() {
-				trackEvents(ctx, conn, events, out)
-				close(done)
-			}()
+			go trackUntilDone(ctx, conn, events, out, done)
 			if !cancelFirst {
-				// Long enough for the Found event to be blocked on out.
-				time.Sleep(200 * time.Millisecond)
+				waitBlockedSending(t)
 				cancel()
 			}
 			select {
