@@ -210,9 +210,12 @@ var nativePoll = 20 * time.Millisecond
 func nativeWindow(w webview) (unsafe.Pointer, error) {
 	// Wails creates the native window from a goroutine after Run starts. No event marks its
 	// creation (WindowRuntimeReady is the web view's runtime, later, and may already have
-	// fired), so poll for up to 2 s.
+	// fired), so poll for up to 2 s. Wails sets the window on the GTK thread without a lock, so
+	// each read hops there; the wait between reads does not, to keep the UI thread free.
 	for range 100 {
-		if native := w.NativeWindow(); native != nil {
+		var native unsafe.Pointer
+		invokeSync(func() { native = w.NativeWindow() })
+		if native != nil {
 			return native, nil
 		}
 		time.Sleep(nativePoll)

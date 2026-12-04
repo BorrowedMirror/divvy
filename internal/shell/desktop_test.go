@@ -18,7 +18,7 @@ import (
 )
 
 // fakeWebview records what the shell asks of a Wails window. Its native window appears after
-// nativeAfter polls, or never when nativeAfter is negative.
+// nativeAfter polls, or never when nativeAfter is negative; onRead, when set, runs at each poll.
 type fakeWebview struct {
 	calls       []string
 	visible     bool
@@ -31,6 +31,7 @@ type fakeWebview struct {
 	nativeAfter int
 	native      int
 	polls       int
+	onRead      func()
 }
 
 func (f *fakeWebview) record(format string, args ...any) {
@@ -71,6 +72,9 @@ func (f *fakeWebview) SetSize(w, h int) application.Window {
 }
 
 func (f *fakeWebview) NativeWindow() unsafe.Pointer {
+	if f.onRead != nil {
+		f.onRead()
+	}
 	f.polls++
 	if f.nativeAfter < 0 || f.polls <= f.nativeAfter {
 		return nil
@@ -723,4 +727,29 @@ func TestRelabelTray(t *testing.T) {
 	d.Relabel = func(language string) { got = append(got, language) }
 	d.RelabelTray("fr")
 	assert.Equal(t, []string{"fr"}, got)
+}
+
+// Wails sets the native window on the GTK thread without a lock, so reading it elsewhere races.
+func TestNativeWindowIsReadOnTheUIThread(t *testing.T) {
+	onUI := false
+	old := invokeSync
+	invokeSync = func(f func()) {
+		onUI = true
+		defer func() { onUI = false }()
+		f()
+	}
+	t.Cleanup(func() { invokeSync = old })
+	fw := &fakeWebview{nativeAfter: 2}
+	offUI := 0
+	fw.onRead = func() {
+		if !onUI {
+			offUI++
+		}
+	}
+
+	native, err := nativeWindow(fw)
+	require.NoError(t, err)
+	assert.Equal(t, unsafe.Pointer(&fw.native), native)
+	assert.Equal(t, 3, fw.polls)
+	assert.Zero(t, offUI, "reads of the native window off the UI thread")
 }
