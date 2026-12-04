@@ -69,7 +69,6 @@ func TestSwayBindsPressAndReleaseAndRebindsAfterAReload(t *testing.T) {
 	}))
 	assert.Equal(t, "bindsym --no-repeat Ctrl+d nop app.divvy:price-check; bindsym --release Ctrl+d nop app.divvy:price-check:release", next(t, commands))
 
-	// A changed hotkey: the old key is unbound first.
 	require.NoError(t, k.bind([]keyBinding{{id: "price-check", chord: platform.NewChord("KeyD", platform.Alt, platform.Shift, platform.Meta)}}))
 	assert.Equal(t, "unbindsym Ctrl+d; unbindsym --release Ctrl+d; "+
 		"bindsym --no-repeat Mod1+Shift+Mod4+d nop app.divvy:price-check; bindsym --release Mod1+Shift+Mod4+d nop app.divvy:price-check:release", next(t, commands))
@@ -131,7 +130,6 @@ func TestSwayWithoutASocket(t *testing.T) {
 	err := k.bind([]keyBinding{{id: "price-check", chord: platform.NewChord("KeyD", platform.Ctrl)}})
 	require.ErrorIs(t, err, platform.ErrBackend)
 
-	// run keeps retrying until cancelled, and gives up removing bindings quietly.
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan struct{})
 	go func() {
@@ -146,7 +144,6 @@ func TestSwayWithoutASocket(t *testing.T) {
 	}
 }
 
-// A sway that closes the event connection (a restart) is subscribed to again.
 func TestSwayResubscribesAfterTheConnectionCloses(t *testing.T) {
 	socket, _, subscribers := fakeSway(t, `[]`)
 	k := newSwayKeys(socket, "app.divvy")
@@ -194,7 +191,6 @@ type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) { return 0, net.ErrClosed }
 
-// A refused rebind after a reload, and a refused unbind on quitting, are logged, not fatal.
 func TestSwayKeepsFollowingWhenARebindIsRefused(t *testing.T) {
 	socket, commands, subscribers := fakeSway(t, `[{"success":false,"error":"busy"}]`)
 	k := newSwayKeys(socket, "app.divvy")

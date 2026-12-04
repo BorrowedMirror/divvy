@@ -104,7 +104,6 @@ func TestGameTrackerSendsEachChangeUntilCancelled(t *testing.T) {
 		conn.next <- game(false, true)
 		assert.Equal(t, platform.WindowEvent{Type: platform.WindowMoved, Rect: game(false, true).Rect, Fullscreen: true}, <-events)
 
-		// Steps that time out without a change send nothing.
 		time.Sleep(3 * trackerStep)
 		synctest.Wait()
 		assert.Empty(t, events)
@@ -121,7 +120,6 @@ func TestGameTrackerSendsEachChangeUntilCancelled(t *testing.T) {
 	})
 }
 
-// A consumer that stops reading does not keep the tracker alive once ctx is done.
 func TestGameTrackerStopsWhileBlockedOnAnUnreadEvent(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		conn := newFakeToplevels(game(true, false))

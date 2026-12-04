@@ -17,7 +17,6 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/platform/platformtest"
 )
 
-// useMacPoints makes the flow read tracker rects as macOS points for the rest of the test.
 func useMacPoints(t *testing.T) {
 	t.Helper()
 	old := macPoints

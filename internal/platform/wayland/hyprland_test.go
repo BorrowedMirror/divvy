@@ -143,7 +143,6 @@ func TestHyprlandWithoutItsSockets(t *testing.T) {
 	err := h.bind([]keyBinding{{id: "price-check", chord: platform.NewChord("KeyD", platform.Ctrl)}})
 	require.ErrorIs(t, err, platform.ErrBackend)
 
-	// Quitting while Hyprland is gone leaves what it believes bound alone, quietly.
 	h.bound = []string{"CTRL + d"}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
@@ -152,7 +151,6 @@ func TestHyprlandWithoutItsSockets(t *testing.T) {
 	assert.Empty(t, h.want)
 }
 
-// A Hyprland that closes the event socket (a restart) is followed again.
 func TestHyprlandFollowsAgainAfterTheEventSocketCloses(t *testing.T) {
 	dir, _, events := fakeHyprland(t)
 	evSock := filepath.Join(dir, ".socket2.sock")
@@ -191,7 +189,6 @@ func TestHyprlandFollowWithoutItsEventSocketReturnsAtOnce(t *testing.T) {
 	newHyprlandKeys(t.TempDir(), "app.divvy").follow(t.Context())
 }
 
-// A refused rebind after a config reload is logged, and the next reload tries again.
 func TestHyprlandKeepsFollowingWhenARebindIsRefused(t *testing.T) {
 	dir := t.TempDir()
 	cmdSock, err := (&net.ListenConfig{}).Listen(t.Context(), "unix", filepath.Join(dir, ".socket.sock"))

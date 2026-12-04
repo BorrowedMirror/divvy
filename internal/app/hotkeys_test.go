@@ -51,7 +51,6 @@ func (h *failingHotkeys) UnregisterAll() error {
 // plainHotkeys hides the fake's [platform.HotkeySuspender].
 type plainHotkeys struct{ platform.HotkeyHost }
 
-// failingEvents is a hotkey host without an event stream.
 type failingEvents struct{ platform.HotkeyHost }
 
 func (failingEvents) Events() (<-chan platform.HotkeyEvent, error) {
@@ -60,7 +59,6 @@ func (failingEvents) Events() (<-chan platform.HotkeyEvent, error) {
 
 func corePriceWithURL(u string) core.PriceSummary { return core.PriceSummary{TradeURL: &u} }
 
-// closingEvents is a hotkey host whose event stream the test closes.
 type closingEvents struct {
 	platform.HotkeyHost
 	ch chan platform.HotkeyEvent

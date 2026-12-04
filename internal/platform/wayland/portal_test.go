@@ -18,7 +18,6 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/platform"
 )
 
-// privateSessionBus starts a dbus-daemon of the test's own and makes it the session bus.
 func privateSessionBus(t *testing.T) {
 	t.Helper()
 	daemon, err := exec.LookPath("dbus-daemon")

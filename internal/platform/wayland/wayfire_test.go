@@ -180,14 +180,12 @@ func TestWayfireRebindsWhileConnectedAndAfterReconnecting(t *testing.T) {
 	assert.Equal(t, map[string]any{"binding": "<alt> <shift> <super> KEY_SPACE"}, nextRequest(t, reqs)["data"])
 	nextRequest(t, reqs)
 
-	// Rebinding unregisters the old pair first.
 	require.NoError(t, k.bind([]keyBinding{{id: "settings", chord: platform.NewChord("F12")}}))
 	unregistered := []any{nextRequest(t, reqs)["data"], nextRequest(t, reqs)["data"]}
 	assert.ElementsMatch(t, []any{map[string]any{"binding-id": float64(1)}, map[string]any{"binding-id": float64(2)}}, unregistered)
 	assert.Equal(t, map[string]any{"binding": "KEY_F12"}, nextRequest(t, reqs)["data"])
 	assert.Equal(t, map[string]any{"binding": "KEY_F12", "mode": "release"}, nextRequest(t, reqs)["data"])
 
-	// Malformed messages and other bindings' events are ignored.
 	require.NoError(t, wayfireWrite(first, []byte("not json")))
 	b, _ := json.Marshal(map[string]any{"event": "command-binding", "binding-id": 99})
 	require.NoError(t, wayfireWrite(first, b))

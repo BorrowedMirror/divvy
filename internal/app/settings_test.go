@@ -18,7 +18,6 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/platform/platformtest"
 )
 
-// breakNinjaURL makes building poe.ninja's client fail for the rest of the test.
 func breakNinjaURL(t *testing.T) {
 	t.Helper()
 	old := ninjaBaseURL

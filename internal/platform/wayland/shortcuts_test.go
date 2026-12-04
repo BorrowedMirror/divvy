@@ -185,8 +185,6 @@ func TestSuspendedShortcutsReleaseTheirKeys(t *testing.T) {
 	require.NoError(t, s.Close())
 }
 
-// The portal confirms the whole set of shortcuts in one BindShortcuts on one session, and its
-// Activated and Deactivated signals fire the hotkeys and end the wait for their release.
 func TestShortcutsBindThroughThePortal(t *testing.T) {
 	privateSessionBus(t)
 	portal := startFakePortal(t)
@@ -235,7 +233,6 @@ func TestShortcutsBindThroughThePortal(t *testing.T) {
 		t.Fatal("still waiting after the release")
 	}
 
-	// Later changes rebind on the same session.
 	require.NoError(t, s.Unregister(platform.ChatAction(0)))
 	require.NoError(t, s.Unregister(platform.ChatAction(5)), "not registered")
 	require.Eventually(t, func() bool { return portal.bindCount() == 2 }, 5*time.Second, 10*time.Millisecond)
@@ -276,7 +273,6 @@ func TestShortcutsFollowARequestPathThePortalChose(t *testing.T) {
 	assert.Empty(t, s.Notes())
 }
 
-// When the portal or the user refuses, Notes says so, for the settings view to show.
 func TestShortcutsReportWhatThePortalRefused(t *testing.T) {
 	testCases := []struct {
 		name     string
@@ -364,8 +360,6 @@ func (k *fakePortalKeys) boundKeys() []keyBinding {
 	return k.bound
 }
 
-// With a portal that ignores suggested keys, the keys are bound in the compositor once the
-// portal granted the shortcuts.
 func TestShortcutsBindTheKeysOnceThePortalGrantedThem(t *testing.T) {
 	privateSessionBus(t)
 	startFakePortal(t)
@@ -424,7 +418,6 @@ func TestShortcutDescriptions(t *testing.T) {
 	assert.Equal(t, "something_new", shortcutDescription(platform.Action("something_new")))
 }
 
-// Signals the host did not ask for, or that are malformed, change nothing.
 func TestShortcutsIgnoreStrayPortalSignals(t *testing.T) {
 	s := NewShortcuts("app.divvy")
 	s.bound = map[string]platform.HotkeyAction{"price-check": platform.Action(platform.PriceCheck)}
@@ -453,7 +446,6 @@ func TestShortcutsIgnoreStrayPortalSignals(t *testing.T) {
 	assert.Len(t, s.events, cap(s.events))
 }
 
-// Without compositor keys there is nothing to suspend, and suspending twice binds once.
 func TestSuspendHotkeysOnlyRebindsOnAChange(t *testing.T) {
 	s := NewShortcuts("app.divvy")
 	s.SuspendHotkeys(true)

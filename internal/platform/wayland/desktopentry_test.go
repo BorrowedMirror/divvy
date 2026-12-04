@@ -84,7 +84,6 @@ func TestWriteDesktopEntryReportsFilesystemErrors(t *testing.T) {
 	_, err := writeDesktopEntry(filepath.Join(file, "applications", "app.divvy.desktop"), []byte("x"))
 	require.Error(t, err, "the directory cannot be made under a file")
 
-	// A directory where the entry should be cannot be replaced, and no temporary file is left.
 	target := filepath.Join(dir, "applications", "app.divvy.desktop")
 	require.NoError(t, os.MkdirAll(target, 0o750))
 	_, err = writeDesktopEntry(target, []byte("x"))

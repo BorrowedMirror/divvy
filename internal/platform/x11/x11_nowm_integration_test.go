@@ -38,7 +38,6 @@ func focus(t *testing.T, x *xConn, win xproto.Window) {
 	require.NoError(t, xproto.SetInputFocusChecked(x.c, xproto.InputFocusParent, win, xproto.TimeCurrentTime).Check())
 }
 
-// blankKeysym removes sym from every keycode of the core keyboard map.
 func blankKeysym(t *testing.T, x *xConn, sym uint32) {
 	t.Helper()
 	km, err := keyboardMapping(x)

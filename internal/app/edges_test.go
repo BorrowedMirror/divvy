@@ -23,7 +23,6 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/platform/platformtest"
 )
 
-// How long background work may take, polled every tick.
 const waitFor, tick = 5 * time.Second, 5 * time.Millisecond
 
 func TestNewStateFailsWithoutPriceSources(t *testing.T) {
