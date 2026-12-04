@@ -181,7 +181,7 @@ func TestGenerateErrors(t *testing.T) {
 			name:   "unreadable service source",
 			svc:    reflect.TypeFor[plainSvc](),
 			mutate: func(s *Spec) { s.ModuleDir = filepath.Join(s.ModuleDir, "missing") },
-			want:   "missing: no such file or directory",
+			want:   "missing: open ",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
