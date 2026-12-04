@@ -62,6 +62,7 @@ func TestSettings(t *testing.T) {
 				missing, err := app.DOM("settings", `[data-testid="no-such-element"]`)
 				require.NoError(t, err)
 				assert.Equal(t, domReply{}, missing)
+				app.Screenshot(t, "settings", "settings")
 			},
 		},
 		step{

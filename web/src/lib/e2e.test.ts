@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { QUERY_EVENT, REPLY_EVENT, answer, installE2E, windowOf } from "@lib/e2e";
 
@@ -82,6 +82,29 @@ describe("e2e DOM queries", () => {
     expect(ev.emitted).toEqual([[REPLY_EVENT, expect.objectContaining({ id: "8", exists: true, text: "Settings" })]]);
     unsubscribe();
     expect(ev.listeners.size).toBe(0);
+  });
+
+  it("answers a painted query only after two drawn frames", () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const ev = fakeEvents();
+    window.location.hash = "#/settings";
+    const unsubscribe = installE2E(ev.api, true);
+    ev.send(QUERY_EVENT, { id: "9", window: "settings", selector: ":root", painted: true });
+    const drawFrame = () => {
+      for (const cb of frames.splice(0)) cb(0);
+    };
+
+    expect(ev.emitted).toEqual([]);
+    drawFrame();
+    expect(ev.emitted).toEqual([]);
+    drawFrame();
+    expect(ev.emitted).toEqual([[REPLY_EVENT, expect.objectContaining({ id: "9", exists: true })]]);
+
+    ev.send(QUERY_EVENT, { id: "10", window: "settings", selector: ":root", painted: "yes" });
+    expect(frames).toEqual([]);
+    unsubscribe();
+    raf.mockRestore();
   });
 
   it("stays idle outside the app's web view by default", () => {

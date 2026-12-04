@@ -195,6 +195,41 @@ func TestDOMBridgeMatchesRepliesByID(t *testing.T) {
 	require.ErrorIs(t, err, context.Canceled)
 }
 
+func TestHookWaitsForAPaintedWindow(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	var got []string
+	actions := HookActions{Painted: func(_ context.Context, window string) error {
+		got = append(got, window)
+		if window == "notice" {
+			return errors.New("no reply from the notice window within 5s (not loaded yet?)")
+		}
+		return nil
+	}}
+	run := func(line string, actions HookActions) string { return a.handleHookLine(t.Context(), line, actions) }
+
+	assert.Equal(t, "ok", run("painted settings", actions))
+	assert.Equal(t, "err no reply from the notice window within 5s (not loaded yet?)", run("painted notice", actions))
+	usage := "err usage: painted <overlay|notice|settings>"
+	for _, line := range []string{"painted", "painted diagnostics", "painted overlay settings"} {
+		assert.Equal(t, usage, run(line, actions), line)
+	}
+	assert.Equal(t, []string{"settings", "notice"}, got, "malformed lines must not reach the web view")
+	assert.Equal(t, "err painted is not available", run("painted overlay", HookActions{}))
+}
+
+func TestDOMBridgeAsksForAPaintedFrame(t *testing.T) {
+	bus := &fakeBus{}
+	bridge := NewDOMBridge(bus.emit, time.Second)
+	bus.answer = func(q domQuery) { bridge.OnReply(map[string]any{"id": q.ID, "exists": true, "visible": true}) }
+	require.NoError(t, bridge.Painted(t.Context(), "settings"))
+	require.Len(t, bus.queries, 1)
+	assert.Equal(t, domQuery{ID: bus.queries[0].ID, Window: "settings", Selector: ":root", Painted: true}, bus.queries[0])
+
+	bus.answer = nil
+	bridge = NewDOMBridge(bus.emit, 20*time.Millisecond)
+	require.EqualError(t, bridge.Painted(t.Context(), "overlay"), "no reply from the overlay window within 20ms (not loaded yet?)")
+}
+
 func TestHookStartFailsOnATakenPort(t *testing.T) {
 	a, _, _ := newTestApp(t, platformtest.Options{})
 	var lc net.ListenConfig

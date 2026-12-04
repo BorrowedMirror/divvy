@@ -83,6 +83,14 @@ jobs:
           name: e2e-logs-linux-x11
           path: target/e2e/logs
           if-no-files-found: ignore
+      # A screenshot after every e2e step (e2e/screenshot_test.go), on success too.
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screenshots-linux-x11
+          path: target/e2e/logs/screenshots
+          if-no-files-found: warn
 
   linux-x11-stacking:
     name: X11 (fullscreen stacking)
@@ -140,7 +148,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/linux-deps
         with:
-          extra: sway xdg-desktop-portal xdg-desktop-portal-wlr wl-clipboard
+          extra: sway xdg-desktop-portal xdg-desktop-portal-wlr wl-clipboard grim
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -178,6 +186,14 @@ jobs:
           name: e2e-logs-linux-wayland
           path: target/e2e/logs
           if-no-files-found: ignore
+      # A screenshot after every e2e step (e2e/screenshot_test.go), on success too.
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screenshots-linux-wayland
+          path: target/e2e/logs/screenshots
+          if-no-files-found: warn
 
   windows:
     name: Windows
@@ -226,6 +242,14 @@ jobs:
           name: e2e-logs-windows
           path: target/e2e/logs
           if-no-files-found: ignore
+      # A screenshot after every e2e step (e2e/screenshot_test.go), on success too.
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screenshots-windows
+          path: target/e2e/logs/screenshots
+          if-no-files-found: warn
 
   macos:
     name: macOS
@@ -274,3 +298,11 @@ jobs:
           name: e2e-logs-macos
           path: target/e2e/logs
           if-no-files-found: ignore
+      # A screenshot after every e2e step (e2e/screenshot_test.go), on success too.
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screenshots-macos
+          path: target/e2e/logs/screenshots
+          if-no-files-found: warn

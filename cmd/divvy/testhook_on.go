@@ -46,8 +46,9 @@ func startTestHook(ctx context.Context, s *shell.Shell, flow *app.Flow) {
 			}
 			return true, nil
 		},
-		Quit: s.App.Quit,
-		DOM:  dom.Query,
+		Quit:    s.App.Quit,
+		DOM:     dom.Query,
+		Painted: dom.Painted,
 	})
 	if err != nil {
 		st.RecordError("test hook", err)

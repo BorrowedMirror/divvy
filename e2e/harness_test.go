@@ -687,6 +687,7 @@ func triggerPriceCheck(t *testing.T, a *appProcess, pinned bool) {
 }
 
 // steps runs ordered subtests that depend on each other: once one fails, the rest are skipped.
+// A failed step leaves a screenshot of the screen as it failed.
 func steps(t *testing.T, list ...step) {
 	t.Helper()
 	for _, s := range list {
@@ -694,6 +695,11 @@ func steps(t *testing.T, list ...step) {
 			if t.Failed() {
 				st.Skip("an earlier step failed")
 			}
+			defer func() {
+				if st.Failed() {
+					screenshot(st, st.Name()+"-failed")
+				}
+			}()
 			s.fn(st)
 		})
 	}

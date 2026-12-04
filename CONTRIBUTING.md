@@ -157,7 +157,9 @@ make e2e:windows        # Windows desktop (pwsh e2e/scripts/run-windows.ps1)
 
 `RUN=<regexp>` picks tests (`make e2e:x11 RUN=TestPriceCheck`). `SKIP_BUILD=1` (`-SkipBuild` for the PowerShell script)
 reuses the binaries. Each script lists the tools it needs in its header comment. The `DIVVY_E2E_*` variables (binary
-paths, how the price check is triggered, where logs are kept) are listed in `e2e/doc.go`. With a display already
+paths, how the price check is triggered, where logs are kept) are listed in `e2e/doc.go`. Each step of a test ends with
+a screenshot of the whole screen (also when it fails), kept in `$DIVVY_E2E_ARTIFACTS/screenshots/`, so set
+`DIVVY_E2E_ARTIFACTS=target/e2e/logs` to look at them; CI uploads them as `e2e-screenshots-<job>`. With a display already
 running, `go test -tags e2e ./e2e/...` works on its own, and `-run TestMockTrade` needs no display.
 
 The Wayland-native backend also has its own end-to-end test against a private headless sway (needs `sway`; it skips

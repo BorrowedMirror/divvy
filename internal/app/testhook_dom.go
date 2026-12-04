@@ -21,11 +21,13 @@ const (
 	DOMReplyEvent = "e2e-reply"
 )
 
-// domQuery asks the web view of Window about the first element matching Selector.
+// domQuery asks the web view of Window about the first element matching Selector. With Painted,
+// the web view answers only once it has drawn a frame.
 type domQuery struct {
 	ID       string `json:"id"`
 	Window   string `json:"window"`
 	Selector string `json:"selector"`
+	Painted  bool   `json:"painted,omitempty"`
 }
 
 // domReply is the web view's answer, and (without ID) the hook's reply line.
@@ -75,6 +77,22 @@ func (b *DOMBridge) OnReply(data any) {
 // Query asks the web view of window about the first element matching selector and returns its
 // reply line.
 func (b *DOMBridge) Query(ctx context.Context, window, selector string) (string, error) {
+	r, err := b.ask(ctx, domQuery{Window: window, Selector: selector})
+	if err != nil {
+		return "", err
+	}
+	out, err := json.Marshal(r)
+	return string(out), err
+}
+
+// Painted returns once the web view of window has drawn a frame. A web view only draws while its
+// window is on screen, so this waits for the window to be shown, not just marked visible.
+func (b *DOMBridge) Painted(ctx context.Context, window string) error {
+	_, err := b.ask(ctx, domQuery{Window: window, Selector: ":root", Painted: true})
+	return err
+}
+
+func (b *DOMBridge) ask(ctx context.Context, q domQuery) (domReply, error) {
 	id := strconv.FormatUint(b.next.Add(1), 10)
 	ch := make(chan domReply, 1)
 	b.mu.Lock()
@@ -85,18 +103,18 @@ func (b *DOMBridge) Query(ctx context.Context, window, selector string) (string,
 		delete(b.pending, id)
 		b.mu.Unlock()
 	}()
-	b.emit(DOMQueryEvent, domQuery{ID: id, Window: window, Selector: selector})
+	q.ID = id
+	b.emit(DOMQueryEvent, q)
 	ctx, cancel := context.WithTimeout(ctx, b.timeout)
 	defer cancel()
 	select {
 	case r := <-ch:
 		r.ID = ""
-		out, err := json.Marshal(r)
-		return string(out), err
+		return r, nil
 	case <-ctx.Done():
 		if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return "", ctx.Err()
+			return domReply{}, ctx.Err()
 		}
-		return "", fmt.Errorf("no reply from the %s window within %s (not loaded yet?)", window, b.timeout)
+		return domReply{}, fmt.Errorf("no reply from the %s window within %s (not loaded yet?)", q.Window, b.timeout)
 	}
 }

@@ -40,6 +40,8 @@ type HookActions struct {
 	// matching a CSS selector and returns its JSON reply,
 	// `{"exists":bool,"visible":bool,"text":string}`. Read-only.
 	DOM func(ctx context.Context, window, selector string) (string, error)
+	// Painted returns once the web view of window has drawn a frame, so a screenshot shows it.
+	Painted func(ctx context.Context, window string) error
 }
 
 var domWindows = []string{"overlay", "notice", "settings"}
@@ -145,6 +147,8 @@ func (f *Flow) handleHookLine(ctx context.Context, line string, actions HookActi
 		return hookTray(arg, actions)
 	case "dom":
 		return hookDOM(ctx, arg, actions)
+	case "painted":
+		return hookPainted(ctx, arg, actions)
 	case "hide":
 		f.hideOverlay()
 		return "ok"
@@ -191,6 +195,19 @@ func hookDOM(ctx context.Context, arg string, actions HookActions) string {
 		return "err " + err.Error()
 	}
 	return reply
+}
+
+func hookPainted(ctx context.Context, window string, actions HookActions) string {
+	if !slices.Contains(domWindows, window) {
+		return "err usage: painted <" + strings.Join(domWindows, "|") + ">"
+	}
+	if actions.Painted == nil {
+		return "err painted is not available"
+	}
+	if err := actions.Painted(ctx, window); err != nil {
+		return "err " + err.Error()
+	}
+	return "ok"
 }
 
 func (f *Flow) hookState(actions HookActions) string {

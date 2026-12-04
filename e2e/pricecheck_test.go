@@ -59,6 +59,7 @@ func TestPriceCheck(t *testing.T) {
 					return d.Visible && strings.TrimSpace(d.Text) != ""
 				})
 				assert.Regexp(t, `^2(\.0+)?\b`, strings.TrimSpace(median.Text))
+				app.Screenshot(t, "overlay", "overlay")
 			},
 		},
 		step{
@@ -86,6 +87,7 @@ func TestPriceCheck(t *testing.T) {
 					return d.Visible && strings.HasPrefix(strings.TrimSpace(d.Text), "5")
 				})
 				assert.Regexp(t, `^5(\.0+)?\b`, strings.TrimSpace(median.Text))
+				app.Screenshot(t, "overlay", "overlay")
 			},
 		},
 	)
