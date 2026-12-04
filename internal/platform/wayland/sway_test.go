@@ -81,12 +81,7 @@ func TestSwayBindsPressAndReleaseAndRebindsAfterAReload(t *testing.T) {
 		k.run(ctx, func(id string) { pressed <- id }, func(id string) { released <- id })
 		close(done)
 	}()
-	var sub net.Conn
-	select {
-	case sub = <-subscribers:
-	case <-time.After(2 * time.Second):
-		t.Fatal("no event subscription")
-	}
+	sub := recv(t, subscribers, "an event subscription")
 
 	swayEvent(t, sub, swayEventBinding, `{"binding":{"command":"nop other.app:price-check"}}`)
 	swayEvent(t, sub, swayEventBinding, `not json`)
@@ -103,7 +98,7 @@ func TestSwayBindsPressAndReleaseAndRebindsAfterAReload(t *testing.T) {
 
 	cancel()
 	assert.Equal(t, "unbindsym Mod1+Shift+Mod4+d; unbindsym --release Mod1+Shift+Mod4+d", next(t, commands))
-	<-done
+	recv(t, done, "run to return")
 	assert.Empty(t, commands)
 }
 
@@ -162,7 +157,7 @@ func TestSwayResubscribesAfterTheConnectionCloses(t *testing.T) {
 		k.run(ctx, nil, nil)
 		close(done)
 	}()
-	first := <-subscribers
+	first := recv(t, subscribers, "a subscription")
 	require.NoError(t, first.Close())
 	select {
 	case <-subscribers:
@@ -170,7 +165,7 @@ func TestSwayResubscribesAfterTheConnectionCloses(t *testing.T) {
 		t.Fatal("not subscribed again")
 	}
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 }
 
 func TestSwayReadRejectsBadReplies(t *testing.T) {
@@ -212,7 +207,7 @@ func TestSwayKeepsFollowingWhenARebindIsRefused(t *testing.T) {
 		k.run(ctx, nil, nil)
 		close(done)
 	}()
-	sub := <-subscribers
+	sub := recv(t, subscribers, "a subscription")
 	swayEvent(t, sub, swayEventWorkspace, `{"change":"reload"}`)
 	assert.Equal(t, "bindsym --no-repeat Ctrl+d nop app.divvy:price-check; bindsym --release Ctrl+d nop app.divvy:price-check:release", next(t, commands))
 
@@ -220,7 +215,7 @@ func TestSwayKeepsFollowingWhenARebindIsRefused(t *testing.T) {
 	k.bound = []string{"Ctrl+d"}
 	k.mu.Unlock()
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 	assert.Equal(t, "unbindsym Ctrl+d; unbindsym --release Ctrl+d", next(t, commands))
 	assert.Equal(t, []string{"Ctrl+d"}, k.bound, "still bound as far as Divvy knows")
 }

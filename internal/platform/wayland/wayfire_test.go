@@ -55,7 +55,7 @@ func fakeWayfire(t *testing.T) (socket string, requests <-chan map[string]any, s
 		}
 	}()
 	return socket, reqs, func(ev map[string]any) {
-		c := <-conns
+		c := recv(t, conns, "a connection")
 		conns <- c
 		b, _ := json.Marshal(ev)
 		require.NoError(t, wayfireWrite(c, b))
@@ -64,13 +64,7 @@ func fakeWayfire(t *testing.T) (socket string, requests <-chan map[string]any, s
 
 func nextRequest(t *testing.T, reqs <-chan map[string]any) map[string]any {
 	t.Helper()
-	select {
-	case r := <-reqs:
-		return r
-	case <-time.After(2 * time.Second):
-		t.Fatal("no request")
-		return nil
-	}
+	return recv(t, reqs, "a request")
 }
 
 func TestWayfireBindsEachKeyForPressAndRelease(t *testing.T) {
@@ -108,11 +102,7 @@ func TestWayfireBindsEachKeyForPressAndRelease(t *testing.T) {
 	cancel()
 	ids := []any{nextRequest(t, reqs)["data"], nextRequest(t, reqs)["data"]}
 	assert.ElementsMatch(t, []any{map[string]any{"binding-id": float64(1)}, map[string]any{"binding-id": float64(2)}}, ids)
-	select {
-	case <-done:
-	case <-time.After(10 * time.Second):
-		t.Fatal("run did not return after cancel")
-	}
+	recv(t, done, "run to return")
 }
 
 // serveWayfire answers each request on each connection to socket with answer's reply; the test
@@ -180,7 +170,7 @@ func TestWayfireRebindsWhileConnectedAndAfterReconnecting(t *testing.T) {
 		k.run(ctx, func(id string) { pressed <- id }, func(string) {})
 		close(done)
 	}()
-	first := <-conns
+	first := recv(t, conns, "a connection")
 	require.Eventually(t, connected(k), 2*time.Second, 10*time.Millisecond)
 
 	require.NoError(t, k.bind([]keyBinding{
@@ -203,7 +193,7 @@ func TestWayfireRebindsWhileConnectedAndAfterReconnecting(t *testing.T) {
 	require.NoError(t, wayfireWrite(first, b))
 	b, _ = json.Marshal(map[string]any{"event": "command-binding", "binding-id": 3})
 	require.NoError(t, wayfireWrite(first, b))
-	assert.Equal(t, "settings", <-pressed)
+	assert.Equal(t, "settings", next(t, pressed))
 	assert.Empty(t, pressed)
 
 	// Wayfire went away: its bindings went with the connection, and the reconnect binds anew.
@@ -217,7 +207,7 @@ func TestWayfireRebindsWhileConnectedAndAfterReconnecting(t *testing.T) {
 	nextRequest(t, reqs)
 
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 }
 
 func TestWayfireReportsRefusedRequests(t *testing.T) {
@@ -239,7 +229,7 @@ func TestWayfireReportsRefusedRequests(t *testing.T) {
 	err := k.bind(binding)
 	require.EqualError(t, err, "backend error: wayfire: command/register-binding: invalid binding")
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 }
 
 func TestWayfireWithoutASocketKeepsRetryingUntilCancelled(t *testing.T) {
@@ -304,7 +294,7 @@ func TestWayfireReportsARefusedUnregister(t *testing.T) {
 	err := k.bind(binding)
 	require.EqualError(t, err, "backend error: wayfire: command/unregister-binding: no such binding")
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 }
 
 // Replies nobody waits for are dropped once one is queued, so a later call cannot block on them.
@@ -317,13 +307,13 @@ func TestWayfireDropsUnexpectedReplies(t *testing.T) {
 		k.run(ctx, func(string) {}, func(string) {})
 		close(done)
 	}()
-	c := <-conns
+	c := recv(t, conns, "a connection")
 	for range 3 {
 		require.NoError(t, wayfireWrite(c, []byte(`{"result":"ok"}`)))
 	}
 	require.Eventually(t, func() bool { return len(k.replies) == 1 }, 2*time.Second, 10*time.Millisecond)
 	cancel()
-	<-done
+	recv(t, done, "run to return")
 }
 
 func TestWayfireFollowWithoutASocketReturnsAtOnce(t *testing.T) {

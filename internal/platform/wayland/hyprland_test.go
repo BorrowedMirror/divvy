@@ -51,12 +51,20 @@ func fakeHyprland(t *testing.T) (dir string, commands <-chan string, events <-ch
 
 func next(t *testing.T, ch <-chan string) string {
 	t.Helper()
+	return recv(t, ch, "a command")
+}
+
+// recv returns the next value from ch. The deadline only bounds a test that would otherwise
+// hang until go test's timeout; a passing test never waits for it.
+func recv[T any](t *testing.T, ch <-chan T, what string) T {
+	t.Helper()
 	select {
-	case s := <-ch:
-		return s
-	case <-time.After(2 * time.Second):
-		t.Fatal("no command")
-		return ""
+	case v := <-ch:
+		return v
+	case <-time.After(10 * time.Second):
+		t.Fatalf("waited 10s for %s", what)
+		var zero T
+		return zero
 	}
 }
 
