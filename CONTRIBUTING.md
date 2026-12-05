@@ -83,7 +83,9 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make check` | go vet for the host, `GOOS=windows` and `GOOS=darwin` (`-tags purego`, since cgo needs the macOS SDK); `go test -race`; `bindgen -check`; `commitconfig -check`; golangci-lint for the same three targets (`.golangci.yml`, which also checks formatting and runs gosec); actionlint over the workflows; editorconfig-checker (`.editorconfig`) over every tracked file; shellcheck over the shell scripts |
 | `make vuln` | govulncheck for the same three targets |
 | `make licenses:check` | fails when a dependency's licence is outside the policy in `cmd/release/notices.go` |
-| `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` |
+| `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` (one per Codecov flag), plus `internal/app` with `-tags testhook` on Linux |
+| `make coverage:x11` / `coverage:wayland` | the x11test (private Xvfb servers; needs Xvfb, openbox, xdotool, xclip) and waylandtest (headless sway; grim for the wailsproto check) suites with coverage, into the same directory; run after `make coverage`, which clears it |
+| `make coverage:e2e` | the X11 e2e suite against a `-cover` build of the test-hook app, converted with `go tool covdata` to `target/go/coverage/e2e-x11.out` |
 | `make generate` | `go generate ./...` |
 | `make package:windows` | cross-compiles `divvy.exe` (no cgo) with its icon, manifest and version info, then builds the per-user NSIS installer `target/go/divvy-<version>-windows-x64-setup.exe` and the update exe |
 | `make package:linux` | builds `target/go/divvy-<version>-linux-x86_64.AppImage` with `wails3 generate appimage` (downloads linuxdeploy on first use), and `divvy-<version>-linux-x86_64.tar.gz` of the binary |
@@ -96,8 +98,9 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make fixtures:record` | `go run ./cmd/datarefresh fixtures`: re-records the trade fixtures in `internal/trade/testdata/fixtures` from the live API, 2 s between requests (`LEAGUE=`, `BASE_TYPE=`) |
 | `pnpm --dir web test` / `coverage` / `lint` / `typecheck` | Vitest, biome, tsc |
 
-Coverage targets (Codecov status checks, `.codecov.yml`): core, trade, data, config >= 90% lines; platform >= 70%;
-web >= 80%; patch coverage >= 80%.
+Coverage targets (Codecov status checks, `.codecov.yml`): core, ipc >= 98% lines; trade >= 97%; bindgen >= 96%; data,
+app, enum >= 95%; shell, gamelog >= 94%; config >= 93%; platform >= 85%; autostart >= 70%; web >= 80%; patch coverage
+>= 80%. Linux CI adds the test-hook, x11test, waylandtest and X11 e2e runs to the unit profiles.
 
 Development builds (`go build`, `make run`, `make dev`) are Wails dev builds: the web inspector is available and
 `FRONTEND_DEVSERVER_URL` is honoured. Packages are built with the `production` tag. Packaging steps the `go` command
@@ -154,7 +157,9 @@ make e2e:windows        # Windows desktop (pwsh e2e/scripts/run-windows.ps1)
 
 `RUN=<regexp>` picks tests (`make e2e:x11 RUN=TestPriceCheck`). `SKIP_BUILD=1` (`-SkipBuild` for the PowerShell script)
 reuses the binaries. Each script lists the tools it needs in its header comment. The `DIVVY_E2E_*` variables (binary
-paths, how the price check is triggered, where logs are kept) are listed in `e2e/doc.go`. With a display already
+paths, how the price check is triggered, where logs are kept) are listed in `e2e/doc.go`. Each step of a test ends with
+a screenshot of the whole screen (also when it fails), kept in `$DIVVY_E2E_ARTIFACTS/screenshots/`, so set
+`DIVVY_E2E_ARTIFACTS=target/e2e/logs` to look at them; CI uploads them as `e2e-screenshots-<job>`. With a display already
 running, `go test -tags e2e ./e2e/...` works on its own, and `-run TestMockTrade` needs no display.
 
 The Wayland-native backend also has its own end-to-end test against a private headless sway (needs `sway`; it skips

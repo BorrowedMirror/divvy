@@ -404,3 +404,8 @@ func TestUnreadableClipboardAtRestoreTimeIsLeftAlone(t *testing.T) {
 		assert.Equal(t, []string{"get", "clear", "get", "get"}, ops)
 	})
 }
+
+func TestLooksLikeItemSkipsBlankLinesBetweenKeys(t *testing.T) {
+	assert.True(t, LooksLikeItem("Classe: Anneaux\n\n  \nRareté: Rare\n--------\nX"))
+	assert.False(t, LooksLikeItem("Classe: Anneaux\nRareté: Rare\nno separator"))
+}

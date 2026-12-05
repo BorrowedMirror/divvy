@@ -330,6 +330,15 @@ func (s *appSession) Start(t *testing.T) *appProcess {
 	// The app lives until the session's test ends, not just the calling subtest.
 	cmd := exec.CommandContext(s.t.Context(), bin)
 	cmd.WaitDelay = waitDelay
+	// Ask the app to quit when the test ends, so it exits through its shutdown path (and a
+	// coverage build writes its counters); WaitDelay kills it if it does not. Windows has no
+	// SIGINT, so it is killed at once there.
+	cmd.Cancel = func() error {
+		if cmd.Process.Signal(os.Interrupt) != nil {
+			return cmd.Process.Kill()
+		}
+		return nil
+	}
 	// Later entries win over the inherited environment.
 	cmd.Env = append(os.Environ(),
 		"DIVVY_TEST_HOOK="+strconv.Itoa(port),
@@ -406,12 +415,21 @@ func (a *appProcess) Quit(t *testing.T) {
 	a.WaitExit(t, 10*time.Second)
 }
 
-// Kill stops the process if it is still running.
+// Kill stops the process if it is still running: SIGINT first, so it shuts down cleanly, then
+// SIGKILL after waitDelay.
 func (a *appProcess) Kill() {
-	if !a.Exited() {
-		_ = a.cmd.Process.Kill()
-		<-a.exited
+	if a.Exited() {
+		return
 	}
+	if a.cmd.Process.Signal(os.Interrupt) == nil {
+		select {
+		case <-a.exited:
+			return
+		case <-time.After(waitDelay):
+		}
+	}
+	_ = a.cmd.Process.Kill()
+	<-a.exited
 }
 
 // Pid is the app's process id.
@@ -669,6 +687,7 @@ func triggerPriceCheck(t *testing.T, a *appProcess, pinned bool) {
 }
 
 // steps runs ordered subtests that depend on each other: once one fails, the rest are skipped.
+// A failed step leaves a screenshot of the screen as it failed.
 func steps(t *testing.T, list ...step) {
 	t.Helper()
 	for _, s := range list {
@@ -676,6 +695,11 @@ func steps(t *testing.T, list ...step) {
 			if t.Failed() {
 				st.Skip("an earlier step failed")
 			}
+			defer func() {
+				if st.Failed() {
+					screenshot(st, st.Name()+"-failed")
+				}
+			}()
 			s.fn(st)
 		})
 	}

@@ -15,6 +15,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -75,6 +76,14 @@ func xserver(t *testing.T) string {
 	if d := os.Getenv("DIVVY_X11TEST_DISPLAY"); d != "" {
 		return d
 	}
+	display, _ := privateXserver(t, true)
+	return display
+}
+
+// privateXserver starts Xvfb with extra arguments on a free display, with openbox when wm is
+// set and it is installed. The returned process may be killed early.
+func privateXserver(t *testing.T, wm bool, args ...string) (string, *os.Process) {
+	t.Helper()
 	need(t, "Xvfb")
 	n := 300 + os.Getpid()%2000
 	for ; ; n++ {
@@ -85,11 +94,19 @@ func xserver(t *testing.T) string {
 		}
 	}
 	display := fmt.Sprintf(":%d", n)
-	xvfb := exec.Command("Xvfb", display, "-screen", "0", "1280x800x24", "-nolisten", "tcp")
+	xvfb := exec.Command("Xvfb", append([]string{display, "-screen", "0", "1280x800x24", "-nolisten", "tcp", "-noreset"}, args...)...)
+	var stderr strings.Builder
+	xvfb.Stderr = &stderr
 	if err := xvfb.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = xvfb.Process.Kill(); _ = xvfb.Wait() })
+	t.Cleanup(func() {
+		_ = xvfb.Process.Kill()
+		_ = xvfb.Wait()
+		if t.Failed() {
+			t.Logf("Xvfb %s: %v\n%s", display, xvfb.ProcessState, stderr.String())
+		}
+	})
 	waitUntil(t, "Xvfb", 10*time.Second, func() bool {
 		c, err := xgb.NewConnDisplay(display)
 		if err == nil {
@@ -97,6 +114,9 @@ func xserver(t *testing.T) string {
 		}
 		return err == nil
 	})
+	if !wm {
+		return display, xvfb.Process
+	}
 	if _, err := exec.LookPath("openbox"); err == nil {
 		wm := exec.Command("openbox", "--sm-disable")
 		wm.Env = xenv(display)
@@ -118,7 +138,7 @@ func xserver(t *testing.T) string {
 	} else {
 		t.Log("openbox not installed: running without a window manager")
 	}
-	return display
+	return display, xvfb.Process
 }
 
 func xenv(display string) []string {
@@ -341,12 +361,23 @@ func TestX11EndToEnd(t *testing.T) {
 		if !slices.Contains(seen, platform.InputEvent{Type: platform.KeyDown, Key: "F5"}) {
 			t.Fatalf("no KeyDown F5 in %v", seen)
 		}
-		// Keyboard only: the wheel is not recorded.
+		// Keyboard only: the wheel is not recorded. RECORD delivers in server order, so the F6
+		// after it bounds the wait: anything recorded for the click arrives before F6's KeyUp.
+		// Some xdotool builds press Alt around a function key, so other keys may come too.
 		run(t, display, "xdotool", "click", "5")
-		select {
-		case ev := <-input:
-			t.Fatalf("keyboard-only hook saw %v", ev)
-		case <-time.After(200 * time.Millisecond):
+		run(t, display, "xdotool", "key", "F6")
+		f6Up := platform.InputEvent{Type: platform.KeyUp, Key: "F6"}
+		deadline = time.After(5 * time.Second)
+		for done := false; !done; {
+			select {
+			case ev := <-input:
+				if ev.Type != platform.KeyDown && ev.Type != platform.KeyUp {
+					t.Fatalf("keyboard-only hook saw %v", ev)
+				}
+				done = ev == f6Up
+			case <-deadline:
+				t.Fatal("hook did not see F6")
+			}
 		}
 		// Stopping frees the process-wide hook for a mouse-recording one.
 		stopHook()
@@ -413,35 +444,32 @@ func TestX11EndToEnd(t *testing.T) {
 		}
 		fakeKey(t, x, kcCtrl, false)
 
-		// Hotkey key held: SendChord waits for its release.
+		// The hotkey's own key still held (the D of Ctrl+D): SendChord releases it at once
+		// rather than waiting for the user to let go.
 		fakeKey(t, x, kcA, true)
-		go func() {
-			time.Sleep(150 * time.Millisecond)
-			c, err := connect(display, nil)
-			if err != nil {
-				return
-			}
-			defer c.close()
-			_ = c.useExtension("XTEST")
-			_ = xtest.FakeInputChecked(c.c, evKeyRelease, kcA, 0, c.root, 0, 0, 0).Check()
-		}()
 		start := time.Now()
 		if err := parts.InputSimulator.SendChord(ctrlF5); err != nil {
 			t.Fatal(err)
 		}
-		if waited := time.Since(start); waited < 120*time.Millisecond || waited > 2*time.Second {
-			t.Fatalf("did not wait for the release: %v", waited)
+		if waited := time.Since(start); waited >= releaseWait {
+			t.Fatalf("waited for the release: %v", waited)
 		}
-		// Never released: capped (~400ms), then sent anyway.
-		fakeKey(t, x, kcA, true)
-		start = time.Now()
-		if err := parts.InputSimulator.SendChord(ctrlF5); err != nil {
+		if keyIsDown(t, x, kcA) {
+			t.Fatal("held hotkey key must be released before the chord")
+		}
+
+		// A modifier the hotkey recorded without its keycode is released by its default key.
+		fakeKey(t, x, kcShift, true)
+		km, err := keyboardMapping(x)
+		if err != nil {
 			t.Fatal(err)
 		}
-		waited := time.Since(start)
-		fakeKey(t, x, kcA, false)
-		if waited < 350*time.Millisecond || waited > 2*time.Second {
-			t.Fatalf("cap: %v", waited)
+		keys := &xtestKeys{conn: x, km: km, held: heldState{modifiers: []platform.KeyModifier{platform.Shift}}}
+		if err := keys.ReleaseHeld(platform.Shift); err != nil {
+			t.Fatal(err)
+		}
+		if keyIsDown(t, x, kcShift) {
+			t.Fatal("Shift_L still down")
 		}
 	})
 
@@ -550,8 +578,117 @@ func TestX11EndToEnd(t *testing.T) {
 			return ok && cx == 321 && cy == 234
 		})
 
-		if _, err := overlayFromNative(display, nil); !errors.Is(err, platform.ErrUnsupported) {
+		if _, err := parts.Overlay(nil); !errors.Is(err, platform.ErrUnsupported) {
 			t.Fatalf("nil native window: %v", err)
+		}
+	})
+
+	t.Run("OverlayFullscreen", func(t *testing.T) {
+		win := createWindow(t, x, x.root, 0, 0, 400, 300)
+		ov, err := newOverlay(display, uint32(win))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ov.close()
+		fullscreen := func() bool {
+			r, ok := x.rect(win)
+			return ok && r == platform.Rect{Width: 1280, Height: 800}
+		}
+		hasState := func() bool {
+			return slices.Contains(x.property32(win, x.atoms.netWMState, xproto.AtomAtom, 32), uint32(x.atoms.netWMStateFullscreen))
+		}
+		if err := ov.ShowAt(platform.Rect{X: 50, Y: 60, Width: 400, Height: 300}); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "mapped", 5*time.Second, ov.mapped)
+		if err := ov.SetFullscreen(true); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "fullscreen", 5*time.Second, fullscreen)
+		if err := ov.SetFullscreen(false); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "windowed", 5*time.Second, func() bool { return !fullscreen() && !hasState() })
+
+		// Not mapped yet: the request waits for the map.
+		if err := ov.Hide(); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "unmapped", 5*time.Second, func() bool { return !ov.mapped() })
+		if err := ov.SetFullscreen(true); err != nil {
+			t.Fatal(err)
+		}
+		if !hasState() {
+			t.Fatal("_NET_WM_STATE_FULLSCREEN is set before the map")
+		}
+		if err := ov.ShowAt(platform.Rect{X: 50, Y: 60, Width: 400, Height: 300}); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "fullscreen after map", 5*time.Second, fullscreen)
+
+		// A later call supersedes one still waiting for the map.
+		if err := ov.Hide(); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "unmapped", 5*time.Second, func() bool { return !ov.mapped() })
+		if err := ov.SetFullscreen(false); err != nil {
+			t.Fatal(err)
+		}
+		if err := ov.SetFullscreen(true); err != nil {
+			t.Fatal(err)
+		}
+		if err := ov.SetFullscreen(false); err != nil {
+			t.Fatal(err)
+		}
+		if err := ov.ShowAt(platform.Rect{X: 50, Y: 60, Width: 400, Height: 300}); err != nil {
+			t.Fatal(err)
+		}
+		waitUntil(t, "mapped", 5*time.Second, ov.mapped)
+		time.Sleep(200 * time.Millisecond)
+		if fullscreen() || hasState() {
+			t.Fatal("the superseded fullscreen request was sent")
+		}
+
+		// sway and Hyprland: never fullscreen the overlay.
+		ov.oneFullscreen = true
+		if err := ov.SetFullscreen(true); err != nil {
+			t.Fatal(err)
+		}
+		if hasState() {
+			t.Fatal("one-fullscreen desktops must not get _NET_WM_STATE_FULLSCREEN")
+		}
+	})
+
+	t.Run("OverlayStacking", func(t *testing.T) {
+		win := createWindow(t, x, x.root, 0, 0, 200, 100)
+		ov, err := newOverlay(display, uint32(win))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ov.close()
+		if err := ov.ShowAt(platform.Rect{X: 5, Y: 5, Width: 200, Height: 100}); err != nil {
+			t.Fatal(err)
+		}
+		transient := func() []uint32 {
+			return x.property32(win, xproto.AtomWmTransientFor, xproto.AtomWindow, 1)
+		}
+		for _, owner := range []uint64{uint64(win), math.MaxUint32 + 1} {
+			if err := ov.RaiseAbove(owner); err != nil {
+				t.Fatalf("RaiseAbove(%d): %v", owner, err)
+			}
+			if tf := transient(); len(tf) != 0 {
+				t.Fatalf("RaiseAbove(%d) set WM_TRANSIENT_FOR %v", owner, tf)
+			}
+		}
+		if shadow := x.property32(win, x.atoms.comptonShadow, xproto.AtomCardinal, 1); len(shadow) != 1 || shadow[0] != 0 {
+			t.Fatalf("_COMPTON_SHADOW = %v", shadow)
+		}
+		ov.wayfire = true
+		if err := ov.RaiseAbove(found.Info.NativeID); err != nil {
+			t.Fatal(err)
+		}
+		if tf := transient(); len(tf) != 0 {
+			t.Fatalf("wayfire: WM_TRANSIENT_FOR %v", tf)
 		}
 	})
 
@@ -564,6 +701,19 @@ func TestX11EndToEnd(t *testing.T) {
 }
 
 // Test-only helpers.
+
+func createWindow(t *testing.T, x *xConn, parent xproto.Window, px, py int16, w, h uint16) xproto.Window {
+	t.Helper()
+	win, err := xproto.NewWindowId(x.c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := xproto.CreateWindowChecked(x.c, 0, win, parent, px, py, w, h, 0, xproto.WindowClassInputOutput, 0, 0, nil).Check(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { xproto.DestroyWindow(x.c, win) })
+	return win
+}
 
 // close releases the overlay's connection.
 func (o *overlay) close() { o.conn.close() }

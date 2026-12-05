@@ -296,3 +296,50 @@ func TestNeverPanicsStructured(t *testing.T) {
 		_, _ = ParseItem(strings.Join(lines, "\n"))
 	})
 }
+
+func TestFlagOnlySectionSetsSanctified(t *testing.T) {
+	item := mustParse(t, "Item Class: Rings\nRarity: Rare\nX\nRuby Ring\n--------\nItem Level: 80\n--------\nSanctified")
+	assert.True(t, item.Sanctified)
+	assert.False(t, item.Corrupted)
+}
+
+func TestAttackSpeedWithoutDamageHasNoDPS(t *testing.T) {
+	item := mustParse(t, "Item Class: Bows\nRarity: Normal\nShort Bow\n--------\nAttacks per Second: 1.20\nCritical Hit Chance: none")
+	assert.Equal(t, new(1.2), item.Stats.AttacksPerSecond)
+	assert.Nil(t, item.Stats.CriticalHitChance)
+	assert.Nil(t, item.Stats.PhysicalDPS)
+	assert.Nil(t, item.Stats.TotalDPS)
+}
+
+func TestPlainCopyMarkers(t *testing.T) {
+	item := mustParse(t, "Item Class: Rings\nRarity: Rare\nX\nRuby Ring\n--------\nItem Level: 80\n--------\n"+
+		"+5 to Strength (crafted)\n+10% to Chaos Resistance (desecrated)\n+3 to Spirit (sanctified)\n+2 to Dexterity (unknown)")
+	require.Len(t, item.Modifiers, 4)
+	assert.Equal(t, ModCrafted, item.Modifiers[0].Kind)
+	assert.Equal(t, "+5 to Strength", item.Modifiers[0].Text)
+	assert.Equal(t, ModDesecrated, item.Modifiers[1].Kind)
+	assert.Equal(t, ModSanctified, item.Modifiers[2].Kind)
+	assert.Equal(t, ModExplicit, item.Modifiers[3].Kind)
+	assert.Equal(t, "+2 to Dexterity (unknown)", item.Modifiers[3].Text)
+}
+
+func TestStripKey(t *testing.T) {
+	v, ok := stripKey("Rarity:  Rare ", "Rarity")
+	assert.True(t, ok)
+	assert.Equal(t, "Rare", v)
+	_, ok = stripKey("Rarity Rare", "Rarity")
+	assert.False(t, ok)
+	_, ok = stripKey("Note: x", "Rarity")
+	assert.False(t, ok)
+}
+
+func TestFirstF64(t *testing.T) {
+	assert.Equal(t, new(1250.5), firstF64("costs 1,250.5 gold"))
+	assert.Nil(t, firstF64("no number"))
+	assert.Nil(t, firstF64("١.٢"), "non-ASCII digits match the pattern but do not parse")
+}
+
+func TestParseAdvancedHeaderRejectsOtherLines(t *testing.T) {
+	_, ok := parseAdvancedHeader("+5 to Strength")
+	assert.False(t, ok)
+}

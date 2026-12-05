@@ -53,3 +53,19 @@ func TestEndpointOverridesNeedATestHookBuild(t *testing.T) {
 	_, ok = envOverride("DIVVY_TRADE_BASE_URL")
 	assert.False(t, ok, "non-loopback http is never allowed")
 }
+
+func TestEndpointOverridesPointTheClientsElsewhere(t *testing.T) {
+	t.Setenv("DIVVY_TRADE_BASE_URL", "http://127.0.0.1:9")
+	t.Setenv("DIVVY_NINJA_BASE_URL", "http://localhost:8")
+	s := config.DefaultSettings()
+	wantTrade, wantNinja := "https://www.pathofexile.com", "https://poe.ninja"
+	if testHookBuild {
+		wantTrade, wantNinja = "http://127.0.0.1:9", "http://localhost:8"
+	}
+	assert.Equal(t, wantTrade, tradeConfig(&s).BaseURL.String())
+	assert.Equal(t, wantNinja, baseURL("DIVVY_NINJA_BASE_URL", ninjaBaseURL).String())
+
+	t.Setenv("DIVVY_TRADE_BASE_URL", "http://[::1")
+	_, ok := envOverride("DIVVY_TRADE_BASE_URL")
+	assert.False(t, ok, "an unparsable URL is ignored")
+}

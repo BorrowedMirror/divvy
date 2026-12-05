@@ -63,3 +63,26 @@ func TestLocalEnergyShieldAndUnrelatedModsAddNothing(t *testing.T) {
 	rows, _ = pseudoFilters([]Modifier{pm("#% increased Movement Speed", -10, ModExplicit)}, ClassBoots.Class(), 10)
 	assert.Empty(t, rows, "no pseudo row for a movement speed penalty")
 }
+
+func TestHybridModsContributeToEachTotal(t *testing.T) {
+	for template, want := range map[string]map[*pseudo]float64{
+		"+#% to Fire and Cold Resistances":      {pseudoFire: 1, pseudoCold: 1, pseudoElemental: 2},
+		"+#% to Fire and Lightning Resistances": {pseudoFire: 1, pseudoLightning: 1, pseudoElemental: 2},
+		"+#% to Cold and Lightning Resistances": {pseudoCold: 1, pseudoLightning: 1, pseudoElemental: 2},
+		"+#% to Lightning Resistance":           {pseudoLightning: 1, pseudoElemental: 1},
+		"+# to maximum Mana":                    {pseudoMana: 1},
+		"+# to Strength":                        {pseudoStr: 1},
+		"+# to Dexterity":                       {pseudoDex: 1},
+		"+# to Intelligence":                    {pseudoInt: 1},
+		"+# to Strength and Dexterity":          {pseudoStr: 1, pseudoDex: 1},
+		"+# to Strength and Intelligence":       {pseudoStr: 1, pseudoInt: 1},
+		"+# to Dexterity and Intelligence":      {pseudoDex: 1, pseudoInt: 1},
+		"#% increased Movement Speed":           {pseudoMove: 1},
+	} {
+		got := map[*pseudo]float64{}
+		for _, c := range contributions(template, ClassRing.Class()) {
+			got[c.p] = c.mult
+		}
+		assert.Equal(t, want, got, template)
+	}
+}

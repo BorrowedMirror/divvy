@@ -8,13 +8,15 @@ import { type Route, routeFromHash } from "@src/route";
  *
  * Test-hook builds of the Go app emit `e2e-query` {id, window, selector}; the web view showing
  * that window answers with `e2e-reply` {id, exists, visible, text} for the first element matching
- * the selector. Nothing else is read and nothing is evaluated. Release builds never emit
- * `e2e-query`, so there the listener stays idle.
+ * the selector. Nothing else is read and nothing is evaluated. A query with `painted` (the
+ * hook's `painted <window>`) is answered only after two animation frames: the web view draws none
+ * while its window is off screen, so the reply means a screenshot would show it. Release builds
+ * never emit `e2e-query`, so there the listener stays idle.
  */
 export const QUERY_EVENT = "e2e-query";
 export const REPLY_EVENT = "e2e-reply";
 
-export type DomQuery = { id: string; window: string; selector: string };
+export type DomQuery = { id: string; window: string; selector: string; painted?: boolean };
 export type DomReply = { id: string; exists: boolean; visible: boolean; text: string };
 
 /** The window a route is shown in: the overlay, the notice, or the settings window for every other page. */
@@ -29,7 +31,8 @@ function isQuery(v: unknown): v is DomQuery {
     q !== null &&
     typeof q.id === "string" &&
     typeof q.window === "string" &&
-    typeof q.selector === "string"
+    typeof q.selector === "string" &&
+    (q.painted === undefined || typeof q.painted === "boolean")
   );
 }
 
@@ -63,7 +66,15 @@ type EventsApi = {
 export function installE2E(events: EventsApi = Events, native: boolean = inNativeWebview()): () => void {
   if (!native) return () => {};
   return events.On(QUERY_EVENT, (e) => {
-    const reply = answer(e.data, document, routeFromHash(window.location.hash));
-    if (reply) void events.Emit(REPLY_EVENT, reply);
+    const reply = () => {
+      const r = answer(e.data, document, routeFromHash(window.location.hash));
+      if (r) void events.Emit(REPLY_EVENT, r);
+    };
+    if (isQuery(e.data) && e.data.painted) {
+      // The first callback runs before the next frame is drawn, the second after it.
+      requestAnimationFrame(() => requestAnimationFrame(reply));
+    } else {
+      reply();
+    }
   });
 }

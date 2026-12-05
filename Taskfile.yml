@@ -178,15 +178,63 @@ tasks:
       - task: shellcheck
 
   coverage:
-    desc: Race-detector tests with coverage, one profile per package for Codecov's flags.
+    desc: Race-detector tests with coverage, one profile per package for Codecov's flags (plus the test-hook build of internal/app on Linux).
     deps: [web]
     cmds:
       - rm -rf {{.OUT}}/coverage && mkdir -p {{.OUT}}/coverage
       - |
-        for pkg in app config core data ipc platform trade; do
+        for pkg in app autostart bindgen config core data enum gamelog ipc platform shell trade; do
           go test -tags '{{.TAGS}}' -race -covermode=atomic \
             -coverprofile={{.OUT}}/coverage/$pkg.out ./internal/$pkg/...
         done
+      # The test hook's own tests run in no other job; uploaded under the app flag.
+      - cmd: >-
+          go test -tags '{{.TAGS}},testhook' -race -covermode=atomic
+          -coverprofile={{.OUT}}/coverage/app-testhook.out ./internal/app/...
+        platforms: [linux]
+
+  # Integration suites with coverage (Linux), each writing its profile next to the unit ones in
+  # target/go/coverage/. They don't clear the directory, so run them after `coverage`.
+  coverage:x11:
+    desc: The x11test suite (private Xvfb servers) with coverage; needs Xvfb, openbox, xdotool and xclip.
+    cmds:
+      - mkdir -p {{.OUT}}/coverage
+      # The copy test drives the fake game.
+      - go build -o target/e2e/fake-game ./e2e/cmd/fake-game
+      - >-
+        go test -tags '{{.TAGS}} x11test' -race -count=1 -covermode=atomic
+        -coverprofile={{.OUT}}/coverage/platform-x11.out ./internal/platform/x11/
+
+  coverage:wayland:
+    desc: The waylandtest suite (headless sway) with coverage; needs sway, dbus-daemon and, for wailsproto, grim.
+    cmds:
+      - mkdir -p {{.OUT}}/coverage
+      # The re-executed children write their counters into the parent's coverage directory, so
+      # each profile includes them.
+      - >-
+        go test -tags '{{.TAGS}} waylandtest' -race -count=1 -covermode=atomic
+        -coverprofile={{.OUT}}/coverage/platform-wayland.out ./internal/platform/wayland/
+      - >-
+        go test -tags '{{.TAGS}} waylandtest' -count=1 -covermode=atomic
+        -coverpkg=./internal/platform/wayland
+        -coverprofile={{.OUT}}/coverage/platform-wailsproto.out ./internal/platform/wayland/wailsproto/
+
+  coverage:e2e:
+    desc: The X11 e2e suite against a coverage build of the test-hook app; profile in target/go/coverage/e2e-x11.out.
+    deps: [web]
+    vars:
+      COVDIR: '{{.OUT}}/coverage/e2e-x11'
+    cmds:
+      - rm -rf {{.COVDIR}} && mkdir -p {{.COVDIR}}
+      # Without the main package in -coverpkg the binary writes no coverage data at all.
+      - >-
+        go build -tags '{{.TAGS}},testhook' -cover
+        -coverpkg=github.com/BorrowedMirror/divvy/cmd/divvy,github.com/BorrowedMirror/divvy/internal/...
+        -o {{.OUT}}/divvy-e2e ./cmd/divvy
+      - go build -o target/e2e/wl-keyboard ./e2e/cmd/wl-keyboard
+      - go build -o target/e2e/fake-game ./e2e/cmd/fake-game
+      - SKIP_BUILD=1 GOCOVERDIR="$PWD/{{.COVDIR}}" bash e2e/scripts/run-x11.sh {{if .RUN}}-run '{{.RUN}}'{{end}} {{.CLI_ARGS}}
+      - go tool covdata textfmt -i={{.COVDIR}} -o {{.OUT}}/coverage/e2e-x11.out
 
   package:linux:
     desc: AppImage and tar.gz of the binary under target/go/ (production build).

@@ -11,6 +11,9 @@ package wayland
 // deterministically absent and the signal fallback is reported). Self-skipping without sway.
 
 import (
+	"bufio"
+	"flag"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -75,7 +78,13 @@ func TestWaylandBackendEndToEnd(t *testing.T) {
 
 	exe, err := os.Executable()
 	require.NoError(t, err)
-	cmd := exec.Command(exe, "-test.run", "^TestWaylandBackendEndToEnd$", "-test.v", "-test.count=1")
+	args := []string{"-test.run", "^TestWaylandBackendEndToEnd$", "-test.v", "-test.count=1"}
+	// Under go test -cover the child writes its counters to the parent's coverage directory,
+	// whose files the parent merges into one profile when it exits.
+	if dir := flag.Lookup("test.gocoverdir"); dir != nil && dir.Value.String() != "" {
+		args = append(args, "-test.gocoverdir="+dir.Value.String())
+	}
+	cmd := exec.CommandContext(t.Context(), exe, args...)
 	cmd.Env = append(cleanEnv(),
 		childEnv+"=1",
 		"XDG_RUNTIME_DIR="+runtimeDir,
@@ -86,8 +95,20 @@ func TestWaylandBackendEndToEnd(t *testing.T) {
 		"GDK_BACKEND=wayland",
 		"DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/divvy-test-bus",
 	)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	require.NoError(t, cmd.Run(), "wayland child test failed")
+	// go test reports the first "coverage:" line it sees, which would be the child's share alone.
+	out, err := cmd.StdoutPipe()
+	require.NoError(t, err)
+	cmd.Stderr = os.Stderr
+	require.NoError(t, cmd.Start())
+	lines := bufio.NewScanner(out)
+	for lines.Scan() {
+		line := lines.Text()
+		if rest, ok := strings.CutPrefix(line, "coverage: "); ok {
+			line = "child covered " + rest
+		}
+		fmt.Println(line)
+	}
+	require.NoError(t, cmd.Wait(), "wayland child test failed")
 }
 
 func cleanEnv() []string {
@@ -217,7 +238,16 @@ func swayKeysScenario(t *testing.T, parts platform.Parts) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("sway did not report the hotkey")
 	}
-	start := time.Now()
-	s.WaitReleased()
-	assert.Less(t, time.Since(start), releaseWait, "sway reported the release")
+	// Only sway's release can end this wait, however slowly it arrives.
+	setReleaseWait(t, time.Hour)
+	released := make(chan struct{})
+	go func() {
+		s.WaitReleased()
+		close(released)
+	}()
+	select {
+	case <-released:
+	case <-time.After(30 * time.Second):
+		t.Fatal("sway did not report the release")
+	}
 }

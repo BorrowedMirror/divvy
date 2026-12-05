@@ -54,3 +54,15 @@ func TestLaunchPathPrefersAppImage(t *testing.T) {
 	assert.NotEmpty(t, p)
 	assert.NotEqual(t, "/home/u/divvy.AppImage", p)
 }
+
+func TestWriteAndRemoveReportFilesystemErrors(t *testing.T) {
+	dir := t.TempDir()
+	blocker := filepath.Join(dir, "file")
+	require.NoError(t, os.WriteFile(blocker, nil, 0o600))
+	require.Error(t, writeFile(filepath.Join(blocker, "autostart", "divvy.desktop"), "x"), "parent is a file")
+
+	full := filepath.Join(dir, "full")
+	require.NoError(t, os.MkdirAll(filepath.Join(full, "child"), 0o755))
+	require.Error(t, removeFile(full), "a non-empty directory cannot be removed")
+	assert.DirExists(t, full)
+}

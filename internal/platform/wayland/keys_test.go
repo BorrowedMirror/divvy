@@ -97,3 +97,21 @@ func TestRunsAFakeBinary(t *testing.T) {
 	require.NoError(t, os.Chmod(fake, 0o644))
 	assert.Nil(t, detectYdotool())
 }
+
+func TestEvdevCodesOfTheRemainingFunctionKeys(t *testing.T) {
+	c, ok := evdevCode("F11")
+	require.True(t, ok)
+	assert.Equal(t, uint16(87), c)
+	_, ok = evdevCode("DigitX")
+	assert.False(t, ok)
+	_, ok = evdevCode("Fn")
+	assert.False(t, ok)
+}
+
+// Wayland holds no modifiers for a chord, so the recorder releases a held one as a plain
+// release of its left key.
+func TestStepRecorderReleasesHeldModifiers(t *testing.T) {
+	rec := &stepRecorder{key: 46}
+	require.NoError(t, rec.ReleaseHeld(platform.Alt))
+	assert.Equal(t, []keyStep{{code: 56, down: false}}, rec.steps)
+}

@@ -55,6 +55,11 @@ func TestMapsEveryKnownHeader(t *testing.T) {
 			ClassRune,
 		},
 		{
+			"TalismanSocketables",
+			"Talisman Socketables",
+			ClassTalisman,
+		},
+		{
 			"DistilledEmotions",
 			"Distilled Emotions",
 			ClassDistilledEmotion,

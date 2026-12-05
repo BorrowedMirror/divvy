@@ -151,8 +151,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # xdotool, xclip and sway (headless) for the x11test and waylandtest suites; grim for the
+      # wailsproto screenshot check.
       - if: runner.os == 'Linux'
         uses: $/.github/actions/linux-deps
+        with:
+          extra: xdotool xclip sway grim
       - name: Start Xvfb + openbox
         if: runner.os == 'Linux'
         run: |
@@ -194,6 +198,13 @@ jobs:
         run: |
           wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
           "$wails" task coverage
+      # The display-server suites, which start their own private Xvfb servers and headless sway,
+      # with coverage in the same directory (uploaded under the platform flag).
+      - name: x11test + waylandtest + coverage
+        if: runner.os == 'Linux'
+        run: |
+          wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
+          for t in coverage:x11 coverage:wayland; do "$wails" task "$t"; done
       - name: Upload coverage (core)
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -262,6 +273,76 @@ jobs:
           files: target/go/coverage/ipc.out
           flags: ipc
           name: ipc-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (autostart)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/autostart.out
+          flags: autostart
+          name: autostart-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (bindgen)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/bindgen.out
+          flags: bindgen
+          name: bindgen-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (enum)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/enum.out
+          flags: enum
+          name: enum-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (gamelog)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/gamelog.out
+          flags: gamelog
+          name: gamelog-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (shell)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/shell.out
+          flags: shell
+          name: shell-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (app, test hook)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/app-testhook.out
+          flags: app
+          name: app-testhook-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (platform, x11test and waylandtest)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/platform-x11.out,target/go/coverage/platform-wayland.out,target/go/coverage/platform-wailsproto.out
+          flags: platform
+          name: platform-integration-${{ matrix.os }}
           disable_search: true
           fail_ci_if_error: false
       # Only master saves, and only what it didn't restore exactly, so there is one cache per key.

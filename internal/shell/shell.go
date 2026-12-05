@@ -61,7 +61,7 @@ type Shell struct {
 
 	// toolTitles are the titles of the frameless helper windows (overlay, notice): Wails sets
 	// no title on frameless windows, and they stay out of taskbars and window lists.
-	toolTitles map[*application.WebviewWindow]string
+	toolTitles map[webview]string
 
 	trayActions TrayActions
 }
@@ -151,7 +151,7 @@ func New(opts Options) *Shell {
 		e.Cancel()
 		s.Settings.Hide()
 	})
-	s.toolTitles = map[*application.WebviewWindow]string{s.Overlay: overlayTitle, s.Notice: noticeTitle}
+	s.toolTitles = map[webview]string{s.Overlay: overlayTitle, s.Notice: noticeTitle}
 	return s
 }
 

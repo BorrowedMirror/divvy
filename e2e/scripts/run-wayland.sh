@@ -48,6 +48,9 @@ xwayland $xwayland
 exec dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP
 CONF
 export XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland
+# Without a GPU, WebKitGTK's DMA-BUF renderer leaves the web views blank in screenshots (the
+# DOM checks pass either way).
+export WEBKIT_DISABLE_DMABUF_RENDERER=${WEBKIT_DISABLE_DMABUF_RENDERER:-1}
 WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 \
   sway --unsupported-gpu -c "$work/sway.conf" >"$work/sway.log" 2>&1 & pids+=($!)
 sock=

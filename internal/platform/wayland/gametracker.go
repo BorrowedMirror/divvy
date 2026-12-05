@@ -18,16 +18,22 @@ const trackerStep = 200 * time.Millisecond
 // or fullscreen and which output it is on, not where on it: the game window's Rect is that output,
 // which is exact for a fullscreen game.
 type gameTracker struct {
-	conn *toplevels
+	conn toplevelSource
 	once sync.Once
 
 	mu      sync.Mutex
 	current *platform.WindowInfo
 }
 
+type toplevelSource interface {
+	step(timeout time.Duration) error
+	game() *platform.WindowInfo
+	close()
+}
+
 var _ platform.WindowTracker = (*gameTracker)(nil)
 
-func newGameTracker(conn *toplevels) *gameTracker {
+func newGameTracker(conn toplevelSource) *gameTracker {
 	return &gameTracker{conn: conn, current: conn.game()}
 }
 

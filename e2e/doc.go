@@ -21,8 +21,10 @@
 //	                     (default on X11: xdotool windowactivate)
 //	DIVVY_E2E_HOTKEY, DIVVY_E2E_HOTKEY_PINNED
 //	                     xdotool chords of the hotkeys (default ctrl+d, ctrl+alt+d)
-//	DIVVY_E2E_ARTIFACTS    directory that keeps the app and fake-game logs (default: a temp dir,
-//	                     whose logs are printed when a test fails)
+//	DIVVY_E2E_ARTIFACTS    directory that keeps the app and fake-game logs, and in screenshots/ a
+//	                     screenshot after every step (grim on Wayland, the X protocol on X11,
+//	                     screencapture on macOS, PowerShell on Windows); default: a temp dir,
+//	                     whose logs are printed when a test fails
 //	DIVVY_E2E_TIMEOUT_SECS how long to wait for a price (default 30)
 //	DIVVY_TEST_HOOK        fixed hook port (default: a free port per app start)
 package e2e

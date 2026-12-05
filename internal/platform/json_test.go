@@ -127,3 +127,34 @@ func TestJSONRoundTrips(t *testing.T) {
 	assert.Equal(t, BackendWayland, k)
 	assert.Error(t, json.Unmarshal([]byte(`"Wayland"`), &k))
 }
+
+func TestJSONShapesOfRemainingInputEvents(t *testing.T) {
+	b, err := json.Marshal(InputEvent{Type: KeyUp, Key: "KeyC"})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"type":"key_up","key":"KeyC"}`, string(b))
+
+	b, err = json.Marshal(InputEvent{Type: MouseMove, X: -3, Y: 40})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"type":"mouse_move","x":-3,"y":40}`, string(b))
+}
+
+func TestJSONRejectsUnknownAndMalformedValues(t *testing.T) {
+	_, err := json.Marshal(InputEvent{Type: "tap"})
+	require.ErrorContains(t, err, `unknown input event type "tap"`)
+
+	_, err = json.Marshal(WindowEvent{Type: "resized"})
+	require.ErrorContains(t, err, `unknown window event type "resized"`)
+
+	var w WindowEvent
+	require.ErrorContains(t, json.Unmarshal([]byte(`{"type":"resized"}`), &w), `unknown window event type "resized"`)
+	require.Error(t, json.Unmarshal([]byte(`{"type":7}`), &w))
+
+	var a HotkeyAction
+	require.ErrorContains(t, json.Unmarshal([]byte(`{"open_trade":1}`), &a), "unknown hotkey action")
+	require.Error(t, json.Unmarshal([]byte(`[1]`), &a))
+	assert.Equal(t, HotkeyAction{}, a)
+
+	var k BackendKind
+	require.Error(t, json.Unmarshal([]byte(`1`), &k))
+	assert.Equal(t, BackendKind(""), k)
+}

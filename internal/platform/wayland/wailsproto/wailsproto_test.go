@@ -14,6 +14,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"image/png"
 	"log/slog"
@@ -25,6 +26,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -87,6 +89,11 @@ func TestWailsOverlayIsALayerSurface(t *testing.T) {
 		"SWAYSOCK="+ipc, "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=sway", "GDK_BACKEND=wayland",
 		"WEBKIT_DISABLE_COMPOSITING_MODE=1", "LIBGL_ALWAYS_SOFTWARE=1", "WAYLAND_DEBUG="+os.Getenv("DIVVY_PROTO_WLDEBUG"),
 		"DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/divvy-test-bus")
+	// Under go test -cover the child, which exits from TestMain, writes its counters to the
+	// parent's coverage directory, whose files the parent merges into one profile.
+	if dir := flag.Lookup("test.gocoverdir"); dir != nil && dir.Value.String() != "" {
+		cmd.Env = append(cmd.Env, "GOCOVERDIR="+dir.Value.String())
+	}
 	// DIVVY_PROTO_JSCSIG=keep leaves JSC on SIGUSR1 (to see the crash MoveJSCSignal prevents).
 	if v := os.Getenv("DIVVY_PROTO_JSCSIG"); v != "" {
 		cmd.Env = append(cmd.Env, "DIVVY_PROTO_JSCSIG="+v)
@@ -214,9 +221,14 @@ type writerFunc func([]byte) (int, error)
 func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 
 func scenario(app *application.App, overlay *application.WebviewWindow, logs *bytes.Buffer, logMu *sync.Mutex) error {
-	// The pending window is run from a goroutine; wait until its GtkWindow exists.
+	// The pending window is run from a goroutine; wait until its GtkWindow exists. Wails sets it
+	// on the GTK thread without a lock, so read it there.
+	native := func() (p unsafe.Pointer) {
+		application.InvokeSync(func() { p = overlay.NativeWindow() })
+		return p
+	}
 	deadline := time.Now().Add(10 * time.Second)
-	for overlay.NativeWindow() == nil {
+	for native() == nil {
 		if time.Now().After(deadline) {
 			return errors.New("overlay never got a native window")
 		}
@@ -226,7 +238,7 @@ func scenario(app *application.App, overlay *application.WebviewWindow, logs *by
 	if err != nil {
 		return err
 	}
-	ov, err := parts.Overlay(overlay.NativeWindow())
+	ov, err := parts.Overlay(native())
 	if err != nil {
 		return err
 	}

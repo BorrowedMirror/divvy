@@ -38,6 +38,9 @@ func TestTray(t *testing.T) {
 			func(t *testing.T) {
 				app.OK(t, "tray open_settings")
 				app.WaitState(t, "the settings window", 10*time.Second, func(s appState) bool { return s.SettingsVisible })
+				app.WaitDOM(t, "settings", `main[data-route="settings"] h1`, 10*time.Second,
+					func(d domReply) bool { return d.Visible && strings.TrimSpace(d.Text) != "" })
+				app.Screenshot(t, "settings", "settings")
 			},
 		},
 		// Last: the app is gone afterwards.

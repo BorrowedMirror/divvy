@@ -97,3 +97,70 @@ func TestResolvePrefersConfiguredAndNewestCandidate(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, newer, p, "newest candidate")
 }
+
+func TestWhisperPartnerRejectsMalformedLines(t *testing.T) {
+	testCases := []struct {
+		name     string
+		line     string
+		expected string
+	}{
+		{"NoPrefix", "@To Bare: hi", "Bare"},
+		{"UnclosedGuild", "2026/11/06 11:16:00 1 2 [INFO Client 1] @From <GUILD Seller: hi", ""},
+		{"NoColon", "2026/11/06 11:16:00 1 2 [INFO Client 1] @From Seller hi", ""},
+		{"SpaceInName", "2026/11/06 11:16:00 1 2 [INFO Client 1] @To Two Words: hi", ""},
+		{"NotAWhisper", "2026/11/06 11:16:00 1 2 [INFO Client 1] Seller: hi", ""},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, whisperPartner(tc.line))
+		})
+	}
+}
+
+func TestSceneAreaRejectsUnclosedBracket(t *testing.T) {
+	assert.Empty(t, sceneArea("2026/11/06 11:15:34 1 2 [INFO Client 1] [SCENE] Set Source [Felled Hideout"))
+}
+
+func TestSteamLibraryPathsSkipsMalformedEntries(t *testing.T) {
+	vdf := "\"path\"\t/unquoted\n\"path\"\t\"/unterminated\n\"label\"\t\"x\"\n\"path\"\t\"/ok\"\n"
+	assert.Equal(t, []string{"/ok"}, steamLibraryPaths(vdf))
+}
+
+func TestReadStopsAtTheStartOfASmallLog(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Client.txt")
+	require.NoError(t, os.WriteFile(path, []byte(testLog), 0o600))
+	vars, err := Read(path, true, false)
+	require.NoError(t, err)
+	assert.Equal(t, Vars{LastWhisper: "Buyer"}, vars)
+
+	require.NoError(t, os.WriteFile(path, []byte("2026/11/06 11:15:34 1 2 [INFO Client 1] nothing here\n"), 0o600))
+	vars, err = Read(path, true, true)
+	require.NoError(t, err)
+	assert.Equal(t, Vars{}, vars)
+}
+
+func TestReadFailsOnADirectory(t *testing.T) {
+	dir := t.TempDir()
+	// Some filesystems report an empty directory as size 0, which reads as an empty log.
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "entry"), nil, 0o600))
+	info, err := os.Stat(dir)
+	require.NoError(t, err)
+	if info.Size() == 0 {
+		t.Skip("filesystem reports the directory's size as 0")
+	}
+	_, err = Read(dir, true, true)
+	require.Error(t, err)
+}
+
+func TestResolveRejectsAConfiguredDirectoryAndFindsNothing(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	_, ok := Resolve(home)
+	assert.False(t, ok, "a directory is not a log")
+	if runtime.GOOS == "windows" {
+		return
+	}
+	_, ok = Resolve("")
+	assert.False(t, ok, "no candidate exists")
+}

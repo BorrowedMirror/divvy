@@ -107,6 +107,16 @@ func TestPayloadsZeroValues(t *testing.T) {
 			UpdateAvailable{},
 			`{"version":"","notes":null,"date":null,"installable":false}`,
 		},
+		{
+			"PermissionsChanged",
+			PermissionsChanged{},
+			`{"report":{"platform":"","missing":[],"notes":[],"gnome":false}}`,
+		},
+		{
+			"ReadyNotice",
+			ReadyNotice{},
+			`{"duration_ms":0}`,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -191,6 +201,8 @@ func TestPayloadsHaveNoNullCollections(t *testing.T) {
 		OverlayState{},
 		OverlayLayout{},
 		UpdateAvailable{},
+		PermissionsChanged{},
+		ReadyNotice{},
 	} {
 		t.Run(reflect.TypeOf(v).Name(), func(t *testing.T) {
 			var decoded any

@@ -1,6 +1,7 @@
 package ratelimit
 
 import (
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"slices"
@@ -467,5 +468,48 @@ func TestDroppedReservationReleasesSlot(t *testing.T) {
 		assert.Equal(t, 21*time.Second, refused)
 		// Releasing for an unknown policy is a no-op.
 		rl.release("unknown", 0)
+	})
+}
+
+func TestOverlongPeriodsAreRejected(t *testing.T) {
+	_, err := ParseRules("1:99999999999999999:0")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "bad period in `1:99999999999999999:0`: 99999999999999999 seconds is too long")
+	_, err = ParseStates("1:10:99999999999999999")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "bad penalty")
+}
+
+func TestHugeRetryAfterSaturates(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		rl := New()
+		time.Sleep(time.Second)
+		rl.Observe("search", 429, hdrs("retry-after", "18446744073709551615"))
+		assert.Equal(t, time.Duration(math.MaxInt64)-time.Second, rl.BlockedFor("search"))
+	})
+}
+
+func TestPolicyNameIsUnknownUntilReported(t *testing.T) {
+	rl := New()
+	_, ok := rl.PolicyName("search")
+	assert.False(t, ok, "never observed")
+	rl.Observe("search", 200, http.Header{})
+	_, ok = rl.PolicyName("search")
+	assert.False(t, ok, "observed without a policy header")
+}
+
+func TestServerStateBeforeAQueuedReservationKeepsHitsOrdered(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		rl := New()
+		rules := []string{"x-rate-limit-rules", "Ip", "x-rate-limit-ip", "2:10:60"}
+		rl.Observe("search", 200, hdrs(rules...))
+		assert.Equal(t, time.Duration(0), reserveNow(rl, "search"))
+		assert.Equal(t, time.Duration(0), reserveNow(rl, "search"))
+		assert.Equal(t, 10_500*time.Millisecond, reserveNow(rl, "search"))
+		// The server saw one more hit than the two sent so far; it lands before the queued
+		// one, so the queued one is still the second hit of the next window.
+		rl.Observe("search", 200, hdrs(append(rules, "x-rate-limit-ip-state", "3:10:0")...))
+		assert.Equal(t, 10_500*time.Millisecond, reserveNow(rl, "search"))
+		assert.Equal(t, 21*time.Second, reserveNow(rl, "search"))
 	})
 }

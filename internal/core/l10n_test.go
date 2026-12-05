@@ -103,3 +103,69 @@ func translates(tr *Translator, text string) bool {
 	_, ok := tr.Translate(text)
 	return ok
 }
+
+func TestTranslatesStatLineEdgeCases(t *testing.T) {
+	lang := german()
+	lang.Stats = append(lang.Stats, pairs(
+		"Adds {0} to {1} Cold Damage", "Fügt {0} Kälteschaden hinzu",
+		"{0:+d} to Strength", "{0} zu Stärke",
+	)...)
+	tr := NewTranslator([]Language{lang})
+	out, ok := tr.Translate("Gegenstandsklasse:\nSeltenheit: Selten\nX\nSaphirring\n--------\n" +
+		"+52 zu maximalem Leben — Unscalable Value (implicit)\n" +
+		"Fügt 3 Kälteschaden hinzu\n" +
+		"12 zu Stärke\n" +
+		"Etwas (Level: 3)")
+	require.True(t, ok)
+	assert.Equal(t, "Item Class:\nRarity: Rare\nX\nSapphire Ring\n--------\n"+
+		"+52 to maximum Life — Unscalable Value (implicit)\n"+
+		"Fügt 3 Kälteschaden hinzu\n"+
+		"+12 to Strength\n"+
+		"Etwas (Tier: 3)", out.Text)
+}
+
+func TestLanguageWithoutAnItemClassKeyDetectsByRarity(t *testing.T) {
+	lang := Language{Name: "German", Keys: pairs("Rarity", "Seltenheit"), Rarities: pairs("Gem", "Gemme")}
+	tr := NewTranslator([]Language{lang})
+	out, ok := tr.Translate("Seltenheit: Gemme\nFeuerspule")
+	require.True(t, ok)
+	assert.Equal(t, "Rarity: Gem\nFeuerspule", out.Text)
+	assert.False(t, translates(tr, "Gegenstandsklasse: Ringe"))
+}
+
+func TestUnknownFirstKeyIsNotTranslated(t *testing.T) {
+	tr := NewTranslator([]Language{german()})
+	assert.False(t, translates(tr, "Etwas: Ringe\nSeltenheit: Selten"))
+	assert.False(t, translates(tr, "\n  \nEtwas: Ringe"))
+}
+
+func TestPatternRejectsInvalidUTF8(t *testing.T) {
+	_, ok := pattern("Superior {0}", "\xff{0}")
+	assert.False(t, ok)
+	_, ok = pattern("Implicit Modifier", "\xff")
+	assert.False(t, ok)
+	cp, ok := pattern("Costs $1 {0}", "Kostet {0}")
+	require.True(t, ok)
+	assert.Equal(t, "Costs $1 x", cp.re.ReplaceAllString("Kostet x", cp.en))
+}
+
+func TestEnglishSegmentsKeepNonASCIIPlaceholderDigitsAsText(t *testing.T) {
+	assert.Equal(t, []seg{{text: "{٣} and "}, {isValue: true, index: 0}, {text: ""}}, englishSegments("{٣} and {0}"))
+}
+
+func TestEnglishNumber(t *testing.T) {
+	for _, tc := range []struct {
+		token  string
+		signed bool
+		want   string
+	}{
+		{"12,5", false, "12.5"},
+		{"12,", false, "12,"},
+		{"7", true, "+7"},
+		{"-7", true, "-7"},
+		{"+7", true, "+7"},
+		{"7", false, "7"},
+	} {
+		assert.Equal(t, tc.want, englishNumber(tc.token, tc.signed), tc.token)
+	}
+}

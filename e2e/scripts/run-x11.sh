@@ -29,6 +29,9 @@ export DISPLAY=$disp
 unset WAYLAND_DISPLAY
 export XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 DIVVY_BACKEND=x11
 export DIVVY_E2E_TRIGGER=${DIVVY_E2E_TRIGGER:-xdotool}
+# Without a GPU, WebKitGTK's DMA-BUF renderer leaves the web views blank in screenshots (the
+# DOM checks pass either way).
+export WEBKIT_DISABLE_DMABUF_RENDERER=${WEBKIT_DISABLE_DMABUF_RENDERER:-1}
 export DIVVY_E2E_FOCUS_CMD=${DIVVY_E2E_FOCUS_CMD:-"xdotool search --sync --name '^Path of Exile 2\$' windowactivate --sync"}
 for _ in $(seq 100); do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep 0.1; done
 openbox >/dev/null 2>&1 & pids+=($!)

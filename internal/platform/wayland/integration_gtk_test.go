@@ -80,10 +80,13 @@ func layerShellScenario(t *testing.T, parts platform.Parts) {
 	// size it is given.
 	coverer, ok := w.(platform.OutputCoverer)
 	require.True(t, ok)
+	assert.True(t, coverer.CanCoverOutput())
+	require.NoError(t, coverer.MoveToOutput(0, 0))
 	require.NoError(t, coverer.CoverOutput(true, true))
 	waitFor(t, "layer surface covers the output", func() bool { width, height := gtkTestSize(ov); return width > 300 && height > 200 })
 	require.NoError(t, coverer.CoverOutput(false, false))
 	require.NoError(t, w.(platform.Resizer).Resize(300, 200))
+	require.NoError(t, w.(platform.Resizer).Resize(0, 200), "an empty size is ignored")
 	waitFor(t, "layer surface back to its size", func() bool { width, height := gtkTestSize(ov); return width == 300 && height == 200 })
 
 	// Hidden while covering, then shown at card size (a pinned panel after an unpinned one): the

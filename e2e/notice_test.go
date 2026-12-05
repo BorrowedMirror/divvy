@@ -34,6 +34,7 @@ func TestReadyNotice(t *testing.T) {
 					return d.Visible && strings.Contains(d.Text, "Divvy")
 				})
 				assert.Contains(t, d.Text, "Ready and running in the background")
+				app.Screenshot(t, "notice", "notice")
 			},
 		},
 		step{

@@ -14,11 +14,34 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/platform"
 )
 
+// webview is the part of *application.WebviewWindow the shell drives; tests substitute a fake.
+type webview interface {
+	Show() application.Window
+	Hide() application.Window
+	Focus()
+	IsVisible() bool
+	IsFocused() bool
+	ExecJS(js string)
+	SetZoom(zoom float64) application.Window
+	Center()
+	SetAlwaysOnTop(on bool) application.Window
+	SetFrameless(frameless bool) application.Window
+	GetScreen() (*application.Screen, error)
+	PhysicalBounds() application.Rect
+	SetPhysicalBounds(r application.Rect)
+	SetBounds(r application.Rect)
+	SetSize(width, height int) application.Window
+	NativeWindow() unsafe.Pointer
+}
+
+// invokeSync runs f on the UI thread; tests run it inline (there is no running Wails loop).
+var invokeSync = application.InvokeSync
+
 // window adapts a Wails window to app.Window. Positions and sizes in app.Window are physical
 // pixels unless the method says logical; Wails' SetSize and SetBounds take DIPs (logical px,
 // points on macOS).
 type window struct {
-	w *application.WebviewWindow
+	w webview
 	// resizer, when set, also sizes the window natively (Wayland layer surfaces).
 	resizer platform.Resizer
 }
@@ -86,12 +109,12 @@ type Desktop struct {
 	Relabel func(language string)
 
 	mu      sync.Mutex
-	stylers map[*application.WebviewWindow]platform.OverlayWindow
+	stylers map[webview]platform.OverlayWindow
 }
 
 // NewDesktop wires the shell's windows to the backend's styling.
 func NewDesktop(s *Shell, parts platform.Parts) *Desktop {
-	return &Desktop{shell: s, parts: parts, stylers: map[*application.WebviewWindow]platform.OverlayWindow{}}
+	return &Desktop{shell: s, parts: parts, stylers: map[webview]platform.OverlayWindow{}}
 }
 
 var _ app.Desktop = (*Desktop)(nil)
@@ -127,7 +150,7 @@ func (d *Desktop) PrepareNotice() error {
 	err = errors.Join(s.Prepare(), s.SetClickThrough(true))
 	if r, ok := s.(platform.FocusRefuser); ok {
 		var refuseErr error
-		application.InvokeSync(func() { refuseErr = r.RefuseFocus() })
+		invokeSync(func() { refuseErr = r.RefuseFocus() })
 		err = errors.Join(err, refuseErr)
 	}
 	return err
@@ -135,6 +158,10 @@ func (d *Desktop) PrepareNotice() error {
 
 // Styler is the backend's native styling for w, created on first use.
 func (d *Desktop) Styler(w *application.WebviewWindow) (platform.OverlayWindow, error) {
+	return d.stylerOf(w)
+}
+
+func (d *Desktop) stylerOf(w webview) (platform.OverlayWindow, error) {
 	d.mu.Lock()
 	cached, ok := d.stylers[w]
 	d.mu.Unlock()
@@ -151,7 +178,7 @@ func (d *Desktop) Styler(w *application.WebviewWindow) (platform.OverlayWindow, 
 	// Linux backends read the GtkWindow, which GTK only allows on its main thread. The lock is
 	// not held across the hop: the main thread may be asking for a styler too.
 	var s platform.OverlayWindow
-	application.InvokeSync(func() {
+	invokeSync(func() {
 		if s, err = d.parts.Overlay(native); err != nil {
 			return
 		}
@@ -177,15 +204,21 @@ func (d *Desktop) Styler(w *application.WebviewWindow) (platform.OverlayWindow, 
 	return s, nil
 }
 
-func nativeWindow(w *application.WebviewWindow) (unsafe.Pointer, error) {
+// nativePoll is how often nativeWindow looks for the native window, 100 times.
+var nativePoll = 20 * time.Millisecond
+
+func nativeWindow(w webview) (unsafe.Pointer, error) {
 	// Wails creates the native window from a goroutine after Run starts. No event marks its
 	// creation (WindowRuntimeReady is the web view's runtime, later, and may already have
-	// fired), so poll for up to 2 s.
+	// fired), so poll for up to 2 s. Wails sets the window on the GTK thread without a lock, so
+	// each read hops there; the wait between reads does not, to keep the UI thread free.
 	for range 100 {
-		if native := w.NativeWindow(); native != nil {
+		var native unsafe.Pointer
+		invokeSync(func() { native = w.NativeWindow() })
+		if native != nil {
 			return native, nil
 		}
-		time.Sleep(20 * time.Millisecond)
+		time.Sleep(nativePoll)
 	}
 	return nil, platform.Backend("native window not created after 2s")
 }
@@ -195,7 +228,7 @@ func (d *Desktop) styler(w app.Window) (platform.OverlayWindow, error) {
 	if !ok {
 		return nil, fmt.Errorf("not a Wails window: %T", w)
 	}
-	return d.Styler(x.w)
+	return d.stylerOf(x.w)
 }
 
 // CursorPosition comes from the OS backend: Wails has no global cursor query.
@@ -362,7 +395,7 @@ func (d *Desktop) SetUtility(w app.Window, on bool) {
 	}
 	if u, ok := s.(platform.UtilityWindow); ok {
 		var err error
-		application.InvokeSync(func() { err = u.SetUtility(on) })
+		invokeSync(func() { err = u.SetUtility(on) })
 		if err != nil {
 			slog.Debug("utility window", "err", err)
 		}
@@ -406,7 +439,7 @@ func (d *Desktop) AnchorLayer(w app.Window, right bool, top, side int32) error {
 		return nil
 	}
 	var anchorErr error
-	application.InvokeSync(func() { anchorErr = a.AnchorLayer(right, top, side) })
+	invokeSync(func() { anchorErr = a.AnchorLayer(right, top, side) })
 	return anchorErr
 }
 

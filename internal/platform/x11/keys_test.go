@@ -175,6 +175,8 @@ func TestMapsChordKeys(t *testing.T) {
 	}
 	assert.Equal(t, uint32(xkSuperL), modifierKeysym(platform.Meta))
 	assert.Equal(t, uint32(xkControlL), modifierKeysym(platform.Ctrl))
+	assert.Equal(t, uint32(xkAltL), modifierKeysym(platform.Alt))
+	assert.Equal(t, uint32(xkShiftL), modifierKeysym(platform.Shift))
 }
 
 func TestKeysymToKeycodePrefersFirstColumn(t *testing.T) {
