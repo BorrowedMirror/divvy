@@ -44,7 +44,8 @@ type overlay struct {
 	// ignores a transient's own moves, which keeps a pinned panel from being dragged.
 	wayfire bool
 	// oneFullscreen: sway and Hyprland allow one fullscreen window per workspace, so a covering
-	// window made fullscreen would take it from the game.
+	// window made fullscreen would take it from the game; niri moves a fullscreen window into its
+	// scrolling layout as a new column, shifting the other windows.
 	oneFullscreen bool
 
 	fullscreenGen atomic.Uint64
@@ -72,7 +73,7 @@ func newOverlay(display string, xid uint32) (*overlay, error) {
 	return &overlay{
 		conn: conn, window: xproto.Window(xid),
 		wayfire:       probe.HasDesktop("wayfire"),
-		oneFullscreen: probe.HasDesktop("sway") || probe.HasDesktop("hyprland"),
+		oneFullscreen: probe.HasDesktop("sway") || probe.HasDesktop("hyprland") || probe.HasDesktop("niri"),
 	}, nil
 }
 
