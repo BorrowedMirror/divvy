@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@components/ui";
 import { useBackendEvent } from "@hooks/useBackendEvent";
 import { useCommand } from "@hooks/useCommand";
+import { cx } from "@lib/cx";
 import { commands, events } from "@src/bindings";
 import { useUpdateStore } from "@stores/update";
 
@@ -17,7 +18,7 @@ export function UpdateSync() {
  * "Version X is available" banner with an install-and-restart action, or, where a package manager
  * owns the install, a pointer to it.
  */
-export function UpdateBanner() {
+export function UpdateBanner({ wide = false }: { wide?: boolean }) {
   const { t } = useTranslation();
   const run = useCommand();
   const { available, dismissed, installing, dismiss, setInstalling } = useUpdateStore();
@@ -33,7 +34,10 @@ export function UpdateBanner() {
   return (
     <section
       aria-label={t("update.title")}
-      className="mx-auto mt-4 flex max-w-2xl flex-col gap-2 rounded-md border border-gold/40 bg-surface-2 px-4 py-3 text-sm"
+      className={cx(
+        "mx-auto mt-4 flex flex-col gap-2 rounded-md border border-accent/40 bg-surface-2 px-4 py-3 text-sm",
+        wide ? "max-w-4xl" : "max-w-2xl",
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span role="status" className="font-medium">

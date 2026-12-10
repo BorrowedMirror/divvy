@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { CheckboxField, NumberInput, SelectField, cx } from "@components/ui";
+import { CheckboxField, NumberInput, SelectField } from "@components/ui";
+import { cx } from "@lib/cx";
 import type { FilterSet_Serialize, ParsedItem_Serialize } from "@src/bindings";
 import { type RangeKey, useOverlayStore } from "@stores/overlay";
 
@@ -8,10 +9,10 @@ function formatValues(values: (number | null)[]): string {
   return values.filter((v): v is number => v !== null).join(" / ");
 }
 
-/** T1 is the best roll range: solid gold, T2 gold outline, T3 plain, T4 and lower fade out. */
+/** T1 is the best roll range: solid accent, T2 accent outline, T3 plain, T4 and lower fade out. */
 const TIER_STYLES = [
-  "bg-gold-bright text-bg ring-1 ring-gold-bright shadow-[0_0_5px_var(--k-gold)]",
-  "bg-gold/20 text-gold-bright ring-1 ring-gold/70",
+  "bg-accent-fill text-on-accent ring-1 ring-accent shadow-[0_0_5px_var(--k-accent-fill)]",
+  "bg-accent/20 text-accent-bright ring-1 ring-accent/70",
   "bg-surface-3 text-fg ring-1 ring-line",
 ] as const;
 const TIER_LOW = "bg-surface-2 text-muted ring-1 ring-line/60";
@@ -44,7 +45,7 @@ const SOURCES = {
   skill: "skill",
 } as const;
 
-export function statSource(statId: string): (typeof SOURCES)[keyof typeof SOURCES] | null {
+function statSource(statId: string): (typeof SOURCES)[keyof typeof SOURCES] | null {
   const prefix = statId.split(".", 1)[0] ?? "";
   return Object.hasOwn(SOURCES, prefix) ? SOURCES[prefix as keyof typeof SOURCES] : null;
 }

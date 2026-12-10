@@ -38,9 +38,9 @@ opens the settings. All three can be rebound.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/price-check.png" width="420" alt="The price check panel for a rare helmet: the item's stats and properties as editable trade filters, then the minimum, median and maximum prices and the cheapest listings">
+  <img src="docs/images/price-check.png" width="420" alt="The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then the item's stats and properties as editable trade filters">
 </p>
-<p align="center"><sub>A price check: the item's stats become editable trade filters, with the prices and the cheapest listings below.</sub></p>
+<p align="center"><sub>A price check: the prices and the cheapest listings, with the item's stats below as editable trade filters.</sub></p>
 
 <table>
   <tr>

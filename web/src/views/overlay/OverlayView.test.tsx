@@ -5,7 +5,8 @@ import { describe, expect, test, vi } from "vitest";
 import { useOverlayStore } from "@stores/overlay";
 import { filterSet, ipcError, itemCopied, parsedItem, priceSummary, settings } from "@test/fixtures";
 import { callsOf, emitEvent, fail, flush, renderWithProviders, setupIpc } from "@test/ipc";
-import { OverlayView, cardPosition } from "@views/overlay/OverlayView";
+import { cardPosition } from "@views/overlay/cardPosition";
+import { OverlayView } from "@views/overlay/OverlayView";
 import { Results } from "@views/overlay/Results";
 
 async function mountWithItem(handlers: Parameters<typeof setupIpc>[0] = {}) {
@@ -18,24 +19,27 @@ async function mountWithItem(handlers: Parameters<typeof setupIpc>[0] = {}) {
 
 describe("OverlayView", () => {
   test.each([
-    ["below", 2, "below"],
-    ["left", 2, "left"],
-    ["right", 2, "right"],
-    ["auto", 2, "below"],
-    ["auto", 8, "right"],
-  ] as const)("results %s with %i stats sit %s", async (results, stats, expected) => {
+    ["above", "none", 8, "above"],
+    ["below", "none", 8, "below"],
+    ["left", "none", 2, "left"],
+    ["right", "none", 2, "right"],
+    ["below", "right", 2, "below"],
+    ["below", "right", 8, "right"],
+    ["above", "left", 8, "left"],
+    ["left", "right", 8, "left"],
+  ] as const)("results %s overflowing %s with %i stats sit %s", async (results, results_overflow, stats, expected) => {
     const base = filterSet();
     const [stat] = base.stats;
     if (!stat) throw new Error("fixture has stats");
     const many = Array.from({ length: stats }, (_, i) => ({ ...stat, stat_id: `explicit.s${i}`, text: `stat ${i}` }));
     setupIpc({
       get_overlay_snapshot: () => itemCopied({ filters: { ...base, stats: many } }),
-      get_settings: () => settings({ overlay: { ...settings().overlay, results } }),
+      get_settings: () => settings({ overlay: { ...settings().overlay, results, results_overflow } }),
     });
     renderWithProviders(<OverlayView />);
     await waitFor(() => expect(screen.getByTestId("panel-body")).toHaveAttribute("data-results", expected));
     const article = screen.getByRole("article");
-    expect(article.className).toContain(expected === "below" ? "w-[420px]" : "w-[860px]");
+    expect(article.className).toContain(expected === "above" || expected === "below" ? "w-[420px]" : "w-[860px]");
   });
 
   test("lookup links open the unique by name and a rare by its base", async () => {
@@ -590,6 +594,7 @@ describe("overlay extras", () => {
               ready_notice: true,
               links: { poe2db: true, wiki: true, craft_of_exile: true },
               results: "below",
+              results_overflow: "none",
             },
           }),
         query_price: () => priceSummary(),

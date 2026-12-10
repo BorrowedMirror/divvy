@@ -31,6 +31,7 @@ test("dev mock picks its platform from the hash", async () => {
   expect(previewPlatform("#/diagnostics")).toBe("macos");
   expect(previewPlatform("#/diagnostics?platform=linux")).toBe("linux");
   expect(previewPlatform("#/onboarding?platform=windows")).toBe("windows");
+  expect(previewPlatform("#/diagnostics?palette=abyss&platform=linux")).toBe("linux");
   installDevMock("diagnostics", "linux");
   const d = await commands.getDiagnostics();
   expect([d.os, d.backend, d.capabilities.keystroke_injection]).toEqual(["linux", "x11", true]);

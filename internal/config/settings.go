@@ -13,7 +13,7 @@ import (
 
 // SettingsVersion is the current schema version. Increment it and add a step to
 // [migrations] on any breaking change.
-const SettingsVersion uint32 = 1
+const SettingsVersion uint32 = 2
 
 // MaxMacros is the most chat commands / stash searches that can be configured.
 const MaxMacros = 20
@@ -99,9 +99,13 @@ type OverlaySettings struct {
 	ReadyNotice bool `json:"ready_notice" koanf:"ready_notice"`
 	// Links says which lookup links the panel shows under the item name.
 	Links LinkSettings `json:"links" koanf:"links"`
-	// Results says where prices and listings go: below the filters, or in a column beside
-	// them.
+	// Results says where prices and listings go: above or below the filters, or in a column
+	// beside them.
 	Results ResultsLayout `json:"results" koanf:"results"`
+	// ResultsOverflow moves the results into a column beside the filters for items with many
+	// stats, where the stacked panel would need scrolling. It applies only when Results is
+	// above or below.
+	ResultsOverflow ResultsOverflow `json:"results_overflow" koanf:"results_overflow"`
 }
 
 // ResultsLayout is the placement of the results (prices and listings) in the price panel.
@@ -109,14 +113,28 @@ type ResultsLayout string
 
 // ResultsLayout values.
 const (
+	// ResultsAbove is over the filters (one narrow column).
+	ResultsAbove ResultsLayout = "above"
 	// ResultsBelow is under the Search button (one narrow column).
 	ResultsBelow ResultsLayout = "below"
 	// ResultsLeft is a column to the left of the filters.
 	ResultsLeft ResultsLayout = "left"
 	// ResultsRight is a column to the right of the filters.
 	ResultsRight ResultsLayout = "right"
-	// ResultsAuto is beside the filters (right) for items with many stats, below otherwise.
-	ResultsAuto ResultsLayout = "auto"
+)
+
+// ResultsOverflow is where the results go for items with many stats when [ResultsLayout]
+// stacks them above or below the filters.
+type ResultsOverflow string
+
+// ResultsOverflow values.
+const (
+	// OverflowNone keeps the results above or below the filters.
+	OverflowNone ResultsOverflow = "none"
+	// OverflowLeft moves them to a column left of the filters.
+	OverflowLeft ResultsOverflow = "left"
+	// OverflowRight moves them to a column right of the filters.
+	OverflowRight ResultsOverflow = "right"
 )
 
 // LinkSettings are the lookup links shown in the price panel.
@@ -213,9 +231,10 @@ var DefaultDangerousWaystoneMods = []string{
 // UISettings are general app settings.
 type UISettings struct {
 	// Language is a BCP-47 tag, e.g. `en`.
-	Language       string `json:"language" koanf:"language"`
-	Theme          Theme  `json:"theme" koanf:"theme"`
-	StartMinimised bool   `json:"start_minimised" koanf:"start_minimised"`
+	Language       string  `json:"language" koanf:"language"`
+	Theme          Theme   `json:"theme" koanf:"theme"`
+	Palette        Palette `json:"palette" koanf:"palette"`
+	StartMinimised bool    `json:"start_minimised" koanf:"start_minimised"`
 	// CheckUpdates checks for and offers app updates in the background (release builds with
 	// an updater key only).
 	CheckUpdates bool `json:"check_updates" koanf:"check_updates"`
@@ -234,6 +253,16 @@ const (
 	ThemeSystem Theme = "system"
 	ThemeDark   Theme = "dark"
 	ThemeLight  Theme = "light"
+)
+
+// Palette is the UI's colour palette, used in both the dark and the light theme.
+type Palette string
+
+// Palette values.
+const (
+	PaletteEmber    Palette = "ember"
+	PaletteGraphite Palette = "graphite"
+	PaletteAbyss    Palette = "abyss"
 )
 
 // PlatformSettings override OS integration.
@@ -269,16 +298,17 @@ func DefaultSettings() Settings {
 			RememberFilters: true,
 		},
 		Overlay: OverlaySettings{
-			AutoHideMS:     400,
-			Opacity:        0.95,
-			Side:           SideCursor,
-			GroupBySeller:  true,
-			ListingColumns: []ListingColumn{ColumnSeller, ColumnListed},
-			Scale:          1.0,
-			BackdropDim:    0.6,
-			ReadyNotice:    true,
-			Links:          LinkSettings{Poe2db: true, Wiki: true, CraftOfExile: true},
-			Results:        ResultsBelow,
+			AutoHideMS:      400,
+			Opacity:         0.95,
+			Side:            SideCursor,
+			GroupBySeller:   true,
+			ListingColumns:  []ListingColumn{ColumnSeller, ColumnListed},
+			Scale:           1.0,
+			BackdropDim:     0.6,
+			ReadyNotice:     true,
+			Links:           LinkSettings{Poe2db: true, Wiki: true, CraftOfExile: true},
+			Results:         ResultsAbove,
+			ResultsOverflow: OverflowNone,
 		},
 		Waystone: WaystoneSettings{Flags: flags},
 		Chat: ChatSettings{
@@ -296,6 +326,7 @@ func DefaultSettings() Settings {
 		UI: UISettings{
 			Language:       "en",
 			Theme:          ThemeSystem,
+			Palette:        PaletteEmber,
 			StartMinimised: true,
 			CheckUpdates:   true,
 		},
@@ -366,7 +397,12 @@ func (s *Settings) UnmarshalJSON(b []byte) error {
 
 // UnmarshalText accepts only the [ResultsLayout] values.
 func (v *ResultsLayout) UnmarshalText(b []byte) error {
-	return setEnum(v, b, ResultsBelow, ResultsLeft, ResultsRight, ResultsAuto)
+	return setEnum(v, b, ResultsAbove, ResultsBelow, ResultsLeft, ResultsRight)
+}
+
+// UnmarshalText accepts only the [ResultsOverflow] values.
+func (v *ResultsOverflow) UnmarshalText(b []byte) error {
+	return setEnum(v, b, OverflowNone, OverflowLeft, OverflowRight)
 }
 
 // UnmarshalText accepts only the [ListingColumn] values.
@@ -387,6 +423,11 @@ func (v *ModFlag) UnmarshalText(b []byte) error {
 // UnmarshalText accepts only the [Theme] values.
 func (v *Theme) UnmarshalText(b []byte) error {
 	return setEnum(v, b, ThemeSystem, ThemeDark, ThemeLight)
+}
+
+// UnmarshalText accepts only the [Palette] values.
+func (v *Palette) UnmarshalText(b []byte) error {
+	return setEnum(v, b, PaletteEmber, PaletteGraphite, PaletteAbyss)
 }
 
 func setEnum[T ~string](dst *T, text []byte, values ...T) error {

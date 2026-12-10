@@ -1,50 +1,186 @@
 # Screenshots
 
 Every view of Divvy, taken from the browser preview (`pnpm --dir web dev` outside the app, which fakes the backend with
-the test fixtures) in Noto Sans, a typical Linux desktop's font. Divvy uses each system's own UI font, so Windows and
-macOS show Segoe UI and San Francisco instead.
+the test fixtures). Text is in Geist and Geist Mono, which Divvy bundles, so they look the same on every system;
+Thai and CJK text falls back to the system's own UI font.
 
 Retake them all after a web change with `make screenshots` (it needs Chromium), or only some with
 `make screenshots NAMES="price-check settings-trade"`. `web/scripts/screenshots.mjs` lists them; it also makes the
-README's `readme-*.png`, the same views framed in pairs of one height so its table cells match.
+README's `readme-*.png`, the same views framed in pairs of one height so its table cells match. Each view is shown
+in Ember dark, the default, with every palette in dark and light under it.
 
 ## Price check
 
-<img src="images/price-check.png" width="420" alt="The price check panel for a rare helmet: its stats and properties as editable trade filters, then the minimum, median and maximum prices and the cheapest listings">
+<img src="images/price-check.png" width="420" alt="The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/price-check.png" alt="Ember dark: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td><td width="50%" valign="top"><img src="images/price-check-ember-light.png" alt="Ember light: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/price-check-graphite-dark.png" alt="Graphite dark: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td><td width="50%" valign="top"><img src="images/price-check-graphite-light.png" alt="Graphite light: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/price-check-abyss-dark.png" alt="Abyss dark: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td><td width="50%" valign="top"><img src="images/price-check-abyss-light.png" alt="Abyss light: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td></tr>
+</table>
+
+</details>
 
 ## Settings
 
 ### General
 
-<img src="images/settings-general.png" width="672" alt="The General tab: language, theme, start at login, start minimised to tray and automatic update checks">
+<img src="images/settings-general.png" width="896" alt="The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-general.png" alt="Ember dark: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td><td width="50%" valign="top"><img src="images/settings-general-ember-light.png" alt="Ember light: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-general-graphite-dark.png" alt="Graphite dark: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td><td width="50%" valign="top"><img src="images/settings-general-graphite-light.png" alt="Graphite light: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-general-abyss-dark.png" alt="Abyss dark: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td><td width="50%" valign="top"><img src="images/settings-general-abyss-light.png" alt="Abyss light: The General tab: language, theme, colour palette, start at login, start minimised to tray and automatic update checks"></td></tr>
+</table>
+
+</details>
 
 ### Hotkeys
 
-<img src="images/settings-hotkeys.png" width="672" alt="The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy">
+<img src="images/settings-hotkeys.png" width="896" alt="The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys.png" alt="Ember dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-ember-light.png" alt="Ember light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-dark.png" alt="Graphite dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-light.png" alt="Graphite light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-dark.png" alt="Abyss dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-light.png" alt="Abyss light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+</table>
+
+</details>
 
 ### In game
 
-<img src="images/settings-in-game.png" width="672" alt="The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel">
+<img src="images/settings-in-game.png" width="896" alt="The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game.png" alt="Ember dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-ember-light.png" alt="Ember light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game-graphite-dark.png" alt="Graphite dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-graphite-light.png" alt="Graphite light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game-abyss-dark.png" alt="Abyss dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-abyss-light.png" alt="Abyss light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+</table>
+
+</details>
 
 ### Trade
 
-<img src="images/settings-trade.png" width="672" alt="The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail">
+<img src="images/settings-trade.png" width="896" alt="The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-trade.png" alt="Ember dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-ember-light.png" alt="Ember light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-trade-graphite-dark.png" alt="Graphite dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-graphite-light.png" alt="Graphite light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-trade-abyss-dark.png" alt="Abyss dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-abyss-light.png" alt="Abyss light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+</table>
+
+</details>
 
 ### Overlay
 
-<img src="images/settings-overlay.png" width="672" alt="The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns">
+<img src="images/settings-overlay.png" width="896" alt="The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay.png" alt="Ember dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-ember-light.png" alt="Ember light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay-graphite-dark.png" alt="Graphite dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-graphite-light.png" alt="Graphite light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay-abyss-dark.png" alt="Abyss dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-abyss-light.png" alt="Abyss light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+</table>
+
+</details>
 
 ### Waystones
 
-<img src="images/settings-waystones.png" width="672" alt="The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore">
+<img src="images/settings-waystones.png" width="896" alt="The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-waystones.png" alt="Ember dark: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td><td width="50%" valign="top"><img src="images/settings-waystones-ember-light.png" alt="Ember light: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-waystones-graphite-dark.png" alt="Graphite dark: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td><td width="50%" valign="top"><img src="images/settings-waystones-graphite-light.png" alt="Graphite light: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-waystones-abyss-dark.png" alt="Abyss dark: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td><td width="50%" valign="top"><img src="images/settings-waystones-abyss-light.png" alt="Abyss light: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td></tr>
+</table>
+
+</details>
 
 ### Platform
 
-<img src="images/settings-platform.png" width="672" alt="The Platform tab: the platform backend, automatic by default">
+<img src="images/settings-platform.png" width="896" alt="The Platform tab: the platform backend, automatic by default">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-platform.png" alt="Ember dark: The Platform tab: the platform backend, automatic by default"></td><td width="50%" valign="top"><img src="images/settings-platform-ember-light.png" alt="Ember light: The Platform tab: the platform backend, automatic by default"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-platform-graphite-dark.png" alt="Graphite dark: The Platform tab: the platform backend, automatic by default"></td><td width="50%" valign="top"><img src="images/settings-platform-graphite-light.png" alt="Graphite light: The Platform tab: the platform backend, automatic by default"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-platform-abyss-dark.png" alt="Abyss dark: The Platform tab: the platform backend, automatic by default"></td><td width="50%" valign="top"><img src="images/settings-platform-abyss-light.png" alt="Abyss light: The Platform tab: the platform backend, automatic by default"></td></tr>
+</table>
+
+</details>
 
 ## Update available
 
-<img src="images/update.png" width="672" alt="The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart">
+<img src="images/update.png" width="896" alt="The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/update.png" alt="Ember dark: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td><td width="50%" valign="top"><img src="images/update-ember-light.png" alt="Ember light: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/update-graphite-dark.png" alt="Graphite dark: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td><td width="50%" valign="top"><img src="images/update-graphite-light.png" alt="Graphite light: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/update-abyss-dark.png" alt="Abyss dark: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td><td width="50%" valign="top"><img src="images/update-abyss-light.png" alt="Abyss light: The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td></tr>
+</table>
+
+</details>
 
 ## Diagnostics
 
@@ -55,13 +191,58 @@ XWayland, `windows` is Windows 10/11, and macOS is the default.
 
 <img src="images/diagnostics-linux.png" width="672" alt="Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked">
 
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-linux.png" alt="Ember dark: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td><td width="50%" valign="top"><img src="images/diagnostics-linux-ember-light.png" alt="Ember light: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-linux-graphite-dark.png" alt="Graphite dark: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td><td width="50%" valign="top"><img src="images/diagnostics-linux-graphite-light.png" alt="Graphite light: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-linux-abyss-dark.png" alt="Abyss dark: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td><td width="50%" valign="top"><img src="images/diagnostics-linux-abyss-light.png" alt="Abyss light: Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td></tr>
+</table>
+
+</details>
+
 ### Windows
 
 <img src="images/diagnostics-windows.png" width="672" alt="Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen">
 
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-windows.png" alt="Ember dark: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td><td width="50%" valign="top"><img src="images/diagnostics-windows-ember-light.png" alt="Ember light: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-windows-graphite-dark.png" alt="Graphite dark: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td><td width="50%" valign="top"><img src="images/diagnostics-windows-graphite-light.png" alt="Graphite light: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-windows-abyss-dark.png" alt="Abyss dark: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td><td width="50%" valign="top"><img src="images/diagnostics-windows-abyss-light.png" alt="Abyss light: Diagnostics on Windows: version, backend, game data, league, settings and log files under AppData, every capability ticked, and notes on administrator mode and exclusive fullscreen"></td></tr>
+</table>
+
+</details>
+
 ### macOS
 
 <img src="images/diagnostics-macos.png" width="672" alt="Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-macos.png" alt="Ember dark: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td><td width="50%" valign="top"><img src="images/diagnostics-macos-ember-light.png" alt="Ember light: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-macos-graphite-dark.png" alt="Graphite dark: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td><td width="50%" valign="top"><img src="images/diagnostics-macos-graphite-light.png" alt="Graphite light: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/diagnostics-macos-abyss-dark.png" alt="Abyss dark: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td><td width="50%" valign="top"><img src="images/diagnostics-macos-abyss-light.png" alt="Abyss light: Diagnostics on macOS: version, backend, game data, league and settings file, each capability with a tick or cross, missing permissions and recent errors"></td></tr>
+</table>
+
+</details>
 
 ## Setup
 
@@ -69,16 +250,76 @@ XWayland, `windows` is Windows 10/11, and macOS is the default.
 
 <img src="images/onboarding-linux.png" width="672" alt="The setup view on X11 and XWayland: no extra setup needed">
 
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-linux.png" alt="Ember dark: The setup view on X11 and XWayland: no extra setup needed"></td><td width="50%" valign="top"><img src="images/onboarding-linux-ember-light.png" alt="Ember light: The setup view on X11 and XWayland: no extra setup needed"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-linux-graphite-dark.png" alt="Graphite dark: The setup view on X11 and XWayland: no extra setup needed"></td><td width="50%" valign="top"><img src="images/onboarding-linux-graphite-light.png" alt="Graphite light: The setup view on X11 and XWayland: no extra setup needed"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-linux-abyss-dark.png" alt="Abyss dark: The setup view on X11 and XWayland: no extra setup needed"></td><td width="50%" valign="top"><img src="images/onboarding-linux-abyss-light.png" alt="Abyss light: The setup view on X11 and XWayland: no extra setup needed"></td></tr>
+</table>
+
+</details>
+
 ### Windows
 
 <img src="images/onboarding-windows.png" width="672" alt="The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator">
 
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-windows.png" alt="Ember dark: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td><td width="50%" valign="top"><img src="images/onboarding-windows-ember-light.png" alt="Ember light: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-windows-graphite-dark.png" alt="Graphite dark: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td><td width="50%" valign="top"><img src="images/onboarding-windows-graphite-light.png" alt="Graphite light: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-windows-abyss-dark.png" alt="Abyss dark: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td><td width="50%" valign="top"><img src="images/onboarding-windows-abyss-light.png" alt="Abyss light: The setup view on Windows: use windowed or borderless fullscreen, and run Divvy as administrator if the game runs as administrator"></td></tr>
+</table>
+
+</details>
+
 ### macOS
 
 <img src="images/onboarding-macos.png" width="672" alt="The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-macos.png" alt="Ember dark: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td><td width="50%" valign="top"><img src="images/onboarding-macos-ember-light.png" alt="Ember light: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-macos-graphite-dark.png" alt="Graphite dark: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td><td width="50%" valign="top"><img src="images/onboarding-macos-graphite-light.png" alt="Graphite light: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/onboarding-macos-abyss-dark.png" alt="Abyss dark: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td><td width="50%" valign="top"><img src="images/onboarding-macos-abyss-light.png" alt="Abyss light: The setup view on macOS: Accessibility, Screen Recording and Input Monitoring, each granted or with a button to open System Settings"></td></tr>
+</table>
+
+</details>
 
 ## Ready notice
 
 Shown briefly over the game when Divvy finds the game window.
 
 <img src="images/ready-notice.png" width="300" alt="The ready notice: Divvy, ready and running in the background">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/ready-notice.png" alt="Ember dark: The ready notice: Divvy, ready and running in the background"></td><td width="50%" valign="top"><img src="images/ready-notice-ember-light.png" alt="Ember light: The ready notice: Divvy, ready and running in the background"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/ready-notice-graphite-dark.png" alt="Graphite dark: The ready notice: Divvy, ready and running in the background"></td><td width="50%" valign="top"><img src="images/ready-notice-graphite-light.png" alt="Graphite light: The ready notice: Divvy, ready and running in the background"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/ready-notice-abyss-dark.png" alt="Abyss dark: The ready notice: Divvy, ready and running in the background"></td><td width="50%" valign="top"><img src="images/ready-notice-abyss-light.png" alt="Abyss light: The ready notice: Divvy, ready and running in the background"></td></tr>
+</table>
+
+</details>

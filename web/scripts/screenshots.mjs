@@ -1,16 +1,19 @@
 // Screenshots of every view for the docs, from the browser preview (src/devMock.ts): starts Vite,
 // drives a headless Chromium over the DevTools protocol, and writes docs/images/<name>.png at 2x.
-// Text is set in Noto Sans and Noto Sans Mono (the @fontsource dev dependencies), a typical
-// Linux desktop's system fonts, so the images match whatever machine takes them.
+// Text is set in Geist and Geist Mono, which the app bundles, so the images match whatever
+// machine takes them.
 //
 //   make screenshots                    (from the repository root)
-//   node web/scripts/screenshots.mjs [name...]   only the named screenshots
+//   node web/scripts/screenshots.mjs [name...]   only the named screenshots, with their variants
+//
+// Each view is taken in Ember dark as <name>.png, and in every other palette and theme as
+// <name>-<palette>-<theme>.png. The README's readme-*.png are Ember dark only.
 //
 // Chromium is found on PATH (chromium, chromium-browser, google-chrome, google-chrome-stable) or
 // named with CHROME=/path/to/chrome.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,8 +22,10 @@ import { createServer } from "vite";
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(web, "..", "docs", "images");
 
-// Settings-sized views are cropped to their content column (max-w-2xl, 672 px).
+// Diagnostics and setup are cropped to their content column (max-w-2xl, 672 px); the settings,
+// with their sidebar, to a 896 px window.
 const column = { width: 672, height: 1600, clip: "main" };
+const settingsColumn = { ...column, width: 896 };
 const tab = (name) =>
   `[...document.querySelectorAll('[role=tab]')].find((t) => t.textContent.trim() === ${JSON.stringify(name)}).click()`;
 const emit = (event, payload) => `window.divvyPreview.emit(${JSON.stringify(event)}, ${JSON.stringify(payload)})`;
@@ -37,14 +42,14 @@ const shots = [
   ...["General", "Hotkeys", "In game", "Trade", "Overlay", "Waystones", "Platform"].map((t) => ({
     name: `settings-${t.toLowerCase().replace(/ /g, "-")}`,
     route: "settings",
-    ...column,
+    ...settingsColumn,
     ready: '[data-testid="settings-root"] [role=tab]',
     setup: tab(t),
   })),
   {
     name: "update",
     route: "settings",
-    ...column,
+    ...settingsColumn,
     ready: '[data-testid="settings-root"] [role=tab]',
     setup: emit("update-available", { version: "0.2.0", notes: null, date: null }),
     wait: "main [role=status]",
@@ -66,8 +71,18 @@ const shots = [
   },
 ];
 
+const variants = ["ember", "graphite", "abyss"]
+  .flatMap((palette) => ["dark", "light"].map((theme) => ({ palette, theme })))
+  .filter((v) => v.palette !== "ember" || v.theme !== "dark");
+for (const s of [...shots]) {
+  for (const v of variants) {
+    const route = `${s.route}${s.route.includes("?") ? "&" : "?"}palette=${v.palette}&theme=${v.theme}`;
+    shots.push({ ...s, route, base: s.name, name: `${s.name}-${v.palette}-${v.theme}` });
+  }
+}
+
 // The README's grid, two views to a row: both are framed at the taller one's height, so the
-// table's cells match. The shorter view shows its window's background below it.
+// table's cells match. The shorter view is stretched to that height.
 const readmeRows = [
   ["settings-hotkeys", "update"],
   ["settings-trade", "settings-overlay"],
@@ -79,25 +94,8 @@ readmeRows.forEach((row, i) => {
   }
 });
 
-// The @fontsource CSS (every subset, with its unicode-range), its files inlined as data URIs.
-function fontCSS() {
-  const css = [];
-  for (const [pkg, weights] of [
-    ["noto-sans", [400, 500, 600, 700]],
-    ["noto-sans-mono", [400, 500]],
-  ]) {
-    const dir = join(web, "node_modules", "@fontsource", pkg);
-    for (const w of weights) {
-      css.push(
-        readFileSync(join(dir, `${w}.css`), "utf8").replace(/url\(\.\/files\/([^)]+)\)/g, (_, f) => {
-          const type = f.endsWith(".woff2") ? "font/woff2" : "font/woff";
-          return `url(data:${type};base64,${readFileSync(join(dir, "files", f)).toString("base64")})`;
-        }),
-      );
-    }
-  }
-  return `${css.join("\n")}:root{--font-sans:"Noto Sans",sans-serif;--font-mono:"Noto Sans Mono",monospace}.min-h-screen{min-height:0!important}`;
-}
+// The views fill the window in the app; here they size to their content.
+const pageCSS = ".min-h-screen{min-height:0!important}";
 
 function findChrome() {
   for (const name of [process.env.CHROME, "chromium", "chromium-browser", "google-chrome", "google-chrome-stable"]) {
@@ -166,9 +164,8 @@ async function browser() {
 
 async function main() {
   const only = process.argv.slice(2);
-  const todo = only.length ? shots.filter((s) => only.includes(s.name)) : shots;
+  const todo = only.length ? shots.filter((s) => only.includes(s.name) || only.includes(s.base)) : shots;
   if (todo.length === 0) throw new Error(`no such screenshot; one of: ${shots.map((s) => s.name).join(", ")}`);
-  const fonts = fontCSS();
   const server = await createServer({
     root: web,
     mode: "development",
@@ -212,7 +209,7 @@ async function main() {
       await send("Page.navigate", { url: `${base}#/${s.route}` });
       await waitFor(s.ready, s.name);
       await evaluate(
-        `(() => { const st = document.createElement("style"); st.textContent = ${JSON.stringify(fonts)}; document.head.append(st); return document.fonts.ready.then(() => true); })()`,
+        `(() => { const st = document.createElement("style"); st.textContent = ${JSON.stringify(pageCSS)}; document.head.append(st); return document.fonts.ready.then(() => true); })()`,
       );
       if (s.setup) await evaluate(s.setup);
       if (s.wait) await waitFor(s.wait, s.name);
@@ -235,7 +232,13 @@ async function main() {
         for (const peer of shots.filter((p) => p.row === s.row)) tallest = Math.max(tallest, (await open(peer))[3]);
         frames.set(s.row, Math.ceil(tallest));
       }
-      const r = await open(s);
+      let r = await open(s);
+      if (s.row !== undefined && r[3] < frames.get(s.row)) {
+        // Stretch the shorter view to the frame, so the settings save bar stays at its foot.
+        r = await evaluate(
+          `(() => { const el = document.querySelector('[data-testid="settings-root"]') ?? document.querySelector(${JSON.stringify(s.clip)}); el.style.setProperty("min-height", (el.getBoundingClientRect().height + ${frames.get(s.row) - r[3]}) + "px", "important"); const b = document.querySelector(${JSON.stringify(s.clip)}).getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`,
+        );
+      }
       if (s.row !== undefined) r[3] = frames.get(s.row);
       const shot = await send("Page.captureScreenshot", {
         format: "png",

@@ -2,7 +2,7 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 
 import { useBackendEvent } from "@hooks/useBackendEvent";
 import { unwrap } from "@lib/ipc";
-import type { FilterSet_Serialize, PriceSummary_Serialize, Settings_Serialize } from "@src/bindings";
+import type { CurrencyIcon, FilterSet_Serialize, PriceSummary_Serialize, Settings_Serialize } from "@src/bindings";
 import { commands, events } from "@src/bindings";
 
 export function createQueryClient(): QueryClient {
@@ -15,6 +15,7 @@ export function createQueryClient(): QueryClient {
 }
 
 export const keys = {
+  currencyIcons: ["currencyIcons"] as const,
   settings: ["settings"] as const,
   leagues: ["leagues"] as const,
   diagnostics: ["diagnostics"] as const,
@@ -79,4 +80,17 @@ export function useRequestPermission() {
   return useMutation<null, Error, string>({
     mutationFn: async (kind) => unwrap(await commands.requestPermission(kind)),
   });
+}
+
+/** Exchange tag -> icon, from the trade site's static data (loaded once, then cached). */
+export function useCurrencyIcons(): Map<string, CurrencyIcon> {
+  const q = useQuery({
+    queryKey: keys.currencyIcons,
+    queryFn: async () => unwrap(await commands.currencyIcons()),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: Number.POSITIVE_INFINITY,
+  });
+  const map = new Map<string, CurrencyIcon>();
+  for (const c of q.data ?? []) map.set(c.id, c);
+  return map;
 }

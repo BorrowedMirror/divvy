@@ -139,6 +139,8 @@
   },
   "settings": {
     "title": "设置",
+    "search": "搜索设置",
+    "noMatches": "没有匹配的设置",
     "tabs": {
       "general": "常规",
       "hotkeys": "快捷键",
@@ -148,8 +150,18 @@
       "waystones": "引路石",
       "ingame": "游戏内"
     },
+    "groups": {
+      "appearance": "外观",
+      "startup": "启动",
+      "source": "来源",
+      "search": "搜索",
+      "placement": "位置",
+      "behaviour": "行为",
+      "content": "面板内容"
+    },
     "language": "语言",
     "theme": "主题",
+    "palette": "配色",
     "startMinimised": "启动时最小化到托盘",
     "source": "价格来源",
     "leagueAuto": "自动检测赛季",
@@ -161,13 +173,14 @@
     "contact": "联系邮箱",
     "contactHelp": "可选。会附加到 User-Agent 中，以便 GGG 在出现异常时联系你。",
     "autoHide": "自动隐藏延迟（毫秒）",
-    "opacity": "不透明度（0.1–1）",
+    "opacity": "不透明度",
     "side": "位置",
     "backend": "平台后端",
     "backendHelp": "除非诊断建议更改，否则请保持自动。重启后生效。",
     "save": "保存",
     "saving": "保存中…",
     "saved": "设置已保存",
+    "unsaved_other": "{{count}} 项未保存的更改",
     "discard": "放弃更改",
     "saveFailed": "保存失败：{{message}}",
     "loadFailed": "无法加载设置。",
@@ -191,12 +204,19 @@
     "checkUpdates": "自动检查更新",
     "checkUpdatesHelp": "启动后不久及每天检查一次新版本。在你选择安装之前不会下载任何内容。",
     "itemLinks": "面板中的物品链接",
-    "results": "价格与在售"
+    "results": "价格与在售",
+    "resultsOverflow": "属性较多的物品",
+    "resultsOverflowHelp": "当物品属性多到面板需要滚动时，价格和挂单显示的位置。"
   },
   "theme": {
     "system": "跟随系统",
     "dark": "深色",
     "light": "浅色"
+  },
+  "palette": {
+    "ember": "余烬",
+    "graphite": "石墨",
+    "abyss": "深渊"
   },
   "side": {
     "cursor": "光标旁",
@@ -238,6 +258,8 @@
   },
   "diagnostics": {
     "title": "诊断",
+    "allGood": "一切正常",
+    "unavailable_other": "{{count}} 项不可用",
     "version": "版本",
     "os": "操作系统",
     "backend": "后端",
@@ -395,10 +417,15 @@
     "footnote": "词缀来自 Divvy 的游戏数据；# 代表随机数值。在面板中标记的词缀也会显示在这里。"
   },
   "resultsLayout": {
-    "below": "条件下方",
-    "left": "条件左侧",
-    "right": "条件右侧",
-    "auto": "属性较多的物品显示在条件旁边"
+    "above": "上方",
+    "below": "下方",
+    "left": "左侧",
+    "right": "右侧"
+  },
+  "resultsOverflow": {
+    "none": "保持在上方或下方",
+    "left": "移到左侧",
+    "right": "移到右侧"
   },
   "ingame": {
     "chat": "聊天命令",

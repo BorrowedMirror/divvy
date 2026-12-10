@@ -6,7 +6,8 @@ import i18n from "@i18n/index";
 import type { Diagnostics_Serialize } from "@src/bindings";
 import { diagnostics } from "@test/fixtures";
 import { fail, renderWithProviders, setupIpc } from "@test/ipc";
-import { DiagnosticsView, buildReport, guidanceFor, platformAdviceFor } from "@views/diagnostics/DiagnosticsView";
+import { DiagnosticsView } from "@views/diagnostics/DiagnosticsView";
+import { buildReport, guidanceFor, platformAdviceFor } from "@views/diagnostics/report";
 
 describe("DiagnosticsView", () => {
   test("renders facts, capability checklist, guidance and errors", async () => {

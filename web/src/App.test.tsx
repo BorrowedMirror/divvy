@@ -45,13 +45,14 @@ test("hashchange switches routes", async () => {
   expect(screen.getByRole("main")).toHaveAttribute("data-route", "diagnostics");
 });
 
-test("applies theme and language from settings, and follows settings-changed", async () => {
+test("applies theme, palette and language from settings, and follows settings-changed", async () => {
   setupIpc({
     get_settings: () =>
       settings({
         ui: {
           language: "de",
           theme: "light",
+          palette: "graphite",
           start_minimised: false,
           check_updates: true,
           onboarding_done: false,
@@ -61,6 +62,7 @@ test("applies theme and language from settings, and follows settings-changed", a
   });
   render(<App />);
   await waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
+  expect(document.documentElement.dataset.palette).toBe("graphite");
   await waitFor(() => expect(i18n.language).toBe("de"));
   expect(await screen.findByRole("heading", { name: "Einstellungen" })).toBeInTheDocument();
   await flush();
@@ -69,6 +71,7 @@ test("applies theme and language from settings, and follows settings-changed", a
       ui: {
         language: "en",
         theme: "dark",
+        palette: "abyss",
         start_minimised: false,
         check_updates: true,
         onboarding_done: false,
@@ -77,6 +80,7 @@ test("applies theme and language from settings, and follows settings-changed", a
     }),
   });
   await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+  expect(document.documentElement.dataset.palette).toBe("abyss");
   expect(i18n.language).toBe("en");
 });
 

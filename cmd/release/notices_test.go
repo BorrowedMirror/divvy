@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -64,4 +66,26 @@ func TestRenderNoticesGroupsByLicenceText(t *testing.T) {
 
 	_, err = renderNotices([]dependency{{Name: "lost", LicensePath: "/nope"}}, read)
 	assert.ErrorContains(t, err, "lost: licence text")
+}
+
+func TestFontDependencies(t *testing.T) {
+	deps, err := fontDependencies(filepath.Join("..", ".."))
+	require.NoError(t, err)
+	require.Len(t, deps, len(bundledFonts))
+	for _, d := range deps {
+		assert.NotEmpty(t, d.Version, d.Name)
+		require.NoError(t, checkLicensePolicy([]dependency{d}))
+		text, err := os.ReadFile(d.LicensePath)
+		require.NoError(t, err, d.Name)
+		assert.Contains(t, string(text), "SIL Open Font License, Version 1.1", d.Name)
+	}
+	html, err := renderNotices(deps, os.ReadFile)
+	require.NoError(t, err)
+	assert.Contains(t, string(html), `href="https://www.npmjs.com/package/@fontsource-variable/geist"`)
+
+	root := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(root, "web"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(root, webPackageJSON), []byte(`{"devDependencies":{}}`), 0o644))
+	_, err = fontDependencies(root)
+	assert.ErrorContains(t, err, "is not in web/package.json")
 }

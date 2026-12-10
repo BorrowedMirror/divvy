@@ -24,6 +24,16 @@ export function isDirty(s: Pick<SettingsStore, "base" | "draft">): boolean {
   return !same(s.base, s.draft);
 }
 
+/** A list counts as one setting however many of its entries changed. */
+export function changeCount(a: unknown, b: unknown): number {
+  const isObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === "object" && v !== null && !Array.isArray(v);
+  if (!isObject(a) || !isObject(b)) return same(a, b) ? 0 : 1;
+  let n = 0;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) n += changeCount(a[k], b[k]);
+  return n;
+}
+
 type Section = Exclude<keyof Settings_Serialize, "version">;
 const SECTIONS: Section[] = ["league", "hotkeys", "trade", "overlay", "ui", "platform"];
 

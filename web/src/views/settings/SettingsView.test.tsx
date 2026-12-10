@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import type { Settings_Serialize } from "@src/bindings";
 import { useSettingsStore } from "@stores/settings";
-import { ipcError, settings } from "@test/fixtures";
+import { diagnostics, ipcError, settings } from "@test/fixtures";
 import { callsOf, emitEvent, fail, flush, renderWithProviders, setupIpc } from "@test/ipc";
 import { SettingsView } from "@views/settings/SettingsView";
 
@@ -25,6 +25,53 @@ describe("SettingsView", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
+  test("the sidebar shows the diagnostics summary and the version", async () => {
+    await mount();
+    const button = screen.getByRole("button", { name: "Diagnostics" });
+    await waitFor(() => expect(button).toHaveAccessibleDescription("3 unavailable"));
+    expect(screen.getByText("v0.1.0-rc.1")).toBeInTheDocument();
+  });
+
+  test("the sidebar says all working when every capability is there", async () => {
+    const all = diagnostics();
+    await mount({
+      get_diagnostics: () =>
+        diagnostics({
+          capabilities: {
+            ...all.capabilities,
+            overlay_click_through: true,
+            passive_hook: true,
+            keystroke_injection: true,
+          },
+        }),
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Diagnostics" })).toHaveAccessibleDescription("All working"),
+    );
+  });
+
+  test("search narrows the sidebar to sections with matching settings", async () => {
+    const user = userEvent.setup();
+    await mount();
+    const search = screen.getByRole("searchbox", { name: "Search settings" });
+    await user.type(search, "backdrop");
+    expect(screen.getAllByRole("tab")).toHaveLength(1);
+    expect(screen.getByRole("tab", { name: /Overlay/ })).toHaveTextContent("Backdrop behind the panel");
+    await user.clear(search);
+    await user.type(search, "zzz");
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(screen.getByText("No matching settings")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.getAllByRole("tab")).toHaveLength(7);
+  });
+
+  test("Ctrl+K focuses the search", async () => {
+    const user = userEvent.setup();
+    await mount();
+    await user.keyboard("{Control>}k{/Control}");
+    expect(screen.getByRole("searchbox", { name: "Search settings" })).toHaveFocus();
+  });
+
   test("load failure shows an error", async () => {
     setupIpc({ get_settings: () => fail("nope") });
     renderWithProviders(<SettingsView />);
@@ -34,17 +81,21 @@ describe("SettingsView", () => {
   test("general tab edits enable save; save calls save_settings and toasts", async () => {
     const user = userEvent.setup();
     const { calls } = await mount();
-    await user.click(screen.getByRole("combobox", { name: "Theme" }));
-    await user.click(await screen.findByRole("option", { name: "Light" }));
+    await user.click(within(screen.getByRole("group", { name: "Theme" })).getByRole("button", { name: "Light" }));
+    await user.click(screen.getByRole("combobox", { name: "Colour palette" }));
+    await user.click(await screen.findByRole("option", { name: "Graphite" }));
     await user.click(screen.getByRole("switch", { name: "Start minimised to tray" }));
     expect(draft().ui).toEqual({
       language: "en",
       theme: "light",
+      palette: "graphite",
       start_minimised: true,
       check_updates: true,
       onboarding_done: false,
       autostart: false,
     });
+
+    expect(screen.getByRole("status")).toHaveTextContent("3 unsaved changes");
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(1));
@@ -53,6 +104,7 @@ describe("SettingsView", () => {
     );
     expect(await screen.findByText("Settings saved")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
   });
 
   test("check for updates switch toggles ui.check_updates", async () => {
@@ -96,9 +148,9 @@ describe("SettingsView", () => {
     await user.click(await screen.findByRole("option", { name: "Dawn of the Hunt" }));
     expect(draft().league).toEqual({ auto_detect: false, league: "Dawn of the Hunt" });
 
-    expect(screen.getByRole("combobox", { name: "Default sellers" })).toHaveTextContent("Any");
-    await user.click(screen.getByRole("combobox", { name: "Default sellers" }));
-    await user.click(await screen.findByRole("option", { name: "Online" }));
+    const sellers = screen.getByRole("group", { name: "Default sellers" });
+    expect(within(sellers).getByRole("button", { name: "Any" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(sellers).getByRole("button", { name: "Online" }));
     await user.click(screen.getByRole("switch", { name: "Enable all stats by default" }));
     expect(draft().trade).toMatchObject({ sellers: "online", enable_all_stats: true });
 
@@ -131,16 +183,17 @@ describe("SettingsView", () => {
     const autoHide = screen.getByRole("textbox", { name: "Auto-hide delay (ms)" });
     fireEvent.change(autoHide, { target: { value: "3000" } });
     fireEvent.blur(autoHide);
-    const opacity = screen.getByRole("textbox", { name: "Opacity (0.1–1)" });
-    fireEvent.change(opacity, { target: { value: "0.05" } });
-    fireEvent.blur(opacity);
-    expect(await screen.findByText("Enter a value between 0.1 and 1.")).toBeInTheDocument();
+    const opacity = screen.getByRole("slider", { name: "Opacity" });
+    expect(opacity).toHaveAttribute("aria-valuetext", "100%");
+    act(() => opacity.focus());
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(opacity).toHaveAttribute("aria-valuetext", "90%");
     fireEvent.change(autoHide, { target: { value: "10001" } });
     fireEvent.blur(autoHide);
     expect(await screen.findByText(/between 0 and 10000/)).toBeInTheDocument();
     await user.click(screen.getByRole("combobox", { name: "Position" }));
     await user.click(await screen.findByRole("option", { name: "Right edge" }));
-    expect(draft().overlay).toMatchObject({ auto_hide_ms: 10001, opacity: 0.05, side: "right" });
+    expect(draft().overlay).toMatchObject({ auto_hide_ms: 10001, opacity: 0.9, side: "right" });
   });
 
   test("overlay tab sets seller grouping and listing columns, trade tab the listing count", async () => {
@@ -148,8 +201,8 @@ describe("SettingsView", () => {
     await mount();
     await user.click(screen.getByRole("tab", { name: "Overlay" }));
     await user.click(screen.getByRole("switch", { name: "Group listings by seller" }));
-    await user.click(screen.getByRole("checkbox", { name: "Item level" }));
-    await user.click(screen.getByRole("checkbox", { name: "Seller" }));
+    await user.click(screen.getByRole("button", { name: "Item level" }));
+    await user.click(screen.getByRole("button", { name: "Seller" }));
     expect(draft().overlay).toMatchObject({ group_by_seller: false, listing_columns: ["item_level", "listed"] });
     await user.click(screen.getByRole("tab", { name: "Trade" }));
     await user.click(screen.getByRole("combobox", { name: "Listings to fetch" }));
@@ -164,10 +217,10 @@ describe("SettingsView", () => {
     const user = userEvent.setup();
     await mount();
     await user.click(screen.getByRole("tab", { name: "Overlay" }));
-    await user.click(screen.getByRole("combobox", { name: "Panel size" }));
-    await user.click(await screen.findByRole("option", { name: "125%" }));
-    await user.click(screen.getByRole("combobox", { name: "Backdrop behind the panel" }));
-    await user.click(await screen.findByRole("option", { name: "Strong" }));
+    await user.click(within(screen.getByRole("group", { name: "Panel size" })).getByRole("button", { name: "125%" }));
+    await user.click(
+      within(screen.getByRole("group", { name: "Backdrop behind the panel" })).getByRole("button", { name: "Strong" }),
+    );
     await user.click(screen.getByRole("switch", { name: "Close a pinned panel when I click back into the game" }));
     expect(draft().overlay).toMatchObject({ scale: 1.25, backdrop_dim: 0.8, close_pinned_on_game_focus: true });
     await user.click(screen.getByRole("tab", { name: "General" }));
@@ -216,11 +269,26 @@ describe("SettingsView", () => {
     expect(draft().waystone.flags).toEqual({});
   });
 
-  test("item link tickboxes", async () => {
+  test("results placement shows the overflow choice only when stacked", async () => {
     const user = userEvent.setup();
     await mount();
     await user.click(screen.getByRole("tab", { name: "Overlay" }));
-    await user.click(screen.getByRole("checkbox", { name: "Wiki" }));
+    const placement = screen.getByRole("group", { name: "Prices and listings" });
+    await user.click(within(placement).getByRole("button", { name: "Above" }));
+    await user.click(screen.getByRole("combobox", { name: "Items with many stats" }));
+    await user.click(await screen.findByRole("option", { name: "Move them to the left" }));
+    expect(draft().overlay).toMatchObject({ results: "above", results_overflow: "left" });
+    await user.click(within(placement).getByRole("button", { name: "Right" }));
+    expect(screen.queryByRole("combobox", { name: "Items with many stats" })).not.toBeInTheDocument();
+    expect(draft().overlay.results).toBe("right");
+  });
+
+  test("item link chips", async () => {
+    const user = userEvent.setup();
+    await mount();
+    await user.click(screen.getByRole("tab", { name: "Overlay" }));
+    expect(screen.getByRole("button", { name: "Wiki" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Wiki" }));
     expect(draft().overlay.links).toEqual({ poe2db: true, wiki: false, craft_of_exile: true });
   });
 
@@ -290,16 +358,14 @@ describe("SettingsView", () => {
     const user = userEvent.setup();
     await mount();
     await user.click(screen.getByRole("tab", { name: "Overlay" }));
-    for (const name of ["Auto-hide delay (ms)", "Opacity (0.1–1)"]) {
-      const input = screen.getByRole("textbox", { name });
-      fireEvent.change(input, { target: { value: "" } });
-      fireEvent.blur(input);
-    }
+    const autoHide = screen.getByRole("textbox", { name: "Auto-hide delay (ms)" });
+    fireEvent.change(autoHide, { target: { value: "" } });
+    fireEvent.blur(autoHide);
     await user.click(screen.getByRole("tab", { name: "Trade" }));
     const widen = screen.getByRole("textbox", { name: "Widen stat ranges (%)" });
     fireEvent.change(widen, { target: { value: "" } });
     fireEvent.blur(widen);
-    expect(draft().overlay).toMatchObject({ auto_hide_ms: 1500, opacity: 1 });
+    expect(draft().overlay.auto_hide_ms).toBe(1500);
     expect(draft().trade.widen_pct).toBe(10);
   });
 
@@ -329,6 +395,7 @@ describe("SettingsView", () => {
         ui: {
           language: "en",
           theme: "light",
+          palette: "ember",
           start_minimised: true,
           check_updates: true,
           onboarding_done: false,
@@ -361,6 +428,7 @@ describe("SettingsView", () => {
           ready_notice: true,
           links: { poe2db: true, wiki: true, craft_of_exile: true },
           results: "below",
+          results_overflow: "none",
         },
       }),
     });
@@ -379,6 +447,7 @@ describe("SettingsView", () => {
         ui: {
           language: "en",
           theme: "light",
+          palette: "ember",
           start_minimised: false,
           check_updates: true,
           onboarding_done: false,
@@ -389,6 +458,7 @@ describe("SettingsView", () => {
     expect(screen.queryByText("Settings were changed elsewhere.")).toBeNull();
     expect(draft().ui).toMatchObject({
       theme: "light",
+      palette: "ember",
       start_minimised: true,
       check_updates: true,
       onboarding_done: false,

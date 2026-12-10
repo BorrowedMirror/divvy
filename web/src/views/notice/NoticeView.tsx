@@ -27,7 +27,7 @@ export function NoticeView() {
     >
       <BrandMark size={36} />
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="truncate font-semibold leading-tight text-gold-bright">Divvy</span>
+        <span className="truncate font-semibold leading-tight text-brand">Divvy</span>
         <span className="truncate text-xs leading-tight text-muted">{t("notice.ready")}</span>
       </span>
     </output>

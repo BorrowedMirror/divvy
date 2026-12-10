@@ -142,6 +142,8 @@
   },
   "settings": {
     "title": "Settings",
+    "search": "Search settings",
+    "noMatches": "No matching settings",
     "tabs": {
       "general": "General",
       "hotkeys": "Hotkeys",
@@ -151,8 +153,18 @@
       "waystones": "Waystones",
       "ingame": "In game"
     },
+    "groups": {
+      "appearance": "Appearance",
+      "startup": "Startup",
+      "source": "Source",
+      "search": "Search",
+      "placement": "Placement",
+      "behaviour": "Behaviour",
+      "content": "Panel content"
+    },
     "language": "Language",
     "theme": "Theme",
+    "palette": "Colour palette",
     "startMinimised": "Start minimised to tray",
     "checkUpdates": "Check for updates automatically",
     "checkUpdatesHelp": "Looks for a new release shortly after start and once a day. Nothing is downloaded until you choose to install.",
@@ -166,13 +178,15 @@
     "contact": "Contact e-mail",
     "contactHelp": "Optional. Added to the User-Agent so GGG can reach you if something misbehaves.",
     "autoHide": "Auto-hide delay (ms)",
-    "opacity": "Opacity (0.1–1)",
+    "opacity": "Opacity",
     "side": "Position",
     "backend": "Platform backend",
     "backendHelp": "Leave on automatic unless diagnostics recommends otherwise. Takes effect after a restart.",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Settings saved",
+    "unsaved_one": "{{count}} unsaved change",
+    "unsaved_other": "{{count}} unsaved changes",
     "discard": "Discard changes",
     "saveFailed": "Couldn't save: {{message}}",
     "loadFailed": "Couldn't load settings.",
@@ -194,12 +208,19 @@
     "closePinnedOnGameFocus": "Close a pinned panel when I click back into the game",
     "readyNotice": "Show a notice over the game when Divvy finds it",
     "itemLinks": "Item links in the panel",
-    "results": "Prices and listings"
+    "results": "Prices and listings",
+    "resultsOverflow": "Items with many stats",
+    "resultsOverflowHelp": "Where prices and listings go when an item has so many stats that the panel would need scrolling."
   },
   "theme": {
     "system": "System",
     "dark": "Dark",
     "light": "Light"
+  },
+  "palette": {
+    "ember": "Ember",
+    "graphite": "Graphite",
+    "abyss": "Abyss"
   },
   "side": {
     "cursor": "Next to cursor",
@@ -241,6 +262,9 @@
   },
   "diagnostics": {
     "title": "Diagnostics",
+    "allGood": "All working",
+    "unavailable_one": "{{count}} unavailable",
+    "unavailable_other": "{{count}} unavailable",
     "version": "Version",
     "os": "OS",
     "backend": "Backend",
@@ -404,10 +428,15 @@
     "footnote": "Mods come from Divvy's game data; # stands for the rolled value. Mods you flag from the panel appear here too."
   },
   "resultsLayout": {
-    "below": "Below the filters",
-    "left": "Left of the filters",
-    "right": "Right of the filters",
-    "auto": "Beside the filters for items with many stats"
+    "above": "Above",
+    "below": "Below",
+    "left": "Left",
+    "right": "Right"
+  },
+  "resultsOverflow": {
+    "none": "Keep them above or below",
+    "left": "Move them to the left",
+    "right": "Move them to the right"
   },
   "ingame": {
     "chat": "Chat commands",

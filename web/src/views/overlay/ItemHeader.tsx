@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 
-import { cx } from "@components/ui";
+import { RarityIcon, WarningIcon } from "@components/icons";
+import { cx } from "@lib/cx";
 import type { ParsedItem_Serialize, Rarity } from "@src/bindings";
+
+const PILL = "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5";
 
 const RARITY_CLASS: Record<Rarity, string> = {
   normal: "text-rarity-normal",
@@ -29,22 +32,24 @@ export function ItemHeader({ item }: { item: ParsedItem_Serialize }) {
         {title}
       </h1>
       {item.name && <p className="truncate text-xs text-muted">{item.base_type}</p>}
-      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted">
         <span className="sr-only">{t("item.rarityLabel")}</span>
-        <span className={RARITY_CLASS[item.rarity]}>{t(`rarity.${item.rarity}`)}</span>
+        <span className={cx(PILL, "bg-surface-2", RARITY_CLASS[item.rarity])}>
+          <RarityIcon />
+          {t(`rarity.${item.rarity}`)}
+        </span>
         {facts.map((f) => (
-          <span key={f}>· {f}</span>
+          <span key={f} className={cx(PILL, "bg-surface-2")}>
+            {f}
+          </span>
         ))}
         {item.corrupted && (
-          <span className="rounded border border-bad/60 px-1 text-[10px] font-semibold tracking-wide text-bad uppercase">
+          <span className={cx(PILL, "bg-bad/10 text-bad")}>
+            <WarningIcon />
             {t("item.corrupted")}
           </span>
         )}
-        {item.unidentified && (
-          <span className="rounded border border-line px-1 text-[10px] tracking-wide uppercase">
-            {t("item.unidentified")}
-          </span>
-        )}
+        {item.unidentified && <span className={cx(PILL, "bg-surface-2")}>{t("item.unidentified")}</span>}
       </div>
     </div>
   );

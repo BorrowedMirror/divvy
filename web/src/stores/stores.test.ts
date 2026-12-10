@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { useOverlayStore } from "@stores/overlay";
-import { isDirty, useSettingsStore } from "@stores/settings";
+import { changeCount, isDirty, useSettingsStore } from "@stores/settings";
 import { filterSet, ipcError, itemCopied, priceSummary, settings } from "@test/fixtures";
 
 describe("overlay store", () => {
@@ -88,6 +88,7 @@ describe("settings store", () => {
         ui: {
           language: "de",
           theme: "dark",
+          palette: "ember",
           start_minimised: false,
           check_updates: true,
           onboarding_done: false,
@@ -107,6 +108,7 @@ describe("settings store", () => {
         ui: {
           language: "de",
           theme: "dark",
+          palette: "ember",
           start_minimised: false,
           check_updates: true,
           onboarding_done: false,
@@ -117,6 +119,7 @@ describe("settings store", () => {
     expect(s().draft?.ui).toEqual({
       language: "de",
       theme: "light",
+      palette: "ember",
       start_minimised: false,
       check_updates: true,
       onboarding_done: false,
@@ -134,6 +137,7 @@ describe("settings store", () => {
         ui: {
           language: "en",
           theme: "system",
+          palette: "ember",
           start_minimised: false,
           check_updates: true,
           onboarding_done: false,
@@ -164,4 +168,16 @@ describe("settings store", () => {
     s().persisted((d) => d);
     expect(s().draft).toBeNull();
   });
+});
+
+test("changeCount counts changed fields, a changed list once", () => {
+  const base = settings();
+  expect(changeCount(base, base)).toBe(0);
+  const edited = {
+    ...base,
+    ui: { ...base.ui, theme: "light" as const, palette: "abyss" as const },
+    overlay: { ...base.overlay, listing_columns: ["seller" as const, "stock" as const, "item_level" as const] },
+  };
+  expect(changeCount(base, edited)).toBe(3);
+  expect(changeCount(null, base)).toBe(1);
 });

@@ -3,8 +3,8 @@ import { useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
-import { cx } from "@components/ui";
 import { UNBOUND, captureChord, formatChord, isUnbound, sameChord } from "@lib/chord";
+import { cx } from "@lib/cx";
 import type { Chord, HotkeyAction } from "@src/bindings";
 import { commands } from "@src/bindings";
 
@@ -21,9 +21,20 @@ type Props = {
   id?: string;
   /** Only edit the draft (saved with the Save button) instead of rebinding right away. */
   draft?: boolean;
+  className?: string;
 };
 
-export function HotkeyRecorder({ action, chord, others, onBound, error, label: labelProp, id, draft }: Props) {
+export function HotkeyRecorder({
+  action,
+  chord,
+  others,
+  onBound,
+  error,
+  label: labelProp,
+  id,
+  draft,
+  className = "py-1.5",
+}: Props) {
   const { t } = useTranslation();
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -79,9 +90,9 @@ export function HotkeyRecorder({ action, chord, others, onBound, error, label: l
   const unbound = isUnbound(chord);
 
   return (
-    <div className="flex flex-col gap-1 py-1.5">
+    <div className={cx("flex flex-col gap-1", className)}>
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm" id={`hotkey-${stem}-label`}>
+        <span className={cx("text-sm", !draft && "font-medium")} id={`hotkey-${stem}-label`}>
           {label}
         </span>
         <span className="flex items-center gap-1">
@@ -100,8 +111,8 @@ export function HotkeyRecorder({ action, chord, others, onBound, error, label: l
             onBlur={() => setRecording(false)}
             className={cx(
               "min-w-36 rounded-md border px-3 py-1.5 font-mono text-sm",
-              "outline-none focus-visible:ring-2 focus-visible:ring-gold",
-              recording ? "animate-pulse border-gold bg-gold/10 text-gold" : "border-line bg-surface-2",
+              "outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              recording ? "animate-pulse border-accent bg-accent/10 text-accent" : "border-line-strong bg-bg",
             )}
           >
             {recording ? t("hotkeys.pressKeys") : unbound ? t("hotkeys.notSet") : formatChord(chord)}
@@ -113,7 +124,7 @@ export function HotkeyRecorder({ action, chord, others, onBound, error, label: l
             onClick={() => void bind(UNBOUND)}
             className={cx(
               "rounded-md px-2 py-1.5 text-xs text-muted hover:text-fg disabled:cursor-not-allowed disabled:opacity-40",
-              "outline-none focus-visible:ring-2 focus-visible:ring-gold",
+              "outline-none focus-visible:ring-2 focus-visible:ring-accent",
             )}
           >
             {t("hotkeys.clear")}

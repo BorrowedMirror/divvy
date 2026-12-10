@@ -181,6 +181,11 @@ func (s *Shell) SetTrayLabels(labels app.TrayLabels) {
 		return
 	}
 	s.Tray.SetMenu(s.trayMenu(labels))
+	if runtime.GOOS == "linux" {
+		s.Tray.SetLabel(labels.Tooltip)
+		s.Tray.SetTooltip("")
+		return
+	}
 	s.Tray.SetTooltip(labels.Tooltip)
 }
 
