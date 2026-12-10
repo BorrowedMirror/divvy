@@ -87,12 +87,14 @@ backdrop_dim = 0.6
 close_pinned_on_game_focus = false
 group_by_seller = true
 listing_columns = ['seller', 'listed']
+max_height = 0
 opacity = 0.95
 ready_notice = true
 results = 'above'
 results_overflow = 'none'
 scale = 1.0
 side = 'cursor'
+width = 420
 
 [overlay.links]
 craft_of_exile = true

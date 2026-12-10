@@ -36,6 +36,8 @@
     "possibleUniques": "Mögliche einzigartige Gegenstände",
     "unidentifiedBase": "Nicht identifiziert",
     "dragHint": "Ziehen, um das Panel zu verschieben",
+    "resize": "Panelgröße ändern",
+    "resizeHint": "Ziehen, um die Größe des Panels zu ändern, oder die Pfeiltasten verwenden. Doppelklick für die Standardgröße.",
     "source": {
       "explicit": "Explizit",
       "implicit": "Implizit",
@@ -204,6 +206,10 @@
     "forgotFilters": "Vergessen.",
     "autostart": "Divvy beim Anmelden starten",
     "scale": "Panelgröße",
+    "panelWidth": "Panelbreite (px)",
+    "panelMaxHeight": "Maximale Panelhöhe (px)",
+    "panelMaxHeightHelp": "Höhere Gegenstände scrollen im Panel. Leer lassen, um an den Bildschirm anzupassen. Du kannst auch die untere rechte Ecke des Panels ziehen.",
+    "fitToScreen": "An Bildschirm anpassen",
     "backdropDim": "Hintergrund hinter dem Panel",
     "closePinnedOnGameFocus": "Angeheftetes Panel schließen, wenn ich zurück ins Spiel klicke",
     "readyNotice": "Hinweis über dem Spiel anzeigen, wenn Divvy es findet",
@@ -257,6 +263,8 @@
     "league": "Eine Liga wählen oder die automatische Erkennung aktivieren.",
     "autoHide": "Eine ganze Zahl zwischen 0 und 10000 eingeben (0 deaktiviert das Ausblenden).",
     "opacity": "Einen Wert zwischen 0,1 und 1 eingeben.",
+    "panelWidth": "Gib eine ganze Zahl zwischen 360 und 960 ein.",
+    "panelMaxHeight": "Gib eine ganze Zahl zwischen 200 und 4000 ein oder lass das Feld leer, um an den Bildschirm anzupassen.",
     "hotkeyClash": "Dieses Tastenkürzel wird bereits von einer anderen Aktion verwendet.",
     "poesessid": "Nur Buchstaben und Ziffern verwenden."
   },

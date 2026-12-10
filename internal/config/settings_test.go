@@ -261,6 +261,8 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 			Scale:          1.25, BackdropDim: 0, ClosePinnedOnGameFocus: true,
 			// Not in files written before the setting existed: the default applies.
 			ReadyNotice:     true,
+			Width:           PanelWidthDefault,
+			MaxHeight:       0,
 			Links:           LinkSettings{Poe2db: false, Wiki: true, CraftOfExile: false},
 			Results:         ResultsBelow,
 			ResultsOverflow: OverflowRight,
@@ -308,7 +310,7 @@ const defaultSettingsJSON = `{"version":2,` +
 	`"trade":{"source":"trade","sellers":"any","widen_pct":10,"enable_all_stats":false,` +
 	`"listing_count":20,"convert_prices":true,"remember_filters":true,"contact":null,"poesessid":null},` +
 	`"overlay":{"auto_hide_ms":400,"opacity":0.95,"side":"cursor","group_by_seller":true,` +
-	`"listing_columns":["seller","listed"],"scale":1,"backdrop_dim":0.6,` +
+	`"listing_columns":["seller","listed"],"scale":1,"width":420,"max_height":0,"backdrop_dim":0.6,` +
 	`"close_pinned_on_game_focus":false,"ready_notice":true,"links":{"poe2db":true,"wiki":true,"craft_of_exile":true},` +
 	`"results":"above","results_overflow":"none"},` +
 	`"waystone":{"flags":{"Monsters fire # additional Projectiles":"danger",` +
@@ -766,6 +768,44 @@ func TestPanelScaleAndBackdropDimAreValidated(t *testing.T) {
 			assert.Equal(t, tc.expected, Validate(&s) == nil)
 		})
 	}
+}
+
+func TestPanelWidthAndMaxHeightAreValidated(t *testing.T) {
+	s := DefaultSettings()
+	assert.Equal(t, uint32(420), s.Overlay.Width)
+	assert.Zero(t, s.Overlay.MaxHeight, "fits the screen by default")
+
+	testCases := []struct {
+		name      string
+		width     uint32
+		maxHeight uint32
+		expected  bool
+	}{
+		{"AcceptsMinimumWidthAndFitToScreen", 360, 0, true},
+		{"AcceptsMaximumWidthAndHeight", 960, 4000, true},
+		{"AcceptsMinimumMaxHeight", 420, 200, true},
+		{"RejectsWidthBelowMinimum", 359, 0, false},
+		{"RejectsWidthAboveMaximum", 961, 0, false},
+		{"RejectsZeroWidth", 0, 0, false},
+		{"RejectsMaxHeightBelowMinimum", 420, 199, false},
+		{"RejectsMaxHeightAboveMaximum", 420, 4001, false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			s.Overlay.Width, s.Overlay.MaxHeight = tc.width, tc.maxHeight
+			err := Validate(&s)
+			assert.Equal(t, tc.expected, err == nil, err)
+		})
+	}
+}
+
+func TestPanelSizeRoundTripsThroughTOML(t *testing.T) {
+	s := DefaultSettings()
+	s.Overlay.Width, s.Overlay.MaxHeight = 640, 900
+	back := mustFromTOML(t, toTOML(t, s))
+	assert.Equal(t, uint32(640), back.Overlay.Width)
+	assert.Equal(t, uint32(900), back.Overlay.MaxHeight)
 }
 
 func TestWaystoneFlagsDefaultAndValidate(t *testing.T) {

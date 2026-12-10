@@ -96,6 +96,7 @@ type State struct {
 	overlayVisible  atomic.Bool
 	settingsOverlay atomic.Bool // settings shown as an overlay covering the game window
 	cardMoved       atomic.Bool // the user dragged the card since it was last shown
+	resizingCard    atomic.Bool // the user is resizing the card by its grip
 	showSeq         atomic.Uint64
 	followFocus     atomic.Bool // hotkeys are grabbed only while the game has focus
 
@@ -123,7 +124,7 @@ func NewState(opts StateOptions) (*State, error) {
 		gameData:     sync.OnceValues(gameData),
 		sources:      sources,
 		cardHeight:   cardHeight,
-		cardCSSWidth: cardWidth,
+		cardCSSWidth: float64(opts.Settings.Overlay.Width),
 		gate:         &flowGate{debounce: flowGateDebounce},
 	}
 	if p := opts.Paths; p != nil {

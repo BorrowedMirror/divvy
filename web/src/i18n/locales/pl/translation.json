@@ -36,6 +36,8 @@
     "possibleUniques": "Możliwe unikaty",
     "unidentifiedBase": "Niezidentyfikowany",
     "dragHint": "Przeciągnij, aby przesunąć panel",
+    "resize": "Zmień rozmiar panelu",
+    "resizeHint": "Przeciągnij, aby zmienić rozmiar panelu, lub użyj strzałek. Kliknij dwukrotnie, aby przywrócić domyślny rozmiar.",
     "source": {
       "explicit": "jawny",
       "implicit": "wrodzony",
@@ -212,6 +214,10 @@
     "forgotFilters": "Zapomniano.",
     "autostart": "Uruchamiaj Divvy po zalogowaniu",
     "scale": "Rozmiar panelu",
+    "panelWidth": "Szerokość panelu (px)",
+    "panelMaxHeight": "Maksymalna wysokość panelu (px)",
+    "panelMaxHeightHelp": "Wyższe przedmioty przewijają się w panelu. Pozostaw puste, aby dopasować do ekranu. Możesz też przeciągnąć prawy dolny róg panelu.",
+    "fitToScreen": "Dopasuj do ekranu",
     "backdropDim": "Tło za panelem",
     "closePinnedOnGameFocus": "Zamykaj przypięty panel, gdy kliknę z powrotem w grę",
     "readyNotice": "Pokazuj powiadomienie nad grą, gdy Divvy ją wykryje",
@@ -265,6 +271,8 @@
     "league": "Wybierz ligę lub włącz automatyczne wykrywanie.",
     "autoHide": "Wpisz liczbę całkowitą od 0 do 10000 (0 wyłącza autoukrywanie).",
     "opacity": "Wpisz wartość od 0,1 do 1.",
+    "panelWidth": "Wpisz liczbę całkowitą od 360 do 960.",
+    "panelMaxHeight": "Wpisz liczbę całkowitą od 200 do 4000 lub pozostaw puste, aby dopasować do ekranu.",
     "hotkeyClash": "Ten skrót jest już używany przez inną akcję.",
     "poesessid": "Używaj tylko liter i cyfr."
   },

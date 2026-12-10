@@ -1,4 +1,5 @@
 import { sameChord } from "@lib/chord";
+import { validPanelMaxHeight, validPanelWidth } from "@lib/panelSize";
 import type { HotkeyAction, Settings_Serialize } from "@src/bindings";
 
 /** Field path -> i18n key of the validation message. */
@@ -42,6 +43,8 @@ export function validateSettings(s: Settings_Serialize): ValidationErrors {
   if (s.trade.contact !== null && !looksLikeEmail(s.trade.contact)) errors["trade.contact"] = "validation.email";
   if (s.trade.poesessid && !looksLikeSessionId(s.trade.poesessid)) errors["trade.poesessid"] = "validation.poesessid";
   if (!inRange(s.overlay.opacity, 0.1, 1)) errors["overlay.opacity"] = "validation.opacity";
+  if (!validPanelWidth(s.overlay.width)) errors["overlay.width"] = "validation.panelWidth";
+  if (!validPanelMaxHeight(s.overlay.max_height)) errors["overlay.max_height"] = "validation.panelMaxHeight";
   const ms = s.overlay.auto_hide_ms;
   if (!Number.isInteger(ms) || !inRange(ms, 0, 10_000)) errors["overlay.auto_hide_ms"] = "validation.autoHide";
   return errors;
