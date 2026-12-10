@@ -18,7 +18,7 @@ require (
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/mod v0.43.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	pgregory.net/rapid v1.3.0
 )
 
