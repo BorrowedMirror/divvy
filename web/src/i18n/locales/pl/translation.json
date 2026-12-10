@@ -148,6 +148,8 @@
   },
   "settings": {
     "title": "Ustawienia",
+    "search": "Szukaj ustawień",
+    "noMatches": "Brak pasujących ustawień",
     "tabs": {
       "general": "Ogólne",
       "hotkeys": "Skróty",
@@ -157,8 +159,18 @@
       "waystones": "Waystone'y",
       "ingame": "W grze"
     },
+    "groups": {
+      "appearance": "Wygląd",
+      "startup": "Uruchamianie",
+      "source": "Źródło",
+      "search": "Wyszukiwanie",
+      "placement": "Położenie",
+      "behaviour": "Zachowanie",
+      "content": "Zawartość panelu"
+    },
     "language": "Język",
     "theme": "Motyw",
+    "palette": "Paleta kolorów",
     "startMinimised": "Uruchamiaj zminimalizowany do zasobnika",
     "checkUpdates": "Automatycznie sprawdzaj aktualizacje",
     "checkUpdatesHelp": "Szuka nowej wersji krótko po uruchomieniu i raz dziennie. Nic nie jest pobierane, dopóki nie zdecydujesz się zainstalować.",
@@ -172,13 +184,17 @@
     "contact": "E-mail kontaktowy",
     "contactHelp": "Opcjonalnie. Dodawany do User-Agenta, aby GGG mogło się z tobą skontaktować, gdy coś działa źle.",
     "autoHide": "Opóźnienie autoukrywania (ms)",
-    "opacity": "Krycie (0,1–1)",
+    "opacity": "Krycie",
     "side": "Położenie",
     "backend": "Backend platformy",
     "backendHelp": "Zostaw automatyczny, chyba że diagnostyka zaleca inaczej. Zmiana działa po ponownym uruchomieniu.",
     "save": "Zapisz",
     "saving": "Zapisywanie…",
     "saved": "Zapisano ustawienia",
+    "unsaved_one": "{{count}} niezapisana zmiana",
+    "unsaved_few": "{{count}} niezapisane zmiany",
+    "unsaved_many": "{{count}} niezapisanych zmian",
+    "unsaved_other": "{{count}} niezapisanej zmiany",
     "discard": "Odrzuć zmiany",
     "saveFailed": "Nie udało się zapisać: {{message}}",
     "loadFailed": "Nie udało się wczytać ustawień.",
@@ -200,12 +216,19 @@
     "closePinnedOnGameFocus": "Zamykaj przypięty panel, gdy kliknę z powrotem w grę",
     "readyNotice": "Pokazuj powiadomienie nad grą, gdy Divvy ją wykryje",
     "itemLinks": "Linki do przedmiotu w panelu",
-    "results": "Ceny i oferty"
+    "results": "Ceny i oferty",
+    "resultsOverflow": "Przedmioty z wieloma statystykami",
+    "resultsOverflowHelp": "Gdzie trafiają ceny i oferty, gdy przedmiot ma tyle statystyk, że panel musiałby się przewijać."
   },
   "theme": {
     "system": "Systemowy",
     "dark": "Ciemny",
     "light": "Jasny"
+  },
+  "palette": {
+    "ember": "Żar",
+    "graphite": "Grafit",
+    "abyss": "Otchłań"
   },
   "side": {
     "cursor": "Obok kursora",
@@ -247,6 +270,11 @@
   },
   "diagnostics": {
     "title": "Diagnostyka",
+    "allGood": "Wszystko działa",
+    "unavailable_one": "Niedostępne: {{count}}",
+    "unavailable_few": "Niedostępne: {{count}}",
+    "unavailable_many": "Niedostępne: {{count}}",
+    "unavailable_other": "Niedostępne: {{count}}",
     "version": "Wersja",
     "os": "System",
     "backend": "Backend",
@@ -422,10 +450,15 @@
     "footnote": "Modyfikatory pochodzą z danych gry Divvy; # oznacza wylosowaną wartość. Modyfikatory oznaczone w panelu również pojawiają się tutaj."
   },
   "resultsLayout": {
-    "below": "Pod filtrami",
-    "left": "Na lewo od filtrów",
-    "right": "Na prawo od filtrów",
-    "auto": "Obok filtrów dla przedmiotów z wieloma statystykami"
+    "above": "Nad",
+    "below": "Pod",
+    "left": "Z lewej",
+    "right": "Z prawej"
+  },
+  "resultsOverflow": {
+    "none": "Zostaw nad lub pod",
+    "left": "Przenieś w lewo",
+    "right": "Przenieś w prawo"
   },
   "ingame": {
     "chat": "Polecenia czatu",

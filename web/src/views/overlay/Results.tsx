@@ -4,10 +4,10 @@ import { Toast } from "@base-ui/react/toast";
 import { useTranslation } from "react-i18next";
 
 import { ExternalIcon } from "@components/icons";
-import { PriceTag, useCurrencyIcons } from "@components/PriceTag";
-import { cx } from "@components/ui";
-import { useSettingsQuery } from "@hooks/queries";
+import { PriceTag } from "@components/PriceTag";
+import { useCurrencyIcons, useSettingsQuery } from "@hooks/queries";
 import { useCommand } from "@hooks/useCommand";
+import { cx } from "@lib/cx";
 import type { Age } from "@lib/format";
 import { ageOf, formatAge, formatDateTime } from "@lib/format";
 import { groupBySeller, ungrouped } from "@lib/listings";
@@ -46,7 +46,7 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
             <button
               type="button"
               onClick={() => void command(commands.openTrade(tradeUrl))}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-gold hover:bg-gold/10 outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-accent hover:bg-accent/10 outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t("results.openTrade")} <ExternalIcon />
             </button>
@@ -67,10 +67,20 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
                 ["max", summary.max],
               ] as const
             ).map(([k, p]) => (
-              <div key={k} className="rounded-md border border-line bg-surface-2 px-2 py-1">
-                <dt className="text-[10px] tracking-wider text-muted uppercase">{t(`results.${k}`)}</dt>
+              <div
+                key={k}
+                className={cx(
+                  "rounded-md border px-2 py-1",
+                  k === "median"
+                    ? "border-accent-fill/50 bg-accent-fill/10 text-highlight-fg"
+                    : "border-line bg-surface-2",
+                )}
+              >
+                <dt className={cx("text-[10px] tracking-wider uppercase", k !== "median" && "text-muted")}>
+                  {t(`results.${k}`)}
+                </dt>
                 <dd
-                  className={k === "median" ? "font-semibold text-gold tabular-nums" : "text-fg tabular-nums"}
+                  className={k === "median" ? "font-semibold tabular-nums" : "text-fg tabular-nums"}
                   data-testid={`price-${k}`}
                 >
                   <PriceTag price={p} icons={icons} size={28} />
@@ -122,7 +132,7 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
                         {l.whisper && (
                           <button
                             type="button"
-                            className="rounded p-0.5 text-muted hover:bg-gold/10 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                            className="rounded p-0.5 text-muted hover:bg-accent/10 hover:text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent"
                             aria-label={t("results.copyWhisper", { seller: l.seller ?? t("results.unknownSeller") })}
                             title={t("results.copyWhisper", { seller: l.seller ?? t("results.unknownSeller") })}
                             onClick={() => void copyWhisper(l.whisper ?? "")}
@@ -161,7 +171,7 @@ function ListingCell({
     case "seller":
       return (
         <td className="max-w-32 truncate px-2 py-1" title={l.seller ?? undefined}>
-          {l.online && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-good" aria-hidden="true" />}
+          {l.online && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-good-dot" aria-hidden="true" />}
           {l.seller ?? t("results.unknownSeller")}
           {count > 1 && (
             <span
@@ -174,9 +184,9 @@ function ListingCell({
         </td>
       );
     case "item_level":
-      return <td className="px-2 py-1 tabular-nums">{l.item_level ?? "—"}</td>;
+      return <td className="px-2 py-1 font-mono tabular-nums">{l.item_level ?? "—"}</td>;
     case "stock":
-      return <td className="px-2 py-1 tabular-nums">{l.stack_size ?? "—"}</td>;
+      return <td className="px-2 py-1 font-mono tabular-nums">{l.stack_size ?? "—"}</td>;
     case "listed":
       return (
         <td className="px-2 py-1 text-right text-muted" title={formatDateTime(l.indexed, i18n.language) ?? undefined}>

@@ -14,9 +14,9 @@ import (
 // step's index in [migrations].
 type migrationStep func(doc *koanf.Koanf) error
 
-// migrations are the ordered steps; migrations[i] upgrades vi -> v(i+1). To add v2, append
-// a step and bump [SettingsVersion] (a test checks there is one step per version).
-var migrations = []migrationStep{migrateV0ToV1}
+// migrations are the ordered steps; migrations[i] upgrades vi -> v(i+1). To add a version,
+// append a step and bump [SettingsVersion] (a test checks there is one step per version).
+var migrations = []migrationStep{migrateV0ToV1, migrateV1ToV2}
 
 // NewDocument parses settings TOML into a raw koanf document (keys as written, no
 // defaults), the form [Migrate] works on.
@@ -171,6 +171,21 @@ func migrateV0ToV1(doc *koanf.Koanf) error {
 		}
 	}
 	if err := set(doc, "version", int64(1)); err != nil {
+		return fmt.Errorf("set version: %w", err)
+	}
+	return nil
+}
+
+func migrateV1ToV2(doc *koanf.Koanf) error {
+	if doc.Get(key("overlay", "results")) == "auto" {
+		if err := set(doc, key("overlay", "results"), "below"); err != nil {
+			return err
+		}
+		if err := set(doc, key("overlay", "results_overflow"), "right"); err != nil {
+			return err
+		}
+	}
+	if err := set(doc, "version", int64(2)); err != nil {
 		return fmt.Errorf("set version: %w", err)
 	}
 	return nil

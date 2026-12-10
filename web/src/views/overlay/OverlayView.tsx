@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CloseIcon, GearIcon, PinIcon } from "@components/icons";
-import { Button, IconButton, NumberInput, Segmented, SelectField, Spinner, cx } from "@components/ui";
+import { Button, IconButton, NumberInput, Segmented, SelectField, Spinner } from "@components/ui";
 import { useLeagues, useQueryPrice, useSettingsQuery } from "@hooks/queries";
 import { useAutoHide } from "@hooks/useAutoHide";
 import { useBackendEvent } from "@hooks/useBackendEvent";
@@ -11,10 +11,18 @@ import { useCommand } from "@hooks/useCommand";
 import { useCountdown } from "@hooks/useCountdown";
 import { useFitWindowHeight } from "@hooks/useFitWindowHeight";
 import { formatChord, isUnbound } from "@lib/chord";
+import { cx } from "@lib/cx";
 import { toIpcError } from "@lib/ipc";
-import type { FilterSet_Serialize, ItemCopied_Serialize, OnlineStatus, OverlayLayout } from "@src/bindings";
+import type {
+  FilterSet_Serialize,
+  ItemCopied_Serialize,
+  OnlineStatus,
+  OverlayLayout,
+  ResultsLayout,
+} from "@src/bindings";
 import { commands, events } from "@src/bindings";
 import { useOverlayStore } from "@stores/overlay";
+import { EDGE, cardPosition } from "@views/overlay/cardPosition";
 import { MiscFilters, StatFilters } from "@views/overlay/Filters";
 import { ItemHeader } from "@views/overlay/ItemHeader";
 import { ItemLinks } from "@views/overlay/ItemLinks";
@@ -117,12 +125,13 @@ export function OverlayView() {
   const busy = phase === "loading";
   // The window grows with the number of stats instead of scrolling them.
 
-  // Results beside the filters (two columns) or below them; "auto" goes beside for items with
-  // many stats, where the stacked panel would need scrolling.
-  const resultsSetting = settings?.overlay.results ?? "below";
-  const resultsAt: "below" | "left" | "right" =
-    resultsSetting === "auto" ? ((filters?.stats.length ?? 0) > AUTO_SIDE_STATS ? "right" : "below") : resultsSetting;
-  const side = resultsAt !== "below" && !!item && !!filters;
+  const resultsSetting = settings?.overlay.results ?? "above";
+  const overflow = settings?.overlay.results_overflow ?? "none";
+  const stacked = resultsSetting === "above" || resultsSetting === "below";
+  const resultsAt: ResultsLayout =
+    stacked && overflow !== "none" && (filters?.stats.length ?? 0) > AUTO_SIDE_STATS ? overflow : resultsSetting;
+  const side = (resultsAt === "left" || resultsAt === "right") && !!item && !!filters;
+  const resultsFirst = resultsAt === "above" || resultsAt === "left";
   const layout = useOverlayLayout();
   const dragHandlers = useCardDrag();
   // Full content height (not the capped card): the backend places a tall card so it fits on screen.
@@ -156,7 +165,7 @@ export function OverlayView() {
         onPointerDown={keyboard.onPointerDown}
         onPointerLeave={keyboard.onPointerLeave}
         className={cx(
-          "rounded-xl border border-gold/30 bg-surface p-3 text-fg",
+          "rounded-xl border border-accent/30 bg-surface p-3 text-fg",
           side ? "w-[860px]" : "w-[420px]",
           // Over the game the card is capped to the screen and scrolls inside itself.
           layout.cover && "max-h-full overflow-y-auto overscroll-contain",
@@ -172,7 +181,7 @@ export function OverlayView() {
             {...dragHandlers}
           >
             <div className="min-w-0 flex-1">
-              {item ? <ItemHeader item={item} /> : <h1 className="text-base font-semibold text-gold">Divvy</h1>}
+              {item ? <ItemHeader item={item} /> : <h1 className="text-base font-semibold text-brand">Divvy</h1>}
             </div>
             <IconButton label={t("overlay.openSettings")} onClick={() => void command(commands.openSettings())}>
               <GearIcon />
@@ -208,7 +217,7 @@ export function OverlayView() {
               data-testid="panel-body"
               data-results={resultsAt}
             >
-              <div className={cx("flex min-w-0 flex-col gap-3", resultsAt === "left" && "order-2")}>
+              <div className={cx("flex min-w-0 flex-col gap-3", resultsFirst && "order-2")}>
                 <div className="flex flex-col gap-3">
                   {item.category === "waystone" && <WaystoneMods item={item} />}
                   {filters.unique_candidates.length > 0 && <UniquePicker filters={filters} onPick={run} />}
@@ -228,7 +237,7 @@ export function OverlayView() {
               </div>
 
               <div
-                className={cx("flex min-w-0 flex-col gap-2", busy && "opacity-70", resultsAt === "left" && "order-1")}
+                className={cx("flex min-w-0 flex-col gap-2", busy && "opacity-70", resultsFirst && "order-1")}
                 aria-live="polite"
               >
                 {busy && <Spinner label={t("overlay.loading")} />}
@@ -260,13 +269,10 @@ export function OverlayView() {
   );
 }
 
-const EDGE = 8;
 /** Card padding and border around its content (px). */
 const CARD_CHROME = 12 * 2 + 2;
-/** How much of a dragged card must stay on screen (px). */
-const MIN_VISIBLE = 120;
 /** Position plus a height cap, so a card taller than the screen scrolls inside itself. */
-export function coverCardStyle(layout: OverlayLayout, width: number) {
+function coverCardStyle(layout: OverlayLayout, width: number) {
   const pos = cardPosition(layout, width);
   return {
     ...pos,
@@ -276,17 +282,8 @@ export function coverCardStyle(layout: OverlayLayout, width: number) {
   };
 }
 
-/** `Results: Auto` puts results beside the filters for items with more stats than this. */
-export const AUTO_SIDE_STATS = 6;
-
-/** Keep the card inside the covering window horizontally; vertically it may move anywhere that
- * leaves at least `MIN_VISIBLE` px of it on screen (a tall card then gets shorter and scrolls).
- * The backend already places the card so it fits when the panel opens. */
-export function cardPosition(layout: OverlayLayout, width = 420): { left: number; top: number } {
-  const maxLeft = Math.max(EDGE, window.innerWidth - width - EDGE);
-  const maxTop = Math.max(0, window.innerHeight - MIN_VISIBLE);
-  return { left: Math.min(Math.max(layout.x ?? 0, 0), maxLeft), top: Math.min(Math.max(layout.y ?? 0, 0), maxTop) };
-}
+/** Stacked results move to the overflow side for items with more stats than this. */
+const AUTO_SIDE_STATS = 6;
 
 function useOverlayLayout(): OverlayLayout {
   const [layout, setLayout] = useState<OverlayLayout>({ cover: false, clear: false, x: 0, y: 0 });
@@ -314,7 +311,7 @@ function useOverlayLayout(): OverlayLayout {
  * position: a window moved under the pointer reports positions relative to where it was until the
  * compositor has moved it, so sending every one would apply the same motion twice and wobble.
  */
-export function useCardDrag() {
+function useCardDrag() {
   const draggingRef = useRef<number | null>(null);
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const latestRef = useRef<{ x: number; y: number } | null>(null);
@@ -425,8 +422,10 @@ function UniquePicker({ filters, onPick }: { filters: FilterSet_Serialize; onPic
       aria-pressed={active}
       onClick={() => pick(name)}
       className={cx(
-        "rounded-full border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-gold",
-        active ? "border-gold bg-gold/15 text-gold" : "border-line text-muted hover:text-fg",
+        "rounded-full border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent",
+        active
+          ? "border-accent-fill/50 bg-accent-fill/10 text-highlight-fg"
+          : "border-line-strong text-muted hover:text-fg",
       )}
     >
       {label}

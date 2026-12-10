@@ -8,12 +8,10 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Tooltip } from "@base-ui/react/tooltip";
 
-export function cx(...parts: (string | false | null | undefined)[]): string {
-  return parts.filter(Boolean).join(" ");
-}
+import { cx } from "@lib/cx";
 
 const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-bg";
+  "outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" };
 
@@ -24,8 +22,8 @@ export function Button({ variant = "ghost", className, type = "button", ...rest 
       className={cx(
         "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-gold text-bg hover:bg-gold-bright",
-        variant === "ghost" && "border border-line bg-surface-2 text-fg hover:border-gold/60",
+        variant === "primary" && "bg-accent-fill text-on-accent hover:brightness-110",
+        variant === "ghost" && "border border-line-strong bg-bg text-fg hover:border-accent/60",
         variant === "danger" && "border border-bad/60 bg-transparent text-bad hover:bg-bad/10",
         focusRing,
         className,
@@ -53,7 +51,7 @@ export function IconButton({
             aria-pressed={pressed}
             className={cx(
               "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg",
-              pressed && "bg-gold/15 text-gold",
+              pressed && "bg-accent/15 text-accent",
               focusRing,
               className,
             )}
@@ -98,12 +96,12 @@ export function CheckboxField({
         disabled={disabled}
         onCheckedChange={(v) => onChange(v)}
         className={cx(
-          "flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-line bg-surface-2",
-          "data-[checked]:border-gold data-[checked]:bg-gold",
+          "flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-line-strong bg-bg",
+          "data-[checked]:border-accent data-[checked]:bg-accent-fill",
           focusRing,
         )}
       >
-        <Checkbox.Indicator className="text-bg">
+        <Checkbox.Indicator className="text-on-accent">
           <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
             <path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
@@ -127,21 +125,21 @@ export function SwitchField({
 }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: Base UI's Switch.Root inside is the control.
-    <label className="flex cursor-pointer items-start justify-between gap-4 py-1">
-      <span className="flex flex-col">
-        <span className="text-sm">{label}</span>
+    <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+      <span className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
         {description && <span className="text-xs text-muted">{description}</span>}
       </span>
       <Switch.Root
         checked={checked}
         onCheckedChange={(v) => onChange(v)}
         className={cx(
-          "relative mt-0.5 inline-flex h-5 w-9 shrink-0 rounded-full border border-line bg-surface-3 transition-colors",
-          "data-[checked]:border-gold data-[checked]:bg-gold/80",
+          "relative inline-flex h-5 w-9 shrink-0 rounded-full border border-line-strong bg-surface-3 transition-colors",
+          "data-[checked]:border-accent data-[checked]:bg-accent-fill",
           focusRing,
         )}
       >
-        <Switch.Thumb className="block h-4 w-4 translate-x-0.5 translate-y-px rounded-full bg-fg transition-transform data-[checked]:translate-x-4" />
+        <Switch.Thumb className="block h-4 w-4 translate-x-0.5 translate-y-px rounded-full bg-muted transition-transform data-[checked]:translate-x-4 data-[checked]:bg-on-accent" />
       </Switch.Root>
     </label>
   );
@@ -183,8 +181,8 @@ export function SelectField<T extends string>({
         <Select.Label className={cx("text-xs text-muted", hideLabel && "sr-only")}>{label}</Select.Label>
         <Select.Trigger
           className={cx(
-            "flex min-w-0 items-center justify-between gap-2 rounded-md border border-line bg-surface-2 px-2.5 py-1.5 text-sm",
-            "hover:border-gold/60 data-[disabled]:opacity-50",
+            "flex h-8 min-w-0 items-center justify-between gap-2 rounded-md border border-line-strong bg-bg px-2.5 text-sm",
+            "hover:border-accent/60 data-[disabled]:opacity-50",
             focusRing,
           )}
         >
@@ -202,10 +200,10 @@ export function SelectField<T extends string>({
                 <Select.Item
                   key={o.value}
                   value={o.value}
-                  className="flex cursor-default items-center justify-between gap-3 rounded px-2 py-1 text-sm outline-none data-[highlighted]:bg-gold/20"
+                  className="flex cursor-default items-center justify-between gap-3 rounded px-2 py-1 text-sm outline-none data-[highlighted]:bg-accent/20"
                 >
                   <Select.ItemText>{o.label}</Select.ItemText>
-                  <Select.ItemIndicator className="text-gold">✓</Select.ItemIndicator>
+                  <Select.ItemIndicator className="text-accent">✓</Select.ItemIndicator>
                 </Select.Item>
               ))}
             </Select.List>
@@ -258,8 +256,8 @@ export function NumberInput({
           aria-invalid={invalid || undefined}
           placeholder={placeholder}
           className={cx(
-            "w-full rounded-md border bg-surface-2 px-2 py-1 text-right text-sm tabular-nums",
-            invalid ? "border-bad" : "border-line",
+            "h-8 w-full rounded-md border bg-bg px-2 text-right font-mono text-sm tabular-nums",
+            invalid ? "border-bad" : "border-line-strong",
             "disabled:opacity-50",
             focusRing,
           )}
@@ -288,14 +286,15 @@ export function Segmented<T extends string>({
         const next = v[0];
         if (next) onChange(next as T);
       }}
-      className="inline-flex rounded-md border border-line bg-surface-2 p-0.5"
+      className="inline-flex rounded-md border border-line-strong bg-bg p-0.5"
     >
       {options.map((o) => (
         <Toggle
           key={o.value}
           value={o.value}
           className={cx(
-            "rounded px-2 py-0.5 text-xs text-muted data-[pressed]:bg-gold data-[pressed]:text-bg",
+            "rounded px-2.5 py-1 text-xs text-muted hover:text-fg",
+            "data-[pressed]:bg-surface-3 data-[pressed]:font-medium data-[pressed]:text-fg data-[pressed]:shadow-[0_0_0_1px_var(--k-line)]",
             focusRing,
           )}
         >
@@ -306,11 +305,41 @@ export function Segmented<T extends string>({
   );
 }
 
+export function ChipToggle({
+  pressed,
+  onChange,
+  label,
+}: {
+  pressed: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <Toggle
+      pressed={pressed}
+      onPressedChange={(v) => onChange(v)}
+      className={cx(
+        "inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+        "text-muted shadow-[inset_0_0_0_1px_var(--k-line-strong)] hover:text-fg",
+        "data-[pressed]:bg-accent-fill/10 data-[pressed]:text-highlight-fg data-[pressed]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--k-accent-fill)_50%,transparent)]",
+        focusRing,
+      )}
+    >
+      {pressed && (
+        <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+          <path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      )}
+      {label}
+    </Toggle>
+  );
+}
+
 export function Spinner({ label }: { label: string }) {
   return (
     <span role="status" className="inline-flex items-center gap-2 text-sm text-muted">
       <span
-        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gold border-t-transparent"
+        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent"
         aria-hidden="true"
       />
       {label}

@@ -108,6 +108,10 @@ can't do (installers, signing updates, notices) live in `cmd/release` (`go run .
 from the `VERSION` file (`-version` or `DIVVY_RELEASE_VERSION` overrides it for a package:
 `DIVVY_RELEASE_VERSION=0.2.0 task package:linux`); a plain `go build` reports `dev`.
 
+Over a network mount (NFS, SMB), edits made on another machine raise no file change events, so `make dev` neither hot
+reloads nor rebuilds. `DIVVY_DEV_POLL=1 make dev` makes Vite poll the web sources instead; Go changes still need a
+restart.
+
 ### Packages
 
 The Windows installer is cross-compiled, so it builds on Linux too. It installs for the current user to

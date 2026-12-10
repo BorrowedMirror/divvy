@@ -204,6 +204,7 @@ func randomSettings(r *rand.Rand) Settings {
 		s.UI.Language += "-" + pick(upper, 2)
 	}
 	s.UI.Theme = []Theme{ThemeSystem, ThemeDark, ThemeLight}[r.IntN(3)]
+	s.UI.Palette = []Palette{PaletteEmber, PaletteGraphite, PaletteAbyss}[r.IntN(3)]
 	s.UI.StartMinimised, s.UI.CheckUpdates, s.UI.OnboardingDone = r.IntN(2) == 0, r.IntN(2) == 0, r.IntN(2) == 0
 	if r.IntN(2) == 0 {
 		s.Platform.BackendOverride = new([]platform.BackendKind{

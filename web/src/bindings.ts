@@ -663,10 +663,16 @@ export type OverlaySettings_Serialize = {
 	/** Links says which lookup links the panel shows under the item name. */
 	links: LinkSettings_Serialize,
 	/**
-	 * Results says where prices and listings go: below the filters, or in a column beside
-	 * them.
+	 * Results says where prices and listings go: above or below the filters, or in a column
+	 * beside them.
 	 */
 	results: ResultsLayout,
+	/**
+	 * ResultsOverflow moves the results into a column beside the filters for items with many
+	 * stats, where the stacked panel would need scrolling. It applies only when Results is
+	 * above or below.
+	 */
+	results_overflow: ResultsOverflow,
 };
 export type OverlaySettings_Deserialize = {
 	/** AutoHideMS auto-hides after the mouse leaves (ms); pinned panels ignore this. */
@@ -694,10 +700,16 @@ export type OverlaySettings_Deserialize = {
 	/** Links says which lookup links the panel shows under the item name. */
 	links: LinkSettings_Deserialize,
 	/**
-	 * Results says where prices and listings go: below the filters, or in a column beside
-	 * them.
+	 * Results says where prices and listings go: above or below the filters, or in a column
+	 * beside them.
 	 */
 	results: ResultsLayout,
+	/**
+	 * ResultsOverflow moves the results into a column beside the filters for items with many
+	 * stats, where the stacked panel would need scrolling. It applies only when Results is
+	 * above or below.
+	 */
+	results_overflow: ResultsOverflow,
 };
 
 /** OverlaySide is where the price panel opens. */
@@ -716,6 +728,9 @@ export type OverlayState = {
 };
 export type OverlayState_Serialize = OverlayState;
 export type OverlayState_Deserialize = OverlayState;
+
+/** Palette is the UI's colour palette, used in both the dark and the light theme. */
+export type Palette = "ember" | "graphite" | "abyss";
 
 /** ParsedItem is a fully parsed item. Every field is optional/empty unless present in the text. */
 export type ParsedItem = ParsedItem_Serialize | ParsedItem_Deserialize;
@@ -1000,14 +1015,26 @@ export type Requirements_Deserialize = {
 
 /** ResultsLayout is the placement of the results (prices and listings) in the price panel. */
 export type ResultsLayout =
+	/** Over the filters (one narrow column). */
+	| "above"
 	/** Under the Search button (one narrow column). */
 	| "below"
 	/** A column to the left of the filters. */
 	| "left"
 	/** A column to the right of the filters. */
-	| "right"
-	/** Beside the filters (right) for items with many stats, below otherwise. */
-	| "auto";
+	| "right";
+
+/**
+ * ResultsOverflow is where the results go for items with many stats when [ResultsLayout]
+ * stacks them above or below the filters.
+ */
+export type ResultsOverflow =
+	/** OverflowNone keeps the results above or below the filters. */
+	| "none"
+	/** OverflowLeft moves them to a column left of the filters. */
+	| "left"
+	/** OverflowRight moves them to a column right of the filters. */
+	| "right";
 
 /**
  * Settings is the whole settings document. Sections and fields missing from a document
@@ -1185,6 +1212,7 @@ export type UISettings = {
 	/** Language is a BCP-47 tag, e.g. `en`. */
 	language: string,
 	theme: Theme,
+	palette: Palette,
 	start_minimised: boolean,
 	/**
 	 * CheckUpdates checks for and offers app updates in the background (release builds with

@@ -93,6 +93,11 @@ export function installDevMock(route: string, platform: PreviewPlatform = previe
   let current = settings();
   // The fixtures rebind this for the tests; show the default the app ships with.
   current.hotkeys.open_settings = { modifiers: ["ctrl"], key: "Space" };
+  const hash = window.location.hash;
+  const palette = /[?&]palette=(ember|graphite|abyss)\b/.exec(hash)?.[1];
+  const theme = /[?&]theme=(dark|light)\b/.exec(hash)?.[1];
+  if (palette) current.ui.palette = palette as typeof current.ui.palette;
+  if (theme) current.ui.theme = theme as typeof current.ui.theme;
   const { transport, emit } = mockTransport((cmd, args) => {
     const a = args as Record<string, unknown> | undefined;
     switch (cmd) {

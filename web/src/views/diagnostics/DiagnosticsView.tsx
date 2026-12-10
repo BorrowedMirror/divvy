@@ -1,61 +1,10 @@
 import { Toast } from "@base-ui/react/toast";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import { Button, cx } from "@components/ui";
+import { Button } from "@components/ui";
 import { useDiagnostics } from "@hooks/queries";
-import type { Capabilities, Diagnostics_Serialize } from "@src/bindings";
-
-export const CAPABILITY_KEYS = [
-  "window_tracking",
-  "overlay_always_on_top",
-  "overlay_click_through",
-  "global_hotkeys",
-  "passive_hook",
-  "keystroke_injection",
-  "clipboard",
-] as const satisfies readonly (keyof Capabilities)[];
-
-/** Guidance paragraphs (i18n keys) for the permissions Divvy is missing. */
-export function guidanceFor(d: Diagnostics_Serialize): string[] {
-  const out: string[] = [];
-  const missing = d.capabilities.missing_permissions;
-  if (missing.includes("accessibility")) out.push("guidance.accessibility");
-  if (missing.includes("screen_recording")) out.push("guidance.screenRecording");
-  for (const p of missing) {
-    if (p !== "accessibility" && p !== "screen_recording") out.push(`permission:${p}`);
-  }
-  return out;
-}
-
-/** Advice (i18n keys) on what the session limits: Wayland-native, or GNOME through XWayland. */
-export function platformAdviceFor(d: Diagnostics_Serialize): string[] {
-  const out: string[] = [];
-  if (d.backend === "wayland") out.push("guidance.wayland");
-  if (d.gnome) out.push("guidance.gnome");
-  return out;
-}
-
-export function buildReport(d: Diagnostics_Serialize, t: TFunction): string {
-  const lines = [
-    `Divvy ${d.version}`,
-    `${t("diagnostics.os")}: ${d.os}`,
-    `${t("diagnostics.backend")}: ${d.backend}`,
-    `${t("diagnostics.dataVersion")}: ${d.data_version ?? "-"}`,
-    `${t("diagnostics.league")}: ${d.league ?? "-"}`,
-    `${t("diagnostics.settingsPath")}: ${d.settings_path ?? "-"}`,
-    `${t("diagnostics.logPath")}: ${d.log_path ?? "-"}`,
-    "",
-    `${t("diagnostics.capabilities")}:`,
-    ...CAPABILITY_KEYS.map((k) => `  [${d.capabilities[k] ? "x" : " "}] ${k}`),
-    `${t("diagnostics.missingPermissions")}: ${d.capabilities.missing_permissions.join(", ") || "-"}`,
-    ...d.capabilities.notes.map((n) => `  note: ${n}`),
-    "",
-    `${t("diagnostics.recentErrors")}:`,
-    ...(d.recent_errors.length ? d.recent_errors.map((e) => `  ${e}`) : ["  -"]),
-  ];
-  return lines.join("\n");
-}
+import { cx } from "@lib/cx";
+import { CAPABILITY_KEYS, buildReport, guidanceFor, platformAdviceFor } from "@views/diagnostics/report";
 
 export function DiagnosticsView() {
   const { t } = useTranslation();
@@ -93,7 +42,7 @@ export function DiagnosticsView() {
   return (
     <Page>
       <header className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-gold">{t("diagnostics.title")}</h1>
+        <h1 className="text-lg font-semibold text-accent">{t("diagnostics.title")}</h1>
         <span className="flex items-center gap-3">
           <a href="#/onboarding" className="text-sm text-muted underline hover:text-fg">
             {t("diagnostics.onboardingLink")}
@@ -142,7 +91,7 @@ export function DiagnosticsView() {
         {advice.length > 0 && (
           <ul className="mt-3 flex flex-col gap-2">
             {advice.map((a) => (
-              <li key={a} className="rounded-md border border-gold/40 bg-gold/5 p-2.5 text-sm">
+              <li key={a} className="rounded-md border border-accent/40 bg-accent/5 p-2.5 text-sm">
                 {t(a)}
               </li>
             ))}
@@ -157,7 +106,7 @@ export function DiagnosticsView() {
           </h2>
           <ul className="flex flex-col gap-2">
             {guidance.map((g) => (
-              <li key={g} className="rounded-md border border-gold/40 bg-gold/5 p-2.5 text-sm">
+              <li key={g} className="rounded-md border border-accent/40 bg-accent/5 p-2.5 text-sm">
                 {g.startsWith("permission:")
                   ? t("guidance.generic", { permission: g.slice("permission:".length) })
                   : t(g)}

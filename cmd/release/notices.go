@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -22,7 +23,14 @@ import (
 // It is policy, not an inventory, so entries need not be in use today.
 var allowedLicenses = []string{
 	"0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0", "CC0-1.0", "ISC", "MIT",
-	"MIT-0", "MPL-2.0", "Unlicense", "Zlib",
+	"MIT-0", "MPL-2.0", "OFL-1.1", "Unlicense", "Zlib",
+}
+
+// The licence texts are copied into assets/licences: node_modules is not installed where the
+// release makes the notices.
+var bundledFonts = []struct{ pkg, license, text string }{
+	{"@fontsource-variable/geist", "OFL-1.1", "geist.txt"},
+	{"@fontsource-variable/geist-mono", "OFL-1.1", "geist-mono.txt"},
 }
 
 // noticeTargets are the builds whose dependencies the notices cover: each OS links a few
@@ -41,6 +49,7 @@ var noticesHTML string
 type dependency struct {
 	Name, Version, LicensePath string
 	Licenses                   []string
+	URL                        string
 }
 
 type noticeGroup struct {
@@ -84,6 +93,11 @@ func runNotices(ctx context.Context, root string, args []string) error {
 	if err != nil {
 		return err
 	}
+	fonts, err := fontDependencies(root)
+	if err != nil {
+		return err
+	}
+	deps = append(deps, fonts...)
 	if err := checkLicensePolicy(deps); err != nil {
 		return err
 	}
@@ -164,6 +178,35 @@ func parseLicenseReports(reports ...string) ([]dependency, error) {
 	deps := make([]dependency, 0, len(byName))
 	for _, name := range slices.Sorted(maps.Keys(byName)) {
 		deps = append(deps, *byName[name])
+	}
+	return deps, nil
+}
+
+func fontDependencies(root string) ([]dependency, error) {
+	b, err := os.ReadFile(filepath.Join(root, webPackageJSON))
+	if err != nil {
+		return nil, err
+	}
+	var pkg struct {
+		Dependencies    map[string]string `json:"dependencies"`
+		DevDependencies map[string]string `json:"devDependencies"`
+	}
+	if err := json.Unmarshal(b, &pkg); err != nil {
+		return nil, fmt.Errorf("%s: %w", webPackageJSON, err)
+	}
+	deps := make([]dependency, 0, len(bundledFonts))
+	for _, f := range bundledFonts {
+		version := cmp.Or(pkg.Dependencies[f.pkg], pkg.DevDependencies[f.pkg])
+		if version == "" {
+			return nil, fmt.Errorf("%s is not in %s: update bundledFonts in cmd/release/notices.go", f.pkg, webPackageJSON)
+		}
+		deps = append(deps, dependency{
+			Name:        f.pkg,
+			Version:     version,
+			LicensePath: filepath.Join(root, "cmd", "release", "assets", "licences", f.text),
+			Licenses:    []string{f.license},
+			URL:         "https://www.npmjs.com/package/" + f.pkg,
+		})
 	}
 	return deps, nil
 }

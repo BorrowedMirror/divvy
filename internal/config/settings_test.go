@@ -229,7 +229,10 @@ func TestEarlierDefaultFileLoadsAsDefaults(t *testing.T) {
 	writeSettings(t, paths, fixture(t, "v1_default.toml"))
 	s, err := Load(paths)
 	require.NoError(t, err)
-	assertSettings(t, s, DefaultSettings())
+	want := DefaultSettings()
+	// Files keep the placement they were written with; only new files get the newer default.
+	want.Overlay.Results = ResultsBelow
+	assertSettings(t, s, want)
 }
 
 func TestEarlierCustomFileLoads(t *testing.T) {
@@ -238,7 +241,7 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 	got, err := Load(paths)
 	require.NoError(t, err)
 	want := Settings{
-		Version: 1,
+		Version: SettingsVersion,
 		League:  LeagueSettings{AutoDetect: false, League: new(`Hardcore "Quoted"`)},
 		Hotkeys: HotkeySettings{
 			PriceCheck:       chord("KeyD", platform.Alt),
@@ -257,9 +260,10 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 			ListingColumns: []ListingColumn{ColumnItemLevel, ColumnStock, ColumnSeller},
 			Scale:          1.25, BackdropDim: 0, ClosePinnedOnGameFocus: true,
 			// Not in files written before the setting existed: the default applies.
-			ReadyNotice: true,
-			Links:       LinkSettings{Poe2db: false, Wiki: true, CraftOfExile: false},
-			Results:     ResultsAuto,
+			ReadyNotice:     true,
+			Links:           LinkSettings{Poe2db: false, Wiki: true, CraftOfExile: false},
+			Results:         ResultsBelow,
+			ResultsOverflow: OverflowRight,
 		},
 		Waystone: WaystoneSettings{Flags: map[string]ModFlag{
 			"#% increased Pack Size in Map":          FlagGood,
@@ -277,7 +281,7 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 			CtrlScrollTabs: true,
 		},
 		UI: UISettings{
-			Language: "de", Theme: ThemeLight, StartMinimised: false, CheckUpdates: false,
+			Language: "de", Theme: ThemeLight, Palette: PaletteEmber, StartMinimised: false, CheckUpdates: false,
 			OnboardingDone: true, Autostart: true,
 		},
 		Platform: PlatformSettings{BackendOverride: new(platform.BackendWayland)},
@@ -295,7 +299,7 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 
 // defaultSettingsJSON is the JSON the frontend gets for [DefaultSettings]: snake_case keys
 // and enum values, unset options as null.
-const defaultSettingsJSON = `{"version":1,` +
+const defaultSettingsJSON = `{"version":2,` +
 	`"league":{"auto_detect":true,"league":null},` +
 	`"hotkeys":{"price_check":{"modifiers":["ctrl"],"key":"KeyD"},` +
 	`"price_check_pinned":{"modifiers":["ctrl","alt"],"key":"KeyD"},` +
@@ -306,7 +310,7 @@ const defaultSettingsJSON = `{"version":1,` +
 	`"overlay":{"auto_hide_ms":400,"opacity":0.95,"side":"cursor","group_by_seller":true,` +
 	`"listing_columns":["seller","listed"],"scale":1,"backdrop_dim":0.6,` +
 	`"close_pinned_on_game_focus":false,"ready_notice":true,"links":{"poe2db":true,"wiki":true,"craft_of_exile":true},` +
-	`"results":"below"},` +
+	`"results":"above","results_overflow":"none"},` +
 	`"waystone":{"flags":{"Monsters fire # additional Projectiles":"danger",` +
 	`"Players have #% less Recovery Rate of Life and Energy Shield":"danger",` +
 	`"Players have -#% to all maximum Resistances":"danger"}},` +
@@ -319,7 +323,7 @@ const defaultSettingsJSON = `{"version":1,` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/tradewith @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/hideout @last","send":true}],"game_log":""},` +
 	`"stash":{"searches":[],"ctrl_scroll_tabs":false},` +
-	`"ui":{"language":"en","theme":"system","start_minimised":true,"check_updates":true,` +
+	`"ui":{"language":"en","theme":"system","palette":"ember","start_minimised":true,"check_updates":true,` +
 	`"onboarding_done":false,"autostart":false},` +
 	`"platform":{"backend_override":null}}`
 
@@ -382,6 +386,9 @@ func TestSettingsJSONRoundtripAndDefaults(t *testing.T) {
 		`[]`,
 		`{} {}`,
 		`{"ui":{"theme":"blue"}}`,
+		`{"ui":{"palette":"gold"}}`,
+		`{"overlay":{"results":"auto"}}`,
+		`{"overlay":{"results_overflow":"above"}}`,
 		`{"overlay":{"opacity":null}}`,
 		`{"overlay":{"auto_hide_ms":1.5}}`,
 		`{"trade":{"listing_count":-1}}`,
@@ -422,7 +429,7 @@ func TestMigrateV0FullFixture(t *testing.T) {
 	doc, err := migrated(fixture(t, "v0_full.toml"))
 	require.NoError(t, err)
 	expected := table(t, `
-		version = 1
+		version = 2
 		[league]
 		auto_detect = false
 		league = "Rise of the Abyssal"
@@ -456,7 +463,7 @@ func TestMigrateV0EmptyLeagueMeansAutoDetect(t *testing.T) {
 func TestMigrateV0AlreadySectioned(t *testing.T) {
 	doc, err := migrated(fixture(t, "v0_sectioned.toml"))
 	require.NoError(t, err)
-	assert.Equal(t, any(int64(1)), doc["version"])
+	assert.Equal(t, any(int64(SettingsVersion)), doc["version"])
 	s, err := decodeDocument(doc)
 	require.NoError(t, err)
 	assert.False(t, s.League.AutoDetect)
@@ -471,17 +478,17 @@ func TestMigrateEmptyDocumentGetsCurrentVersion(t *testing.T) {
 }
 
 func TestMigrateCurrentVersionIsIdentity(t *testing.T) {
-	text := "version = 1\n[ui]\nlanguage = \"de\"\n"
+	text := "version = 2\n[ui]\nlanguage = \"de\"\n"
 	doc, err := migrated(text)
 	require.NoError(t, err)
 	assert.Equal(t, table(t, text), doc)
 }
 
 func TestMigrateRejectsNewerVersion(t *testing.T) {
-	_, err := migrated("version = 2")
+	_, err := migrated("version = 3")
 	tooNew, ok := errors.AsType[*TooNewError](err)
 	require.True(t, ok, "%v", err)
-	assert.Equal(t, uint32(2), tooNew.Found)
+	assert.Equal(t, uint32(3), tooNew.Found)
 	assert.ErrorContains(t, err, "newer")
 }
 
@@ -543,47 +550,47 @@ func TestMigrateV0Steps(t *testing.T) {
 		{
 			"MigratesLeagueString",
 			`league = "Standard"`,
-			"version = 1\n[league]\nauto_detect = false\nleague = \"Standard\"\n",
+			"version = 2\n[league]\nauto_detect = false\nleague = \"Standard\"\n",
 		},
 		{
 			"BlankLeagueAutoDetects",
 			`league = "  "`,
-			"version = 1\n[league]\nauto_detect = true\n",
+			"version = 2\n[league]\nauto_detect = true\n",
 		},
 		{
 			"KeepsSectionedLeague",
 			"[league]\nleague = \"X\"\n",
-			"version = 1\n[league]\nleague = \"X\"\n",
+			"version = 2\n[league]\nleague = \"X\"\n",
 		},
 		{
 			"MigratesHotkey",
 			`hotkey = "ctrl+a"`,
-			"version = 1\n[hotkeys.price_check]\nmodifiers = [\"ctrl\"]\nkey = \"KeyA\"\n",
+			"version = 2\n[hotkeys.price_check]\nmodifiers = [\"ctrl\"]\nkey = \"KeyA\"\n",
 		},
 		{
 			"HotkeyReplacesPriceCheckTable",
 			"hotkey = \"F2\"\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = [\"alt\"]\nkey = \"KeyX\"\nextra = 1\n",
-			"version = 1\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = []\nkey = \"F2\"\n",
+			"version = 2\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = []\nkey = \"F2\"\n",
 		},
 		{
 			"MigratesOnlineOnlyTrue",
 			"online_only = true\n[trade]\nwiden_pct = 5.0\n",
-			"version = 1\n[trade]\nwiden_pct = 5.0\nsellers = \"online\"\n",
+			"version = 2\n[trade]\nwiden_pct = 5.0\nsellers = \"online\"\n",
 		},
 		{
 			"MigratesOnlineOnlyFalse",
 			"online_only = false",
-			"version = 1\n[trade]\nsellers = \"any\"\n",
+			"version = 2\n[trade]\nsellers = \"any\"\n",
 		},
 		{
 			"TreatsVersionZeroAsV0",
 			"version = 0\nleague = \"A\"",
-			"version = 1\n[league]\nauto_detect = false\nleague = \"A\"\n",
+			"version = 2\n[league]\nauto_detect = false\nleague = \"A\"\n",
 		},
 		{
 			"V1KeepsLegacyLookingKeys",
 			"version = 1\nhotkey = \"F2\"",
-			"version = 1\nhotkey = \"F2\"\n",
+			"version = 2\nhotkey = \"F2\"\n",
 		},
 	}
 
@@ -795,4 +802,36 @@ func TestChatCommandsAndStashSearchesValidate(t *testing.T) {
 
 func TestOneMigrationStepPerVersion(t *testing.T) {
 	assert.Len(t, migrations, int(SettingsVersion))
+}
+
+func TestMigrateV1AutoResults(t *testing.T) {
+	testCases := []struct {
+		name     string
+		have     string
+		expected string
+	}{
+		{
+			"AutoBecomesBelowWithRightOverflow",
+			"version = 1\n[overlay]\nresults = \"auto\"\n",
+			"version = 2\n[overlay]\nresults = \"below\"\nresults_overflow = \"right\"\n",
+		},
+		{
+			"OtherPlacementsAreKept",
+			"version = 1\n[overlay]\nresults = \"left\"\n",
+			"version = 2\n[overlay]\nresults = \"left\"\n",
+		},
+		{
+			"NoOverlaySection",
+			"version = 1\n",
+			"version = 2\n",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := migrated(tc.have)
+			require.NoError(t, err)
+			assert.Equal(t, table(t, tc.expected), got)
+		})
+	}
 }

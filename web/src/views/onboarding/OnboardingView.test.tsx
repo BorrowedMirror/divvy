@@ -5,7 +5,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { PERMISSION_POLL_MS, permissionPollInterval } from "@hooks/queries";
 import type { PermissionInfo_Serialize, PermissionReport_Serialize, Settings_Serialize } from "@src/bindings";
 import { callsOf, emitEvent, fail, renderWithProviders, setupIpc } from "@test/ipc";
-import { OnboardingView, isBlocked } from "@views/onboarding/OnboardingView";
+import { isBlocked } from "@views/onboarding/isBlocked";
+import { OnboardingView } from "@views/onboarding/OnboardingView";
 
 const URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_";
 

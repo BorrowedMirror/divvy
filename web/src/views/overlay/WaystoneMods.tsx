@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 
-import { cx } from "@components/ui";
 import { useSettingsQuery } from "@hooks/queries";
 import { useCommand } from "@hooks/useCommand";
+import { cx } from "@lib/cx";
 import { type Flags, flagFor, toggleFlag, verdictFor } from "@lib/waystone";
 import type { ModFlag, ParsedItem_Serialize } from "@src/bindings";
 import { commands } from "@src/bindings";
@@ -11,9 +11,9 @@ const FLAGS: ModFlag[] = ["danger", "warn", "good"];
 
 const ROW: Record<ModFlag, string> = { danger: "bg-bad/10", warn: "bg-warn/10", good: "bg-good/10" };
 const TAG: Record<ModFlag, string> = {
-  danger: "bg-bad/25 text-bad",
-  warn: "bg-warn/25 text-warn",
-  good: "bg-good/25 text-good",
+  danger: "bg-bad/20 text-bad",
+  warn: "bg-warn/20 text-warn",
+  good: "bg-good/20 text-good",
 };
 
 export function FlagIcon({ flag }: { flag: ModFlag }) {
@@ -88,7 +88,7 @@ export function WaystoneMods({ item }: { item: ParsedItem_Serialize }) {
         </h2>
         <button
           type="button"
-          className="text-[11px] text-gold underline-offset-2 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="text-[11px] text-accent underline-offset-2 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
           onClick={() => void command(commands.openSettingsTab("waystones"))}
         >
           {t("waystone.editFlags")}
@@ -127,8 +127,8 @@ export function WaystoneMods({ item }: { item: ParsedItem_Serialize }) {
                     title={t(`waystone.flag.${f}`)}
                     onClick={() => setFlag(m.template, f)}
                     className={cx(
-                      "grid h-6 w-6 place-items-center rounded border outline-none focus-visible:ring-2 focus-visible:ring-gold",
-                      flag === f ? `${TAG[f]} border-transparent` : "border-line text-muted hover:text-fg",
+                      "grid h-6 w-6 place-items-center rounded border outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      flag === f ? `${TAG[f]} border-transparent` : "border-line-strong text-muted hover:text-fg",
                     )}
                   >
                     <FlagIcon flag={f} />

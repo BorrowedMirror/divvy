@@ -145,6 +145,8 @@
   },
   "settings": {
     "title": "Ajustes",
+    "search": "Buscar ajustes",
+    "noMatches": "Ningún ajuste coincide",
     "tabs": {
       "general": "General",
       "hotkeys": "Atajos",
@@ -154,8 +156,18 @@
       "waystones": "Piedras guía",
       "ingame": "En el juego"
     },
+    "groups": {
+      "appearance": "Apariencia",
+      "startup": "Inicio",
+      "source": "Fuente",
+      "search": "Búsqueda",
+      "placement": "Ubicación",
+      "behaviour": "Comportamiento",
+      "content": "Contenido del panel"
+    },
     "language": "Idioma",
     "theme": "Tema",
+    "palette": "Paleta de colores",
     "startMinimised": "Iniciar minimizado en la bandeja",
     "checkUpdates": "Buscar actualizaciones automáticamente",
     "checkUpdatesHelp": "Busca una nueva versión poco después de iniciar y una vez al día. No se descarga nada hasta que decidas instalarla.",
@@ -169,13 +181,16 @@
     "contact": "Correo de contacto",
     "contactHelp": "Opcional. Se añade al User-Agent para que GGG pueda contactarte si algo falla.",
     "autoHide": "Retardo de ocultación (ms)",
-    "opacity": "Opacidad (0,1–1)",
+    "opacity": "Opacidad",
     "side": "Posición",
     "backend": "Backend de plataforma",
     "backendHelp": "Déjalo en automático salvo que el diagnóstico indique lo contrario. Se aplica tras reiniciar.",
     "save": "Guardar",
     "saving": "Guardando…",
     "saved": "Ajustes guardados",
+    "unsaved_one": "{{count}} cambio sin guardar",
+    "unsaved_many": "{{count}} cambios sin guardar",
+    "unsaved_other": "{{count}} cambios sin guardar",
     "discard": "Descartar cambios",
     "saveFailed": "No se pudo guardar: {{message}}",
     "loadFailed": "No se pudieron cargar los ajustes.",
@@ -197,12 +212,19 @@
     "closePinnedOnGameFocus": "Cerrar un panel fijado al volver a hacer clic en el juego",
     "readyNotice": "Mostrar un aviso sobre el juego cuando Divvy lo detecte",
     "itemLinks": "Enlaces del objeto en el panel",
-    "results": "Precios y anuncios"
+    "results": "Precios y anuncios",
+    "resultsOverflow": "Objetos con muchas estadísticas",
+    "resultsOverflowHelp": "Dónde van los precios y anuncios cuando un objeto tiene tantas estadísticas que el panel tendría que desplazarse."
   },
   "theme": {
     "system": "Sistema",
     "dark": "Oscuro",
     "light": "Claro"
+  },
+  "palette": {
+    "ember": "Brasa",
+    "graphite": "Grafito",
+    "abyss": "Abismo"
   },
   "side": {
     "cursor": "Junto al cursor",
@@ -244,6 +266,10 @@
   },
   "diagnostics": {
     "title": "Diagnóstico",
+    "allGood": "Todo funciona",
+    "unavailable_one": "{{count}} no disponible",
+    "unavailable_many": "{{count}} no disponibles",
+    "unavailable_other": "{{count}} no disponibles",
     "version": "Versión",
     "os": "SO",
     "backend": "Backend",
@@ -413,10 +439,15 @@
     "footnote": "Los modificadores provienen de los datos del juego de Divvy; # representa el valor obtenido. Los modificadores que marques desde el panel también aparecen aquí."
   },
   "resultsLayout": {
-    "below": "Debajo de los filtros",
-    "left": "A la izquierda de los filtros",
-    "right": "A la derecha de los filtros",
-    "auto": "Junto a los filtros en objetos con muchas estadísticas"
+    "above": "Arriba",
+    "below": "Abajo",
+    "left": "Izquierda",
+    "right": "Derecha"
+  },
+  "resultsOverflow": {
+    "none": "Dejarlos arriba o abajo",
+    "left": "Moverlos a la izquierda",
+    "right": "Moverlos a la derecha"
   },
   "ingame": {
     "chat": "Comandos de chat",

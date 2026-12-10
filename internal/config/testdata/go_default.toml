@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 [chat]
 game_log = ''
@@ -89,7 +89,8 @@ group_by_seller = true
 listing_columns = ['seller', 'listed']
 opacity = 0.95
 ready_notice = true
-results = 'below'
+results = 'above'
+results_overflow = 'none'
 scale = 1.0
 side = 'cursor'
 
@@ -117,6 +118,7 @@ autostart = false
 check_updates = true
 language = 'en'
 onboarding_done = false
+palette = 'ember'
 start_minimised = true
 theme = 'system'
 

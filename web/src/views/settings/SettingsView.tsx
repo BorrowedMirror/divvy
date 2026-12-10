@@ -1,16 +1,29 @@
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { Slider } from "@base-ui/react/slider";
 import { Tabs } from "@base-ui/react/tabs";
 import { Toast } from "@base-ui/react/toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { BrandMark } from "@components/BrandMark";
-import { Button, CheckboxField, NumberInput, SelectField, SwitchField, cx } from "@components/ui";
-import { keys, useLeagues, useSaveSettings, useSettingsQuery } from "@hooks/queries";
+import {
+  ChatIcon,
+  DiamondIcon,
+  KeyboardIcon,
+  LayersIcon,
+  MonitorIcon,
+  PulseIcon,
+  SlidersIcon,
+  TradeIcon,
+} from "@components/icons";
+import { Button, CheckboxField, ChipToggle, NumberInput, Segmented, SelectField, SwitchField } from "@components/ui";
+import { keys, useDiagnostics, useLeagues, useSaveSettings, useSettingsQuery } from "@hooks/queries";
 import { useBackendEvent } from "@hooks/useBackendEvent";
 import { LANGUAGES } from "@i18n/index";
+import { formatChord } from "@lib/chord";
+import { cx } from "@lib/cx";
 import { toIpcError, unwrap } from "@lib/ipc";
 import { HOTKEY_ACTIONS, type ValidationErrors, validateSettings } from "@lib/validate";
 import { toggleFlag } from "@lib/waystone";
@@ -21,19 +34,31 @@ import type {
   ModFlag,
   OnlineStatus,
   OverlaySide,
+  Palette,
   PriceSourceKind,
   ResultsLayout,
+  ResultsOverflow,
   Settings_Serialize,
   Theme,
 } from "@src/bindings";
 import { commands, events } from "@src/bindings";
-import { isDirty, useSettingsStore } from "@stores/settings";
+import { changeCount, isDirty, useSettingsStore } from "@stores/settings";
+import { CAPABILITY_KEYS } from "@views/diagnostics/report";
 import { HotkeyRecorder } from "@views/settings/HotkeyRecorder";
 
 type Update = (fn: (s: Settings_Serialize) => Settings_Serialize) => void;
 type TabProps = { s: Settings_Serialize; update: Update; errors: ValidationErrors };
 
 const TABS = ["general", "hotkeys", "ingame", "trade", "overlay", "waystones", "platform"] as const;
+const TAB_ICONS: Record<(typeof TABS)[number], () => ReactNode> = {
+  general: SlidersIcon,
+  hotkeys: KeyboardIcon,
+  ingame: ChatIcon,
+  trade: TradeIcon,
+  overlay: LayersIcon,
+  waystones: DiamondIcon,
+  platform: MonitorIcon,
+};
 
 /** `#/settings?tab=waystones` opens that tab (the panel's "Edit flags" link). */
 function initialTab(): (typeof TABS)[number] {
@@ -42,6 +67,49 @@ function initialTab(): (typeof TABS)[number] {
 }
 
 const LISTING_COLUMNS: ListingColumn[] = ["seller", "item_level", "stock", "listed"];
+
+const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
+  general: [
+    "settings.language",
+    "settings.theme",
+    "settings.palette",
+    "settings.autostart",
+    "settings.startMinimised",
+    "settings.checkUpdates",
+  ],
+  hotkeys: [...HOTKEY_ACTIONS.map((a) => `hotkeys.${a}`), "hotkeys.advancedCopy"],
+  ingame: ["ingame.chat", "ingame.gameLog", "ingame.stash", "ingame.ctrlScroll"],
+  trade: [
+    "settings.source",
+    "settings.leagueAuto",
+    "settings.league",
+    "settings.sellers",
+    "settings.contact",
+    "settings.widenPct",
+    "settings.enableAllStats",
+    "settings.listingCount",
+    "settings.rememberFilters",
+    "settings.convertPrices",
+  ],
+  overlay: [
+    "settings.side",
+    "settings.scale",
+    "settings.opacity",
+    "settings.backdropDim",
+    "settings.autoHide",
+    "settings.closePinnedOnGameFocus",
+    "settings.readyNotice",
+    "settings.results",
+    "settings.resultsOverflow",
+    "settings.groupBySeller",
+    "settings.itemLinks",
+    "settings.listingColumns",
+  ],
+  waystones: [],
+  platform: ["settings.backend"],
+};
+
+const SEARCH_CHORD = { modifiers: ["ctrl" as const], key: "KeyK" };
 
 export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => void }) {
   const [tab, setTab] = useState(initialTab);
@@ -67,11 +135,26 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
   const errors = useMemo(() => (draft ? validateSettings(draft) : {}), [draft]);
   const invalid = Object.keys(errors).length > 0;
   const dirty = isDirty({ base, draft });
+  const changes = changeCount(base, draft);
+  const diagnostics = useDiagnostics().data;
+  const unavailable = diagnostics ? CAPABILITY_KEYS.filter((k) => !diagnostics.capabilities[k]).length : 0;
+  const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (query.isError) {
     return (
       <Shell>
-        <p role="alert" className="text-bad">
+        <p role="alert" className="p-6 text-bad">
           {t("settings.loadFailed")}
         </p>
       </Shell>
@@ -80,7 +163,7 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
   if (!draft) {
     return (
       <Shell>
-        <p className="text-muted">{t("common.loading")}</p>
+        <p className="p-6 text-muted">{t("common.loading")}</p>
       </Shell>
     );
   }
@@ -97,77 +180,168 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
     }
   };
 
+  const q = search.trim().toLocaleLowerCase();
+  const matches = (tab: (typeof TABS)[number]) =>
+    q === "" ? [] : SEARCH_INDEX[tab].map((k) => t(k)).filter((l) => l.toLocaleLowerCase().includes(q));
+  const shown = TABS.filter(
+    (tab) => q === "" || t(`settings.tabs.${tab}`).toLocaleLowerCase().includes(q) || matches(tab).length > 0,
+  );
+
   return (
     <Shell>
-      <header className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BrandMark size={24} />
-          <h1 className="text-lg font-semibold text-gold">{t("settings.title")}</h1>
-        </div>
-        {onOpenDiagnostics && (
-          <button type="button" className="text-sm text-muted underline hover:text-fg" onClick={onOpenDiagnostics}>
-            {t("diagnostics.title")}
-          </button>
-        )}
-      </header>
-      {externalChange && (
-        <div
-          role="status"
-          className="mb-3 flex items-center justify-between rounded-md border border-gold/40 bg-gold/10 p-2 text-sm"
-        >
-          {t("settings.externalChange")}
-          <Button onClick={discard}>{t("settings.reload")}</Button>
-        </div>
-      )}
-      <Tabs.Root value={tab} onValueChange={(v) => setTab(v as (typeof TABS)[number])} className="flex flex-col gap-4">
-        <Tabs.List className="flex gap-1 border-b border-line" aria-label={t("settings.title")}>
-          {TABS.map((tab) => (
-            <Tabs.Tab
-              key={tab}
-              value={tab}
-              className={cx(
-                "-mb-px border-b-2 border-transparent px-3 py-1.5 text-sm text-muted",
-                "hover:text-fg data-[active]:border-gold data-[active]:text-gold",
-                "outline-none focus-visible:ring-2 focus-visible:ring-gold",
-              )}
+      <Tabs.Root
+        orientation="vertical"
+        value={tab}
+        onValueChange={(v) => setTab(v as (typeof TABS)[number])}
+        className="flex min-h-0 flex-1 flex-col sm:flex-row"
+      >
+        <aside className="flex flex-none flex-col gap-0.5 overflow-y-auto border-line bg-surface p-3 max-sm:border-b sm:w-56 sm:border-r">
+          <header className="mb-3 flex items-center gap-2 px-1.5 pt-1">
+            <span className="contents [html[data-overlay='0']_&]:hidden">
+              <BrandMark size={22} />
+            </span>
+            <h1 className="text-base font-semibold">{t("settings.title")}</h1>
+          </header>
+          <label className="mb-3 flex h-8 items-center gap-2 rounded-md border border-line-strong bg-bg px-2.5 text-sm text-muted focus-within:ring-2 focus-within:ring-accent">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
             >
-              {t(`settings.tabs.${tab}`)}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-        <Tabs.Panel value="general">
-          <GeneralTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="hotkeys">
-          <HotkeysTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="ingame">
-          <InGameTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="trade">
-          <TradeTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="overlay">
-          <OverlayTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="waystones">
-          <WaystonesTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
-        <Tabs.Panel value="platform">
-          <PlatformTab s={draft} update={update} errors={errors} />
-        </Tabs.Panel>
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 3 3" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="search"
+              aria-label={t("settings.search")}
+              placeholder={t("settings.search")}
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && search !== "") {
+                  e.preventDefault();
+                  setSearch("");
+                }
+              }}
+              className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+            />
+            <kbd className="font-mono text-[11px]">{formatChord(SEARCH_CHORD)}</kbd>
+          </label>
+          <Tabs.List className="flex flex-col gap-0.5" aria-label={t("settings.title")}>
+            {shown.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted">{t("settings.noMatches")}</p>}
+            {shown.map((tab) => {
+              const Icon = TAB_ICONS[tab];
+              const found = matches(tab);
+              return (
+                <Tabs.Tab
+                  key={tab}
+                  value={tab}
+                  className={cx(
+                    "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm text-muted",
+                    "hover:bg-surface-2 hover:text-fg data-[active]:bg-surface-2 data-[active]:font-medium data-[active]:text-fg",
+                    "outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  )}
+                >
+                  <Icon />
+                  <span className="flex min-w-0 flex-col">
+                    {t(`settings.tabs.${tab}`)}
+                    {found.length > 0 && (
+                      <span className="truncate text-xs font-normal text-muted">{found.join(" · ")}</span>
+                    )}
+                  </span>
+                </Tabs.Tab>
+              );
+            })}
+          </Tabs.List>
+          <div className="flex-1" />
+          {onOpenDiagnostics && (
+            <div className="mt-3">
+              <button
+                type="button"
+                aria-label={t("diagnostics.title")}
+                aria-describedby={diagnostics ? "diagnostics-summary" : undefined}
+                className={cx(
+                  "flex min-h-8 w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm text-muted",
+                  "hover:bg-surface-2 hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                )}
+                onClick={onOpenDiagnostics}
+              >
+                <PulseIcon />
+                <span className="flex min-w-0 flex-col">
+                  {t("diagnostics.title")}
+                  {diagnostics && (
+                    <span id="diagnostics-summary" className="flex items-center gap-1.5 text-xs">
+                      <span
+                        className={cx("h-1.5 w-1.5 shrink-0 rounded-full", unavailable ? "bg-warn-dot" : "bg-good-dot")}
+                        aria-hidden="true"
+                      />
+                      {unavailable ? t("diagnostics.unavailable", { count: unavailable }) : t("diagnostics.allGood")}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
+          )}
+        </aside>
+        <div className="min-w-0 flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]">
+          {externalChange && (
+            <div
+              role="status"
+              className="mb-4 flex items-center justify-between rounded-md border border-accent/40 bg-accent/10 p-2 text-sm"
+            >
+              {t("settings.externalChange")}
+              <Button onClick={discard}>{t("settings.reload")}</Button>
+            </div>
+          )}
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">{t(`settings.tabs.${tab}`)}</h2>
+          <Tabs.Panel value="general">
+            <GeneralTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="hotkeys">
+            <HotkeysTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="ingame">
+            <InGameTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="trade">
+            <TradeTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="overlay">
+            <OverlayTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="waystones">
+            <WaystonesTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="platform">
+            <PlatformTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+        </div>
       </Tabs.Root>
-      <footer className="mt-6 flex items-center justify-end gap-2 border-t border-line pt-4">
-        {invalid && (
-          <p className="mr-auto text-sm text-bad" role="alert">
-            {t("settings.fixErrors")}
-          </p>
-        )}
-        {saveError && (
-          <p className="mr-auto text-sm text-bad" role="alert">
-            {t("settings.saveFailed", { message: saveError })}
-          </p>
-        )}
+      <footer className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-line bg-surface px-6 py-3">
+        <div className="mr-auto flex min-w-0 items-center gap-4">
+          {diagnostics && <span className="font-mono text-xs text-muted">v{diagnostics.version}</span>}
+          {dirty && !invalid && !saveError && (
+            <p className="flex items-center gap-2 text-sm text-muted" role="status">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              {t("settings.unsaved", { count: Math.max(changes, 1) })}
+            </p>
+          )}
+          {invalid && (
+            <p className="text-sm text-bad" role="alert">
+              {t("settings.fixErrors")}
+            </p>
+          )}
+          {saveError && (
+            <p className="text-sm text-bad" role="alert">
+              {t("settings.saveFailed", { message: saveError })}
+            </p>
+          )}
+        </div>
         <Button onClick={discard} disabled={!dirty || save.isPending}>
           {t("settings.discard")}
         </Button>
@@ -181,31 +355,57 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div data-testid="settings-root" className="mx-auto min-h-screen max-w-2xl bg-bg p-6 text-fg">
+    <div data-testid="settings-root" className="flex min-h-screen w-full flex-col bg-bg text-fg">
       {children}
     </div>
   );
 }
 
+function Group({ title, children }: { title?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={title ? id : undefined} className="flex flex-col gap-2">
+      {title && (
+        <h3 id={id} className="text-xs font-medium text-muted">
+          {title}
+        </h3>
+      )}
+      <div className="divide-y divide-line rounded-lg border border-line bg-surface">{children}</div>
+    </section>
+  );
+}
+
+/** A control without an id (a segmented control or a set of checkboxes) names itself, so the
+ * label is plain text. */
 function Row({
   label,
   htmlFor,
+  description,
   error,
+  fit,
   children,
 }: {
   label: string;
-  htmlFor: string;
+  htmlFor?: string;
+  description?: string;
   error?: string;
+  fit?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const Label = htmlFor ? "label" : "span";
   return (
-    <div className="flex flex-col gap-1 py-1.5">
-      <div className="flex items-center justify-between gap-4">
-        <label htmlFor={htmlFor} className="text-sm">
-          {label}
-        </label>
-        <div className="w-48">{children}</div>
+    <div className="flex flex-col gap-1 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Label htmlFor={htmlFor} className="text-sm font-medium">
+            {label}
+          </Label>
+          {description && <p className="text-xs text-muted">{description}</p>}
+        </div>
+        <div className={fit ? "flex shrink-0 flex-wrap justify-end gap-x-4 gap-y-1.5" : "w-56 shrink-0"}>
+          {children}
+        </div>
       </div>
       {error && (
         <p className="text-right text-xs text-bad" role="alert">
@@ -216,46 +416,60 @@ function Row({
   );
 }
 
+const groups = "flex flex-col gap-6";
+
 function GeneralTab({ s, update }: TabProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col">
-      <Row label={t("settings.language")} htmlFor="set-language">
-        <SelectField
-          id="set-language"
-          label={t("settings.language")}
-          hideLabel
-          value={s.ui.language}
-          options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
-          onChange={(language) => update((d) => ({ ...d, ui: { ...d.ui, language } }))}
+    <div className={groups}>
+      <Group title={t("settings.groups.appearance")}>
+        <Row label={t("settings.language")} htmlFor="set-language">
+          <SelectField
+            id="set-language"
+            label={t("settings.language")}
+            hideLabel
+            value={s.ui.language}
+            options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+            onChange={(language) => update((d) => ({ ...d, ui: { ...d.ui, language } }))}
+          />
+        </Row>
+        <Row label={t("settings.theme")} fit>
+          <Segmented<Theme>
+            label={t("settings.theme")}
+            value={s.ui.theme}
+            options={(["system", "dark", "light"] as const).map((v) => ({ value: v, label: t(`theme.${v}`) }))}
+            onChange={(theme) => update((d) => ({ ...d, ui: { ...d.ui, theme } }))}
+          />
+        </Row>
+        <Row label={t("settings.palette")} htmlFor="set-palette">
+          <SelectField<Palette>
+            id="set-palette"
+            label={t("settings.palette")}
+            hideLabel
+            value={s.ui.palette}
+            options={(["ember", "graphite", "abyss"] as const).map((v) => ({ value: v, label: t(`palette.${v}`) }))}
+            onChange={(palette) => update((d) => ({ ...d, ui: { ...d.ui, palette } }))}
+          />
+        </Row>
+      </Group>
+      <Group title={t("settings.groups.startup")}>
+        <SwitchField
+          label={t("settings.autostart")}
+          checked={s.ui.autostart}
+          onChange={(autostart) => update((d) => ({ ...d, ui: { ...d.ui, autostart } }))}
         />
-      </Row>
-      <Row label={t("settings.theme")} htmlFor="set-theme">
-        <SelectField<Theme>
-          id="set-theme"
-          label={t("settings.theme")}
-          hideLabel
-          value={s.ui.theme}
-          options={(["system", "dark", "light"] as const).map((v) => ({ value: v, label: t(`theme.${v}`) }))}
-          onChange={(theme) => update((d) => ({ ...d, ui: { ...d.ui, theme } }))}
+        <SwitchField
+          label={t("settings.startMinimised")}
+          checked={s.ui.start_minimised}
+          onChange={(start_minimised) => update((d) => ({ ...d, ui: { ...d.ui, start_minimised } }))}
         />
-      </Row>
-      <SwitchField
-        label={t("settings.autostart")}
-        checked={s.ui.autostart}
-        onChange={(autostart) => update((d) => ({ ...d, ui: { ...d.ui, autostart } }))}
-      />
-      <SwitchField
-        label={t("settings.startMinimised")}
-        checked={s.ui.start_minimised}
-        onChange={(start_minimised) => update((d) => ({ ...d, ui: { ...d.ui, start_minimised } }))}
-      />
-      <SwitchField
-        label={t("settings.checkUpdates")}
-        description={t("settings.checkUpdatesHelp")}
-        checked={s.ui.check_updates}
-        onChange={(check_updates) => update((d) => ({ ...d, ui: { ...d.ui, check_updates } }))}
-      />
+        <SwitchField
+          label={t("settings.checkUpdates")}
+          description={t("settings.checkUpdatesHelp")}
+          checked={s.ui.check_updates}
+          onChange={(check_updates) => update((d) => ({ ...d, ui: { ...d.ui, check_updates } }))}
+        />
+      </Group>
     </div>
   );
 }
@@ -265,24 +479,27 @@ function HotkeysTab({ s, update, errors }: TabProps) {
   // rebind_hotkey validates, persists and emits settings-changed, so apply it to base too.
   const persisted = useSettingsStore((st) => st.persisted);
   return (
-    <div className="flex flex-col">
-      <p className="mb-2 text-xs text-muted">{t("hotkeys.help")}</p>
-      {HOTKEY_ACTIONS.map((action) => (
-        <HotkeyRecorder
-          key={action}
-          action={action}
-          chord={s.hotkeys[action]}
-          others={allChords(s).filter((c) => c !== s.hotkeys[action])}
-          error={errors[`hotkeys.${action}`]}
-          onBound={(chord) => persisted((d) => ({ ...d, hotkeys: { ...d.hotkeys, [action]: chord } }))}
+    <div className="flex flex-col gap-3">
+      <p className="text-xs text-muted">{t("hotkeys.help")}</p>
+      <Group>
+        {HOTKEY_ACTIONS.map((action) => (
+          <HotkeyRecorder
+            key={action}
+            className="px-4 py-3"
+            action={action}
+            chord={s.hotkeys[action]}
+            others={allChords(s).filter((c) => c !== s.hotkeys[action])}
+            error={errors[`hotkeys.${action}`]}
+            onBound={(chord) => persisted((d) => ({ ...d, hotkeys: { ...d.hotkeys, [action]: chord } }))}
+          />
+        ))}
+        <SwitchField
+          label={t("hotkeys.advancedCopy")}
+          description={t("hotkeys.advancedCopyHelp")}
+          checked={s.hotkeys.advanced_copy}
+          onChange={(advanced_copy) => update((d) => ({ ...d, hotkeys: { ...d.hotkeys, advanced_copy } }))}
         />
-      ))}
-      <SwitchField
-        label={t("hotkeys.advancedCopy")}
-        description={t("hotkeys.advancedCopyHelp")}
-        checked={s.hotkeys.advanced_copy}
-        onChange={(advanced_copy) => update((d) => ({ ...d, hotkeys: { ...d.hotkeys, advanced_copy } }))}
-      />
+      </Group>
     </div>
   );
 }
@@ -312,11 +529,11 @@ function InGameTab({ s, update, errors }: TabProps) {
   const setStash = (patch: Partial<Settings_Serialize["stash"]>) =>
     update((d) => ({ ...d, stash: { ...d.stash, ...patch } }));
   const input =
-    "min-w-0 flex-1 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold";
+    "min-w-0 flex-1 rounded-md border border-line-strong bg-bg px-2 py-1 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
-    <div className="flex flex-col gap-5">
+    <div className={groups}>
       <section aria-labelledby="chat-heading" className="flex flex-col gap-2">
-        <h3 id="chat-heading" className="text-sm font-semibold">
+        <h3 id="chat-heading" className="text-xs font-medium text-muted">
           {t("ingame.chat")}
         </h3>
         <p className="text-xs text-muted">{t("ingame.chatHelp")}</p>
@@ -324,130 +541,140 @@ function InGameTab({ s, update, errors }: TabProps) {
           className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs"
           aria-label={t("ingame.placeholders")}
         >
-          <dt className="font-mono text-gold">@last</dt>
+          <dt className="font-mono text-accent">@last</dt>
           <dd className="text-muted">{t("ingame.placeholderLast")}</dd>
-          <dt className="font-mono text-gold">@area</dt>
+          <dt className="font-mono text-accent">@area</dt>
           <dd className="text-muted">{t("ingame.placeholderArea")}</dd>
-          <dt className="font-mono text-gold">&amp;&amp;</dt>
+          <dt className="font-mono text-accent">&amp;&amp;</dt>
           <dd className="text-muted">{t("ingame.placeholderChain", { example: "@last ty&&/kick @last" })}</dd>
         </dl>
-        {s.chat.commands.map((c, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: editable rows have no id; the position is their identity.
-          <div key={i} className="flex flex-wrap items-center gap-2" data-testid="chat-command">
-            <input
-              aria-label={t("ingame.commandText", { n: i + 1 })}
-              className={input}
-              value={c.text}
-              onChange={(e) =>
-                setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, text: e.currentTarget.value } : x)))
-              }
-            />
-            <CheckboxField
-              label={t("ingame.send")}
-              checked={c.send}
-              onChange={(send) => setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, send } : x)))}
-            />
-            <HotkeyRecorder
-              action={{ chat: i }}
-              id={`chat-${i}`}
-              draft
-              label={t("ingame.commandHotkey", { n: i + 1 })}
-              chord={c.chord}
-              others={others(c.chord)}
-              error={errors[`chat.commands[${i}]`]}
-              onBound={(chord) => setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, chord } : x)))}
-            />
+        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          {s.chat.commands.map((c, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: editable rows have no id; the position is their identity.
+            <div key={i} className="flex flex-wrap items-center gap-2 px-4 py-2" data-testid="chat-command">
+              <input
+                aria-label={t("ingame.commandText", { n: i + 1 })}
+                className={input}
+                value={c.text}
+                onChange={(e) =>
+                  setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, text: e.currentTarget.value } : x)))
+                }
+              />
+              <CheckboxField
+                label={t("ingame.send")}
+                checked={c.send}
+                onChange={(send) => setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, send } : x)))}
+              />
+              <HotkeyRecorder
+                action={{ chat: i }}
+                id={`chat-${i}`}
+                draft
+                label={t("ingame.commandHotkey", { n: i + 1 })}
+                chord={c.chord}
+                others={others(c.chord)}
+                error={errors[`chat.commands[${i}]`]}
+                onBound={(chord) => setChat(s.chat.commands.map((x, j) => (j === i ? { ...x, chord } : x)))}
+              />
+              <Button
+                aria-label={t("ingame.remove", { what: c.text || t("ingame.chat") })}
+                onClick={() => setChat(s.chat.commands.filter((_, j) => j !== i))}
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+          <div className="px-4 py-3">
             <Button
-              aria-label={t("ingame.remove", { what: c.text || t("ingame.chat") })}
-              onClick={() => setChat(s.chat.commands.filter((_, j) => j !== i))}
+              disabled={s.chat.commands.length >= 20}
+              onClick={() =>
+                setChat([...s.chat.commands, { chord: { modifiers: [], key: "" }, text: "/", send: true }])
+              }
             >
-              ×
+              {t("ingame.addCommand")}
             </Button>
           </div>
-        ))}
-        <div>
-          <Button
-            disabled={s.chat.commands.length >= 20}
-            onClick={() => setChat([...s.chat.commands, { chord: { modifiers: [], key: "" }, text: "/", send: true }])}
-          >
-            {t("ingame.addCommand")}
-          </Button>
         </div>
-        <label className="flex flex-col gap-1 text-sm">
-          {t("ingame.gameLog")}
-          <input
-            className={input}
-            value={s.chat.game_log}
-            placeholder={t("ingame.gameLogAuto")}
-            spellCheck={false}
-            onChange={(e) => {
-              const game_log = e.currentTarget.value;
-              update((d) => ({ ...d, chat: { ...d.chat, game_log } }));
-            }}
-          />
-        </label>
-        <p className="text-xs text-muted" data-testid="game-log-status">
-          {gameLog.data
-            ? t("ingame.gameLogFound", { path: gameLog.data })
-            : gameLog.isSuccess
-              ? t("ingame.gameLogMissing")
-              : null}
-        </p>
+        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              {t("ingame.gameLog")}
+              <input
+                className={input}
+                value={s.chat.game_log}
+                placeholder={t("ingame.gameLogAuto")}
+                spellCheck={false}
+                onChange={(e) => {
+                  const game_log = e.currentTarget.value;
+                  update((d) => ({ ...d, chat: { ...d.chat, game_log } }));
+                }}
+              />
+            </label>
+            <p className="text-xs text-muted" data-testid="game-log-status">
+              {gameLog.data
+                ? t("ingame.gameLogFound", { path: gameLog.data })
+                : gameLog.isSuccess
+                  ? t("ingame.gameLogMissing")
+                  : null}
+            </p>
+          </div>
+        </div>
       </section>
       <section aria-labelledby="stash-heading" className="flex flex-col gap-2">
-        <h3 id="stash-heading" className="text-sm font-semibold">
+        <h3 id="stash-heading" className="text-xs font-medium text-muted">
           {t("ingame.stash")}
         </h3>
         <p className="text-xs text-muted">{t("ingame.stashHelp")}</p>
-        {s.stash.searches.map((c, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: editable rows have no id; the position is their identity.
-          <div key={i} className="flex flex-wrap items-center gap-2" data-testid="stash-search">
-            <input
-              aria-label={t("ingame.searchText", { n: i + 1 })}
-              className={input}
-              value={c.text}
-              onChange={(e) =>
-                setStash({
-                  searches: s.stash.searches.map((x, j) => (j === i ? { ...x, text: e.currentTarget.value } : x)),
-                })
-              }
-            />
-            <HotkeyRecorder
-              action={{ stash_search: i }}
-              id={`stash-${i}`}
-              draft
-              label={t("ingame.searchHotkey", { n: i + 1 })}
-              chord={c.chord}
-              others={others(c.chord)}
-              error={errors[`stash.searches[${i}]`]}
-              onBound={(chord) =>
-                setStash({ searches: s.stash.searches.map((x, j) => (j === i ? { ...x, chord } : x)) })
-              }
-            />
+        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          {s.stash.searches.map((c, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: editable rows have no id; the position is their identity.
+            <div key={i} className="flex flex-wrap items-center gap-2 px-4 py-2" data-testid="stash-search">
+              <input
+                aria-label={t("ingame.searchText", { n: i + 1 })}
+                className={input}
+                value={c.text}
+                onChange={(e) =>
+                  setStash({
+                    searches: s.stash.searches.map((x, j) => (j === i ? { ...x, text: e.currentTarget.value } : x)),
+                  })
+                }
+              />
+              <HotkeyRecorder
+                action={{ stash_search: i }}
+                id={`stash-${i}`}
+                draft
+                label={t("ingame.searchHotkey", { n: i + 1 })}
+                chord={c.chord}
+                others={others(c.chord)}
+                error={errors[`stash.searches[${i}]`]}
+                onBound={(chord) =>
+                  setStash({ searches: s.stash.searches.map((x, j) => (j === i ? { ...x, chord } : x)) })
+                }
+              />
+              <Button
+                aria-label={t("ingame.remove", { what: c.text || t("ingame.stash") })}
+                onClick={() => setStash({ searches: s.stash.searches.filter((_, j) => j !== i) })}
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+          <div className="px-4 py-3">
             <Button
-              aria-label={t("ingame.remove", { what: c.text || t("ingame.stash") })}
-              onClick={() => setStash({ searches: s.stash.searches.filter((_, j) => j !== i) })}
+              disabled={s.stash.searches.length >= 20}
+              onClick={() =>
+                setStash({ searches: [...s.stash.searches, { chord: { modifiers: [], key: "" }, text: "" }] })
+              }
             >
-              ×
+              {t("ingame.addSearch")}
             </Button>
           </div>
-        ))}
-        <div>
-          <Button
-            disabled={s.stash.searches.length >= 20}
-            onClick={() =>
-              setStash({ searches: [...s.stash.searches, { chord: { modifiers: [], key: "" }, text: "" }] })
-            }
-          >
-            {t("ingame.addSearch")}
-          </Button>
+          <SwitchField
+            label={t("ingame.ctrlScroll")}
+            description={t("ingame.ctrlScrollHelp")}
+            checked={s.stash.ctrl_scroll_tabs}
+            onChange={(ctrl_scroll_tabs) => setStash({ ctrl_scroll_tabs })}
+          />
         </div>
-        <SwitchField
-          label={t("ingame.ctrlScroll")}
-          description={t("ingame.ctrlScrollHelp")}
-          checked={s.stash.ctrl_scroll_tabs}
-          onChange={(ctrl_scroll_tabs) => setStash({ ctrl_scroll_tabs })}
-        />
       </section>
     </div>
   );
@@ -465,116 +692,125 @@ function TradeTab({ s, update, errors }: TabProps) {
     update((d) => ({ ...d, trade: { ...d.trade, ...patch } }));
 
   return (
-    <div className="flex flex-col">
-      <Row label={t("settings.source")} htmlFor="set-source">
-        <SelectField<PriceSourceKind>
-          id="set-source"
-          label={t("settings.source")}
-          hideLabel
-          value={s.trade.source}
-          options={(["trade", "poe_ninja", "poe2_scout"] as const).map((v) => ({ value: v, label: t(`source.${v}`) }))}
-          onChange={(source) => setTrade({ source })}
-        />
-      </Row>
-      <SwitchField
-        label={t("settings.leagueAuto")}
-        checked={s.league.auto_detect}
-        onChange={(auto_detect) => update((d) => ({ ...d, league: { ...d.league, auto_detect } }))}
-      />
-      <Row label={t("settings.league")} htmlFor="set-league" error={errors["league.league"]}>
-        {leagues.isError ? (
-          <p className="text-xs text-bad" role="alert">
-            {t("settings.leaguesFailed", { message: leagues.error.message })}
-          </p>
-        ) : (
-          <SelectField
-            id="set-league"
-            label={t("settings.league")}
+    <div className={groups}>
+      <Group title={t("settings.groups.source")}>
+        <Row label={t("settings.source")} htmlFor="set-source">
+          <SelectField<PriceSourceKind>
+            id="set-source"
+            label={t("settings.source")}
             hideLabel
-            disabled={s.league.auto_detect || leagueOptions.length === 0}
-            value={current ?? ""}
-            options={leagueOptions}
-            onChange={(league) => update((d) => ({ ...d, league: { ...d.league, league } }))}
+            value={s.trade.source}
+            options={(["trade", "poe_ninja", "poe2_scout"] as const).map((v) => ({
+              value: v,
+              label: t(`source.${v}`),
+            }))}
+            onChange={(source) => setTrade({ source })}
           />
-        )}
-      </Row>
-      <Row label={t("settings.sellers")} htmlFor="set-sellers">
-        <SelectField<OnlineStatus>
-          id="set-sellers"
-          label={t("settings.sellers")}
-          hideLabel
-          value={s.trade.sellers}
-          options={(["securable", "online", "any"] as const).map((v) => ({ value: v, label: t(`status.${v}`) }))}
-          onChange={(sellers) => setTrade({ sellers })}
+        </Row>
+        <SwitchField
+          label={t("settings.leagueAuto")}
+          checked={s.league.auto_detect}
+          onChange={(auto_detect) => update((d) => ({ ...d, league: { ...d.league, auto_detect } }))}
         />
-      </Row>
-      <Row label={t("settings.widenPct")} htmlFor="set-widen" error={errors["trade.widen_pct"]}>
-        <NumberInput
-          id="set-widen"
-          label={t("settings.widenPct")}
-          value={s.trade.widen_pct}
-          step={1}
-          invalid={Boolean(errors["trade.widen_pct"])}
-          onChange={(widen_pct) => widen_pct !== null && setTrade({ widen_pct })}
-        />
-      </Row>
-      <SwitchField
-        label={t("settings.enableAllStats")}
-        checked={s.trade.enable_all_stats}
-        onChange={(enable_all_stats) => setTrade({ enable_all_stats })}
-      />
-      <Row label={t("settings.listingCount")} htmlFor="set-listing-count">
-        <SelectField<string>
-          id="set-listing-count"
-          label={t("settings.listingCount")}
-          hideLabel
-          value={String(s.trade.listing_count)}
-          options={["10", "20", "40", "60", "100"].map((v) => ({ value: v, label: v }))}
-          onChange={(v) => setTrade({ listing_count: Number(v) })}
-        />
-      </Row>
-      <SwitchField
-        label={t("settings.rememberFilters")}
-        description={t("settings.rememberFiltersHelp")}
-        checked={s.trade.remember_filters}
-        onChange={(remember_filters) => setTrade({ remember_filters })}
-      />
-      <div>
-        <Button
-          onClick={async () => {
-            const res = await commands.clearFilterMemory();
-            if (res.status === "ok") setForgot(true);
-          }}
-        >
-          {t("settings.forgetFilters")}
-        </Button>
-        {forgot && (
-          <span role="status" className="ml-2 text-xs text-good">
-            {t("settings.forgotFilters")}
-          </span>
-        )}
-      </div>
-      <SwitchField
-        label={t("settings.convertPrices")}
-        description={t("settings.convertPricesHelp")}
-        checked={s.trade.convert_prices}
-        onChange={(convert_prices) => setTrade({ convert_prices })}
-      />
-      <Row label={t("settings.contact")} htmlFor="contact" error={errors["trade.contact"]}>
-        <input
-          id="contact"
-          type="email"
-          aria-invalid={Boolean(errors["trade.contact"]) || undefined}
-          placeholder="you@example.com"
-          value={s.trade.contact ?? ""}
-          onChange={(e) => setTrade({ contact: e.target.value === "" ? null : e.target.value })}
-          className={cx(
-            "w-full rounded-md border bg-surface-2 px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold",
-            errors["trade.contact"] ? "border-bad" : "border-line",
+        <Row label={t("settings.league")} htmlFor="set-league" error={errors["league.league"]}>
+          {leagues.isError ? (
+            <p className="text-xs text-bad" role="alert">
+              {t("settings.leaguesFailed", { message: leagues.error.message })}
+            </p>
+          ) : (
+            <SelectField
+              id="set-league"
+              label={t("settings.league")}
+              hideLabel
+              disabled={s.league.auto_detect || leagueOptions.length === 0}
+              value={current ?? ""}
+              options={leagueOptions}
+              onChange={(league) => update((d) => ({ ...d, league: { ...d.league, league } }))}
+            />
           )}
+        </Row>
+        <Row label={t("settings.sellers")} fit>
+          <Segmented<OnlineStatus>
+            label={t("settings.sellers")}
+            value={s.trade.sellers}
+            options={(["securable", "online", "any"] as const).map((v) => ({ value: v, label: t(`status.${v}`) }))}
+            onChange={(sellers) => setTrade({ sellers })}
+          />
+        </Row>
+        <Row
+          label={t("settings.contact")}
+          htmlFor="contact"
+          description={t("settings.contactHelp")}
+          error={errors["trade.contact"]}
+        >
+          <input
+            id="contact"
+            type="email"
+            aria-invalid={Boolean(errors["trade.contact"]) || undefined}
+            placeholder="you@example.com"
+            value={s.trade.contact ?? ""}
+            onChange={(e) => setTrade({ contact: e.target.value === "" ? null : e.target.value })}
+            className={cx(
+              "w-full rounded-md border bg-bg px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              errors["trade.contact"] ? "border-bad" : "border-line-strong",
+            )}
+          />
+        </Row>
+      </Group>
+      <Group title={t("settings.groups.search")}>
+        <Row label={t("settings.widenPct")} htmlFor="set-widen" error={errors["trade.widen_pct"]}>
+          <NumberInput
+            id="set-widen"
+            label={t("settings.widenPct")}
+            value={s.trade.widen_pct}
+            step={1}
+            invalid={Boolean(errors["trade.widen_pct"])}
+            onChange={(widen_pct) => widen_pct !== null && setTrade({ widen_pct })}
+          />
+        </Row>
+        <SwitchField
+          label={t("settings.enableAllStats")}
+          checked={s.trade.enable_all_stats}
+          onChange={(enable_all_stats) => setTrade({ enable_all_stats })}
         />
-      </Row>
-      <p className="text-xs text-muted">{t("settings.contactHelp")}</p>
+        <Row label={t("settings.listingCount")} htmlFor="set-listing-count">
+          <SelectField<string>
+            id="set-listing-count"
+            label={t("settings.listingCount")}
+            hideLabel
+            value={String(s.trade.listing_count)}
+            options={["10", "20", "40", "60", "100"].map((v) => ({ value: v, label: v }))}
+            onChange={(v) => setTrade({ listing_count: Number(v) })}
+          />
+        </Row>
+        <SwitchField
+          label={t("settings.rememberFilters")}
+          description={t("settings.rememberFiltersHelp")}
+          checked={s.trade.remember_filters}
+          onChange={(remember_filters) => setTrade({ remember_filters })}
+        />
+        <div className="flex items-center justify-end gap-3 px-4 py-3">
+          {forgot && (
+            <span role="status" className="text-xs text-good">
+              {t("settings.forgotFilters")}
+            </span>
+          )}
+          <Button
+            onClick={async () => {
+              const res = await commands.clearFilterMemory();
+              if (res.status === "ok") setForgot(true);
+            }}
+          >
+            {t("settings.forgetFilters")}
+          </Button>
+        </div>
+        <SwitchField
+          label={t("settings.convertPrices")}
+          description={t("settings.convertPricesHelp")}
+          checked={s.trade.convert_prices}
+          onChange={(convert_prices) => setTrade({ convert_prices })}
+        />
+      </Group>
     </div>
   );
 }
@@ -621,7 +857,7 @@ function WaystonesTab({ s, update }: TabProps) {
       <div
         role="radiogroup"
         aria-label={t("waystone.flagFor", { mod: text })}
-        className="grid grid-cols-4 overflow-hidden rounded-md border border-line text-xs"
+        className="grid grid-cols-4 overflow-hidden rounded-md border border-line-strong text-xs"
       >
         {CHOICES.map((c) => {
           const on = (flags[text] ?? null) === c;
@@ -634,11 +870,11 @@ function WaystonesTab({ s, update }: TabProps) {
               aria-checked={on}
               onClick={() => setFlags(toggleFlag(flags, text, c))}
               className={cx(
-                "py-1 outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-inset",
+                "py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
                 !on && "text-muted hover:text-fg",
-                on && c === "danger" && "bg-bad/30 font-semibold text-bad",
-                on && c === "warn" && "bg-warn/30 font-semibold text-warn",
-                on && c === "good" && "bg-good/30 font-semibold text-good",
+                on && c === "danger" && "bg-bad/25 font-semibold text-bad",
+                on && c === "warn" && "bg-warn/25 font-semibold text-warn",
+                on && c === "good" && "bg-good/25 font-semibold text-good",
                 on && c === null && "bg-surface-3 font-semibold text-fg",
               )}
             >
@@ -673,7 +909,7 @@ function WaystonesTab({ s, update }: TabProps) {
           placeholder={t("waystone.searchPlaceholder", { count: catalog.data?.length ?? 0 })}
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
-          className="min-w-0 flex-1 rounded-md border border-line bg-surface-2 px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="min-w-0 flex-1 rounded-md border border-line-strong bg-bg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
         <span className="flex gap-1.5 text-xs" data-testid="waystone-counts">
           <span className="rounded-full bg-bad/15 px-2 py-1 text-bad">
@@ -693,10 +929,7 @@ function WaystonesTab({ s, update }: TabProps) {
           if (items.length === 0) return null;
           return (
             <section key={g} aria-labelledby={`waystone-group-${g}`}>
-              <h3
-                id={`waystone-group-${g}`}
-                className="bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-gold uppercase"
-              >
+              <h3 id={`waystone-group-${g}`} className="bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted">
                 {t(`waystone.group.${g}`)}
               </h3>
               <ul>{items.map((m) => row(m.text))}</ul>
@@ -705,10 +938,7 @@ function WaystonesTab({ s, update }: TabProps) {
         })}
         {others.length > 0 && (
           <section aria-labelledby="waystone-group-other">
-            <h3
-              id="waystone-group-other"
-              className="bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-gold uppercase"
-            >
+            <h3 id="waystone-group-other" className="bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted">
               {t("waystone.group.other")}
             </h3>
             <ul>{others.map(row)}</ul>
@@ -725,127 +955,156 @@ function OverlayTab({ s, update, errors }: TabProps) {
   const setOverlay = (patch: Partial<Settings_Serialize["overlay"]>) =>
     update((d) => ({ ...d, overlay: { ...d.overlay, ...patch } }));
   return (
-    <div className="flex flex-col">
-      <Row label={t("settings.autoHide")} htmlFor="set-autohide" error={errors["overlay.auto_hide_ms"]}>
-        <NumberInput
-          id="set-autohide"
-          label={t("settings.autoHide")}
-          value={s.overlay.auto_hide_ms}
-          step={100}
-          invalid={Boolean(errors["overlay.auto_hide_ms"])}
-          onChange={(auto_hide_ms) => auto_hide_ms !== null && setOverlay({ auto_hide_ms })}
+    <div className={groups}>
+      <Group title={t("settings.groups.placement")}>
+        <Row label={t("settings.side")} htmlFor="set-side">
+          <SelectField<OverlaySide>
+            id="set-side"
+            label={t("settings.side")}
+            hideLabel
+            value={s.overlay.side}
+            options={(["cursor", "left", "right", "last"] as const).map((v) => ({ value: v, label: t(`side.${v}`) }))}
+            onChange={(side) => setOverlay({ side })}
+          />
+        </Row>
+        <Row label={t("settings.scale")} fit>
+          <Segmented<string>
+            label={t("settings.scale")}
+            value={String(s.overlay.scale)}
+            options={["0.75", "0.9", "1", "1.1", "1.25", "1.5"].map((v) => ({
+              value: v,
+              label: `${Math.round(Number(v) * 100)}%`,
+            }))}
+            onChange={(v) => setOverlay({ scale: Number(v) })}
+          />
+        </Row>
+        <Row label={t("settings.opacity")} error={errors["overlay.opacity"]}>
+          <Slider.Root
+            value={Math.round((s.overlay.opacity ?? 1) * 100)}
+            min={10}
+            max={100}
+            step={5}
+            onValueChange={(v) => setOverlay({ opacity: (v as number) / 100 })}
+            className="flex items-center gap-3"
+          >
+            <Slider.Control className="flex h-5 flex-1 cursor-pointer touch-none items-center select-none">
+              <Slider.Track className="h-1 w-full rounded-full bg-surface-3">
+                <Slider.Indicator className="rounded-full bg-accent-fill" />
+                <Slider.Thumb
+                  aria-label={t("settings.opacity")}
+                  getAriaValueText={(_, v) => `${v}%`}
+                  className="h-3.5 w-3.5 rounded-full bg-fg shadow-[0_0_0_3px_var(--k-surface)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                />
+              </Slider.Track>
+            </Slider.Control>
+            <Slider.Value className="w-10 text-right font-mono text-sm tabular-nums">{(_, v) => `${v}%`}</Slider.Value>
+          </Slider.Root>
+        </Row>
+        <Row label={t("settings.backdropDim")} fit>
+          <Segmented<string>
+            label={t("settings.backdropDim")}
+            value={String(s.overlay.backdrop_dim)}
+            options={(
+              [
+                ["0", "none"],
+                ["0.3", "light"],
+                ["0.6", "medium"],
+                ["0.8", "strong"],
+              ] as const
+            ).map(([v, k]) => ({ value: v, label: t(`dim.${k}`) }))}
+            onChange={(v) => setOverlay({ backdrop_dim: Number(v) })}
+          />
+        </Row>
+      </Group>
+      <Group title={t("settings.groups.behaviour")}>
+        <Row label={t("settings.autoHide")} htmlFor="set-autohide" error={errors["overlay.auto_hide_ms"]}>
+          <NumberInput
+            id="set-autohide"
+            label={t("settings.autoHide")}
+            value={s.overlay.auto_hide_ms}
+            step={100}
+            invalid={Boolean(errors["overlay.auto_hide_ms"])}
+            onChange={(auto_hide_ms) => auto_hide_ms !== null && setOverlay({ auto_hide_ms })}
+          />
+        </Row>
+        <SwitchField
+          label={t("settings.closePinnedOnGameFocus")}
+          checked={s.overlay.close_pinned_on_game_focus}
+          onChange={(close_pinned_on_game_focus) => setOverlay({ close_pinned_on_game_focus })}
         />
-      </Row>
-      <Row label={t("settings.opacity")} htmlFor="set-opacity" error={errors["overlay.opacity"]}>
-        <NumberInput
-          id="set-opacity"
-          label={t("settings.opacity")}
-          value={s.overlay.opacity}
-          step={0.05}
-          invalid={Boolean(errors["overlay.opacity"])}
-          onChange={(opacity) => opacity !== null && setOverlay({ opacity })}
+        <SwitchField
+          label={t("settings.readyNotice")}
+          checked={s.overlay.ready_notice}
+          onChange={(ready_notice) => setOverlay({ ready_notice })}
         />
-      </Row>
-      <Row label={t("settings.side")} htmlFor="set-side">
-        <SelectField<OverlaySide>
-          id="set-side"
-          label={t("settings.side")}
-          hideLabel
-          value={s.overlay.side}
-          options={(["cursor", "left", "right", "last"] as const).map((v) => ({ value: v, label: t(`side.${v}`) }))}
-          onChange={(side) => setOverlay({ side })}
-        />
-      </Row>
-      <Row label={t("settings.scale")} htmlFor="set-scale">
-        <SelectField<string>
-          id="set-scale"
-          label={t("settings.scale")}
-          hideLabel
-          value={String(s.overlay.scale)}
-          options={["0.75", "0.9", "1", "1.1", "1.25", "1.5"].map((v) => ({
-            value: v,
-            label: `${Math.round(Number(v) * 100)}%`,
-          }))}
-          onChange={(v) => setOverlay({ scale: Number(v) })}
-        />
-      </Row>
-      <Row label={t("settings.backdropDim")} htmlFor="set-dim">
-        <SelectField<string>
-          id="set-dim"
-          label={t("settings.backdropDim")}
-          hideLabel
-          value={String(s.overlay.backdrop_dim)}
-          options={(
-            [
-              ["0", "none"],
-              ["0.3", "light"],
-              ["0.6", "medium"],
-              ["0.8", "strong"],
-            ] as const
-          ).map(([v, k]) => ({ value: v, label: t(`dim.${k}`) }))}
-          onChange={(v) => setOverlay({ backdrop_dim: Number(v) })}
-        />
-      </Row>
-      <SwitchField
-        label={t("settings.closePinnedOnGameFocus")}
-        checked={s.overlay.close_pinned_on_game_focus}
-        onChange={(close_pinned_on_game_focus) => setOverlay({ close_pinned_on_game_focus })}
-      />
-      <SwitchField
-        label={t("settings.readyNotice")}
-        checked={s.overlay.ready_notice}
-        onChange={(ready_notice) => setOverlay({ ready_notice })}
-      />
-      <fieldset className="flex flex-col gap-1.5 py-1.5">
-        <legend className="text-sm">{t("settings.itemLinks")}</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {(["poe2db", "wiki", "craft_of_exile"] as const).map((site) => (
-            <CheckboxField
-              key={site}
-              label={t(`links.${site}`)}
-              checked={s.overlay.links[site]}
-              onChange={(on) => setOverlay({ links: { ...s.overlay.links, [site]: on } })}
+      </Group>
+      <Group title={t("settings.groups.content")}>
+        <Row label={t("settings.results")} fit>
+          <Segmented<ResultsLayout>
+            label={t("settings.results")}
+            value={s.overlay.results}
+            options={(["above", "below", "left", "right"] as const).map((v) => ({
+              value: v,
+              label: t(`resultsLayout.${v}`),
+            }))}
+            onChange={(results) => setOverlay({ results })}
+          />
+        </Row>
+        {(s.overlay.results === "above" || s.overlay.results === "below") && (
+          <Row
+            label={t("settings.resultsOverflow")}
+            htmlFor="set-results-overflow"
+            description={t("settings.resultsOverflowHelp")}
+          >
+            <SelectField<ResultsOverflow>
+              id="set-results-overflow"
+              label={t("settings.resultsOverflow")}
+              hideLabel
+              value={s.overlay.results_overflow}
+              options={(["none", "left", "right"] as const).map((v) => ({
+                value: v,
+                label: t(`resultsOverflow.${v}`),
+              }))}
+              onChange={(results_overflow) => setOverlay({ results_overflow })}
             />
-          ))}
-        </div>
-      </fieldset>
-      <Row label={t("settings.results")} htmlFor="set-results">
-        <SelectField<ResultsLayout>
-          id="set-results"
-          label={t("settings.results")}
-          hideLabel
-          value={s.overlay.results}
-          options={(["below", "left", "right", "auto"] as const).map((v) => ({
-            value: v,
-            label: t(`resultsLayout.${v}`),
-          }))}
-          onChange={(results) => setOverlay({ results })}
+          </Row>
+        )}
+        <SwitchField
+          label={t("settings.groupBySeller")}
+          checked={s.overlay.group_by_seller}
+          onChange={(group_by_seller) => setOverlay({ group_by_seller })}
         />
-      </Row>
-      <SwitchField
-        label={t("settings.groupBySeller")}
-        checked={s.overlay.group_by_seller}
-        onChange={(group_by_seller) => setOverlay({ group_by_seller })}
-      />
-      <fieldset className="flex flex-col gap-1.5 py-1.5">
-        <legend className="text-sm">{t("settings.listingColumns")}</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {LISTING_COLUMNS.map((c) => (
-            <CheckboxField
-              key={c}
-              label={t(`results.column.${c}`)}
-              checked={s.overlay.listing_columns.includes(c)}
-              onChange={(on) =>
-                setOverlay({
-                  listing_columns: on
-                    ? LISTING_COLUMNS.filter((x) => x === c || s.overlay.listing_columns.includes(x))
-                    : s.overlay.listing_columns.filter((x) => x !== c),
-                })
-              }
-            />
-          ))}
-        </div>
-      </fieldset>
+        <Row label={t("settings.itemLinks")} fit>
+          <fieldset aria-label={t("settings.itemLinks")} className="flex flex-wrap justify-end gap-1.5">
+            {(["poe2db", "wiki", "craft_of_exile"] as const).map((site) => (
+              <ChipToggle
+                key={site}
+                label={t(`links.${site}`)}
+                pressed={s.overlay.links[site]}
+                onChange={(on) => setOverlay({ links: { ...s.overlay.links, [site]: on } })}
+              />
+            ))}
+          </fieldset>
+        </Row>
+        <Row label={t("settings.listingColumns")} fit>
+          <fieldset aria-label={t("settings.listingColumns")} className="flex flex-wrap justify-end gap-1.5">
+            {LISTING_COLUMNS.map((c) => (
+              <ChipToggle
+                key={c}
+                label={t(`results.column.${c}`)}
+                pressed={s.overlay.listing_columns.includes(c)}
+                onChange={(on) =>
+                  setOverlay({
+                    listing_columns: on
+                      ? LISTING_COLUMNS.filter((x) => x === c || s.overlay.listing_columns.includes(x))
+                      : s.overlay.listing_columns.filter((x) => x !== c),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+        </Row>
+      </Group>
     </div>
   );
 }
@@ -856,8 +1115,8 @@ function PlatformTab({ s, update }: TabProps) {
   const { t } = useTranslation();
   const choices: BackendChoice[] = ["auto", "windows", "macos", "x11", "wayland", "fake"];
   return (
-    <div className="flex flex-col">
-      <Row label={t("settings.backend")} htmlFor="set-backend">
+    <Group>
+      <Row label={t("settings.backend")} htmlFor="set-backend" description={t("settings.backendHelp")}>
         <SelectField<BackendChoice>
           id="set-backend"
           label={t("settings.backend")}
@@ -869,7 +1128,6 @@ function PlatformTab({ s, update }: TabProps) {
           }
         />
       </Row>
-      <p className="text-xs text-muted">{t("settings.backendHelp")}</p>
-    </div>
+    </Group>
   );
 }

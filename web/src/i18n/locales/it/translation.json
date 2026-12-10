@@ -145,6 +145,8 @@
   },
   "settings": {
     "title": "Impostazioni",
+    "search": "Cerca impostazioni",
+    "noMatches": "Nessuna impostazione trovata",
     "tabs": {
       "general": "Generali",
       "hotkeys": "Scorciatoie",
@@ -154,8 +156,18 @@
       "waystones": "Waystone",
       "ingame": "In gioco"
     },
+    "groups": {
+      "appearance": "Aspetto",
+      "startup": "Avvio",
+      "source": "Fonte",
+      "search": "Ricerca",
+      "placement": "Posizionamento",
+      "behaviour": "Comportamento",
+      "content": "Contenuto del pannello"
+    },
     "language": "Lingua",
     "theme": "Tema",
+    "palette": "Tavolozza dei colori",
     "startMinimised": "Avvia ridotto nell'area di notifica",
     "checkUpdates": "Controlla automaticamente gli aggiornamenti",
     "checkUpdatesHelp": "Cerca una nuova versione poco dopo l'avvio e una volta al giorno. Non viene scaricato nulla finché non scegli di installare.",
@@ -169,13 +181,16 @@
     "contact": "E-mail di contatto",
     "contactHelp": "Facoltativa. Viene aggiunta allo User-Agent così GGG può contattarti in caso di problemi.",
     "autoHide": "Ritardo di occultamento (ms)",
-    "opacity": "Opacità (0,1–1)",
+    "opacity": "Opacità",
     "side": "Posizione",
     "backend": "Backend della piattaforma",
     "backendHelp": "Lascia su Automatico a meno che la diagnostica non consigli altrimenti. Ha effetto dopo il riavvio.",
     "save": "Salva",
     "saving": "Salvataggio…",
     "saved": "Impostazioni salvate",
+    "unsaved_one": "{{count}} modifica non salvata",
+    "unsaved_many": "{{count}} modifiche non salvate",
+    "unsaved_other": "{{count}} modifiche non salvate",
     "discard": "Annulla modifiche",
     "saveFailed": "Impossibile salvare: {{message}}",
     "loadFailed": "Impossibile caricare le impostazioni.",
@@ -197,12 +212,19 @@
     "closePinnedOnGameFocus": "Chiudi un pannello fissato quando torno a cliccare nel gioco",
     "readyNotice": "Mostra un avviso sul gioco quando Divvy lo rileva",
     "itemLinks": "Link dell'oggetto nel pannello",
-    "results": "Prezzi e inserzioni"
+    "results": "Prezzi e inserzioni",
+    "resultsOverflow": "Oggetti con molte statistiche",
+    "resultsOverflowHelp": "Dove vanno prezzi e inserzioni quando un oggetto ha così tante statistiche che il pannello dovrebbe scorrere."
   },
   "theme": {
     "system": "Sistema",
     "dark": "Scuro",
     "light": "Chiaro"
+  },
+  "palette": {
+    "ember": "Brace",
+    "graphite": "Grafite",
+    "abyss": "Abisso"
   },
   "side": {
     "cursor": "Vicino al cursore",
@@ -244,6 +266,10 @@
   },
   "diagnostics": {
     "title": "Diagnostica",
+    "allGood": "Tutto funziona",
+    "unavailable_one": "{{count}} non disponibile",
+    "unavailable_many": "{{count}} non disponibili",
+    "unavailable_other": "{{count}} non disponibili",
     "version": "Versione",
     "os": "Sistema operativo",
     "backend": "Backend",
@@ -413,10 +439,15 @@
     "footnote": "I modificatori provengono dai dati di gioco di Divvy; # indica il valore ottenuto. Anche i modificatori che contrassegni dal pannello compaiono qui."
   },
   "resultsLayout": {
-    "below": "Sotto i filtri",
-    "left": "A sinistra dei filtri",
-    "right": "A destra dei filtri",
-    "auto": "Accanto ai filtri per gli oggetti con molte statistiche"
+    "above": "Sopra",
+    "below": "Sotto",
+    "left": "Sinistra",
+    "right": "Destra"
+  },
+  "resultsOverflow": {
+    "none": "Lasciali sopra o sotto",
+    "left": "Spostali a sinistra",
+    "right": "Spostali a destra"
   },
   "ingame": {
     "chat": "Comandi chat",

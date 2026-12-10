@@ -146,7 +146,7 @@ export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): P
 
 export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_Serialize {
   return {
-    version: 1,
+    version: 2,
     league: { auto_detect: true, league: "Standard" },
     hotkeys: {
       price_check: { modifiers: ["ctrl"], key: "KeyD" },
@@ -177,7 +177,8 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
       close_pinned_on_game_focus: false,
       ready_notice: true,
       links: { poe2db: true, wiki: true, craft_of_exile: true },
-      results: "below",
+      results: "above",
+      results_overflow: "none",
     },
     chat: { commands: [{ chord: { modifiers: [], key: "F5" }, text: "/hideout", send: true }], game_log: "" },
     stash: { searches: [], ctrl_scroll_tabs: false },
@@ -187,6 +188,7 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
     ui: {
       language: "en",
       theme: "dark",
+      palette: "ember",
       start_minimised: false,
       check_updates: true,
       onboarding_done: false,

@@ -4,13 +4,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { BrandMark } from "@components/BrandMark";
-import { Button, cx } from "@components/ui";
+import { Button } from "@components/ui";
 import { keys, usePermissions, useRequestPermission, useSaveSettings, useSettingsQuery } from "@hooks/queries";
+import { cx } from "@lib/cx";
 import { toIpcError } from "@lib/ipc";
 import type { PermissionInfo_Serialize, PermissionReport_Serialize } from "@src/bindings";
+import { isBlocked } from "@views/onboarding/isBlocked";
 
 /** Example compositor bindings for `divvy --trigger` (code, not translated). */
-export const TRIGGER_EXAMPLES = [
+const TRIGGER_EXAMPLES = [
   { id: "niri", code: 'Ctrl+D { spawn "divvy" "--trigger"; }' },
   { id: "labwc", code: '<keybind key="C-d"><action name="Execute" command="divvy --trigger"/></keybind>' },
   { id: "kde", code: "divvy --trigger" },
@@ -31,7 +33,7 @@ export function OnboardingView({ onDone }: { onDone?: () => void }) {
       <header className="mb-4 flex items-start gap-3">
         <BrandMark size={40} />
         <div>
-          <h1 className="text-lg font-semibold text-gold">{t("onboarding.title")}</h1>
+          <h1 className="text-lg font-semibold text-accent">{t("onboarding.title")}</h1>
           <p className="mt-1 text-sm text-muted">{t("onboarding.intro")}</p>
         </div>
       </header>
@@ -46,10 +48,6 @@ export function OnboardingView({ onDone }: { onDone?: () => void }) {
       <Footer blocked={query.data ? isBlocked(query.data) : false} onDone={onDone} />
     </div>
   );
-}
-
-export function isBlocked(r: PermissionReport_Serialize): boolean {
-  return r.missing.some((p) => p.required && !p.granted);
 }
 
 function Steps({ report }: { report: PermissionReport_Serialize }) {
@@ -125,7 +123,7 @@ function MacosSteps({ permissions }: { permissions: PermissionInfo_Serialize[] }
             data-granted={p.granted}
             className={cx(
               "rounded-md border p-3 text-sm",
-              p.granted ? "border-good/50 bg-good/5" : "border-gold/40 bg-gold/5",
+              p.granted ? "border-good/50 bg-good/5" : "border-accent/40 bg-accent/5",
             )}
           >
             <div className="flex items-center justify-between gap-2">

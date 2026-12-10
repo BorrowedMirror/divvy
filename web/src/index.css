@@ -1,25 +1,125 @@
 @import "tailwindcss";
 
-/* Design tokens. Dark is the default (game-adjacent); light via data-theme or system preference. */
+/* Design tokens. Each palette (data-palette, Ember by default) sets its dark and its light
+   colours; the theme (dark by default, light via data-theme or system preference) picks one set.
+   Status and rarity colours depend only on the theme. */
+:root {
+  --dark-bg: #0b0b0b;
+  --dark-surface: #141414;
+  --dark-surface-2: #1e1e1e;
+  --dark-surface-3: #282828;
+  --dark-line: #2e2e2e;
+  --dark-fg: #f2f2f2;
+  --dark-muted: #949494;
+  --dark-accent: #ffb224;
+  --dark-accent-bright: #ffc453;
+  --light-bg: #f5f5f5;
+  --light-surface: #ffffff;
+  --light-surface-2: #ebebeb;
+  --light-surface-3: #dedede;
+  --light-line: #d4d4d4;
+  --dark-line-strong: #6b6b6b;
+  --light-line-strong: #848484;
+  --light-fg: #111111;
+  --light-muted: #5e5e5e;
+  --light-accent: #9a5700;
+  --light-accent-bright: #7a4500;
+  --dark-accent-fill: #ffb224;
+  --dark-on-accent: #0b0b0b;
+  --light-accent-fill: #ffb224;
+  --light-on-accent: #1a1100;
+  --dark-highlight-fg: var(--dark-accent);
+  --light-highlight-fg: var(--light-fg);
+  --dark-brand: var(--dark-accent);
+  --light-brand: #c78800;
+}
+:root[data-palette="graphite"] {
+  --dark-bg: #0d0d10;
+  --dark-surface: #15151a;
+  --dark-surface-2: #1f1f26;
+  --dark-surface-3: #292932;
+  --dark-line: #2e2e38;
+  --dark-fg: #ececf1;
+  --dark-muted: #8f8f9c;
+  --dark-accent: #8b8dff;
+  --dark-accent-bright: #a5a7ff;
+  --light-bg: #f6f6f8;
+  --light-surface: #ffffff;
+  --light-surface-2: #ececf0;
+  --light-surface-3: #e0e0e6;
+  --light-line: #d6d6de;
+  --dark-line-strong: #6b6b73;
+  --light-line-strong: #84848b;
+  --light-fg: #17171c;
+  --light-muted: #5e5e6a;
+  --light-accent: #4f46e5;
+  --light-accent-bright: #4338ca;
+  --dark-accent-fill: #8b8dff;
+  --dark-on-accent: #0d0d10;
+  --light-accent-fill: #4f46e5;
+  --light-on-accent: #ffffff;
+  --dark-highlight-fg: var(--dark-accent);
+  --light-highlight-fg: var(--light-accent);
+  --dark-brand: var(--dark-accent);
+  --light-brand: var(--light-accent);
+}
+:root[data-palette="abyss"] {
+  --dark-bg: #081016;
+  --dark-surface: #0e1921;
+  --dark-surface-2: #16242e;
+  --dark-surface-3: #1f303c;
+  --dark-line: #223744;
+  --dark-fg: #e3eef3;
+  --dark-muted: #85a0ae;
+  --dark-accent: #2dd4bf;
+  --dark-accent-bright: #5eead4;
+  --light-bg: #f2f6f8;
+  --light-surface: #ffffff;
+  --light-surface-2: #e6eef1;
+  --light-surface-3: #d9e4e9;
+  --light-line: #cddbe1;
+  --dark-line-strong: #60727c;
+  --light-line-strong: #79888f;
+  --light-fg: #0a1a22;
+  --light-muted: #4a6571;
+  --light-accent: #0f766e;
+  --light-accent-bright: #115e59;
+  --dark-accent-fill: #2dd4bf;
+  --dark-on-accent: #081016;
+  --light-accent-fill: #0f766e;
+  --light-on-accent: #ffffff;
+  --dark-highlight-fg: var(--dark-accent);
+  --light-highlight-fg: var(--light-accent);
+  --dark-brand: var(--dark-accent);
+  --light-brand: var(--light-accent);
+}
+
 :root {
   color-scheme: dark;
-  --k-bg: #0f0e0c;
-  --k-surface: #17150f;
-  --k-surface-2: #211e16;
-  --k-surface-3: #2d291e;
-  --k-line: #3a3426;
-  --k-fg: #ece4d0;
-  --k-muted: #9c927c;
-  --k-gold: #c8a45a;
-  --k-gold-bright: #e2c27a;
+  --k-bg: var(--dark-bg);
+  --k-surface: var(--dark-surface);
+  --k-surface-2: var(--dark-surface-2);
+  --k-surface-3: var(--dark-surface-3);
+  --k-line: var(--dark-line);
+  --k-line-strong: var(--dark-line-strong);
+  --k-fg: var(--dark-fg);
+  --k-muted: var(--dark-muted);
+  --k-accent: var(--dark-accent);
+  --k-accent-bright: var(--dark-accent-bright);
+  --k-accent-fill: var(--dark-accent-fill);
+  --k-on-accent: var(--dark-on-accent);
+  --k-highlight-fg: var(--dark-highlight-fg);
+  --k-brand: var(--dark-brand);
   --k-good: #71c075;
   --k-warn: #ff9a4a;
   --k-bad: #ff8e80;
   --k-augment: #6ea0f0;
+  --k-good-dot: #71c075;
+  --k-warn-dot: #ff9a4a;
   /* In-game rarity colours. */
   --k-rarity-normal: #c8c8c8;
   --k-rarity-magic: #8888ff;
-  --k-rarity-rare: #ffff77;
+  --k-rarity-rare: #ffef3a;
   --k-rarity-unique: #d27c3a;
   --k-rarity-currency: #aa9e82;
   --k-rarity-gem: #1ba29b;
@@ -27,51 +127,65 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --k-bg: #f6f2e8;
-  --k-surface: #fffdf7;
-  --k-surface-2: #f1ebdc;
-  --k-surface-3: #e5dcc6;
-  --k-line: #d4c8a8;
-  --k-fg: #23201a;
-  --k-muted: #6b6250;
-  --k-gold: #7c5b1d;
-  --k-gold-bright: #664a14;
+  --k-bg: var(--light-bg);
+  --k-surface: var(--light-surface);
+  --k-surface-2: var(--light-surface-2);
+  --k-surface-3: var(--light-surface-3);
+  --k-line: var(--light-line);
+  --k-line-strong: var(--light-line-strong);
+  --k-fg: var(--light-fg);
+  --k-muted: var(--light-muted);
+  --k-accent: var(--light-accent);
+  --k-accent-bright: var(--light-accent-bright);
+  --k-accent-fill: var(--light-accent-fill);
+  --k-on-accent: var(--light-on-accent);
+  --k-highlight-fg: var(--light-highlight-fg);
+  --k-brand: var(--light-brand);
   --k-good: #256128;
   --k-warn: #883b07;
   --k-bad: #953123;
   --k-augment: #2f63b8;
+  --k-good-dot: #0c973f;
+  --k-warn-dot: #d2600f;
   /* The in-game rarity hues, darkened to read on a light background. */
   --k-rarity-normal: #5a5a5a;
-  --k-rarity-magic: #4040c8;
-  --k-rarity-rare: #7a6800;
-  --k-rarity-unique: #9a4f14;
-  --k-rarity-currency: #6b6048;
-  --k-rarity-gem: #0b6c67;
+  --k-rarity-magic: #4e4eff;
+  --k-rarity-rare: #856500;
+  --k-rarity-unique: #af4c00;
+  --k-rarity-currency: #7c673b;
+  --k-rarity-gem: #007670;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
     color-scheme: light;
-    --k-bg: #f6f2e8;
-    --k-surface: #fffdf7;
-    --k-surface-2: #f1ebdc;
-    --k-surface-3: #e5dcc6;
-    --k-line: #d4c8a8;
-    --k-fg: #23201a;
-    --k-muted: #6b6250;
-    --k-gold: #7c5b1d;
-    --k-gold-bright: #664a14;
+    --k-bg: var(--light-bg);
+    --k-surface: var(--light-surface);
+    --k-surface-2: var(--light-surface-2);
+    --k-surface-3: var(--light-surface-3);
+    --k-line: var(--light-line);
+    --k-line-strong: var(--light-line-strong);
+    --k-fg: var(--light-fg);
+    --k-muted: var(--light-muted);
+    --k-accent: var(--light-accent);
+    --k-accent-bright: var(--light-accent-bright);
+    --k-accent-fill: var(--light-accent-fill);
+    --k-on-accent: var(--light-on-accent);
+    --k-highlight-fg: var(--light-highlight-fg);
+    --k-brand: var(--light-brand);
     --k-good: #256128;
     --k-warn: #883b07;
     --k-bad: #953123;
     --k-augment: #2f63b8;
+    --k-good-dot: #0c973f;
+    --k-warn-dot: #d2600f;
     /* The in-game rarity hues, darkened to read on a light background. */
     --k-rarity-normal: #5a5a5a;
-    --k-rarity-magic: #4040c8;
-    --k-rarity-rare: #7a6800;
-    --k-rarity-unique: #9a4f14;
-    --k-rarity-currency: #6b6048;
-    --k-rarity-gem: #0b6c67;
+    --k-rarity-magic: #4e4eff;
+    --k-rarity-rare: #856500;
+    --k-rarity-unique: #af4c00;
+    --k-rarity-currency: #7c673b;
+    --k-rarity-gem: #007670;
   }
 }
 
@@ -81,23 +195,31 @@
   --color-surface-2: var(--k-surface-2);
   --color-surface-3: var(--k-surface-3);
   --color-line: var(--k-line);
+  --color-line-strong: var(--k-line-strong);
   --color-fg: var(--k-fg);
   --color-muted: var(--k-muted);
-  --color-gold: var(--k-gold);
-  --color-gold-bright: var(--k-gold-bright);
+  --color-accent: var(--k-accent);
+  --color-accent-bright: var(--k-accent-bright);
+  --color-accent-fill: var(--k-accent-fill);
+  --color-on-accent: var(--k-on-accent);
+  --color-highlight-fg: var(--k-highlight-fg);
+  --color-brand: var(--k-brand);
   --color-good: var(--k-good);
   --color-warn: var(--k-warn);
   --color-bad: var(--k-bad);
   --color-augment: var(--k-augment);
+  --color-good-dot: var(--k-good-dot);
+  --color-warn-dot: var(--k-warn-dot);
   --color-rarity-normal: var(--k-rarity-normal);
   --color-rarity-magic: var(--k-rarity-magic);
   --color-rarity-rare: var(--k-rarity-rare);
   --color-rarity-unique: var(--k-rarity-unique);
   --color-rarity-currency: var(--k-rarity-currency);
   --color-rarity-gem: var(--k-rarity-gem);
-  /* The system's own UI font: Segoe UI on Windows, San Francisco on macOS, the desktop font on
-     Linux. Nothing is bundled, so each platform looks native and every script has glyphs. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Geist is bundled (main.tsx) for Latin, Cyrillic and Vietnamese. Scripts it lacks, such as
+     Thai and CJK, fall back glyph by glyph to the system's own UI font. */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 html,
@@ -136,7 +258,7 @@ html[data-overlay="1"] .k-card {
   max-height: 100%;
   overflow: hidden;
   background: var(--k-bg);
-  border: 1px solid color-mix(in srgb, var(--k-gold) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k-accent) 35%, transparent);
   border-radius: 0.75rem;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.7);
 }
@@ -152,10 +274,7 @@ html[data-overlay="1"] main {
   min-height: 0;
 }
 html[data-overlay="1"] [data-testid="settings-root"] {
-  display: flex;
-  flex-direction: column;
-  flex: 1 0 auto;
-  width: 100%;
+  flex: 1 1 auto;
   min-height: 0;
 }
 html[data-overlay="1"] .k-overlay-close {
@@ -175,12 +294,12 @@ html[data-overlay="1"] .k-overlay-close:hover {
   color: var(--k-fg);
   background: var(--k-surface-2);
 }
-/* Same gold ring as the other controls (Tailwind ring-2 ring-gold), not the browser's outline. */
+/* Same accent ring as the other controls (Tailwind ring-2 ring-accent), not the browser's outline. */
 html[data-overlay="1"] .k-overlay-close:focus {
   outline: none;
 }
 html[data-overlay="1"] .k-overlay-close:focus-visible {
-  box-shadow: 0 0 0 2px var(--k-gold);
+  box-shadow: 0 0 0 2px var(--k-accent);
 }
 
 /* Settings window away from the game: borderless, the card fills the window (the shell cuts
@@ -208,7 +327,7 @@ html[data-overlay="0"] .k-card {
   flex-direction: column;
   overflow: hidden;
   background: var(--k-bg);
-  border: 1px solid color-mix(in srgb, var(--k-gold) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k-accent) 35%, transparent);
   border-radius: 0.75rem;
 }
 html[data-overlay="0"] .k-titlebar {
@@ -232,7 +351,13 @@ html[data-overlay="0"] .k-card-body {
   scrollbar-gutter: stable;
 }
 html[data-overlay="0"] [data-testid="settings-root"] {
+  flex: 1 1 auto;
   min-height: 0;
+}
+/* The card body's scrollbar gutter would cut the settings sidebar and save bar short. */
+html[data-overlay] .k-card-body:has(> [data-testid="settings-root"]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
 }
 html[data-overlay="0"] .k-overlay-close {
   --wails-draggable: no-drag;
@@ -257,7 +382,7 @@ html[data-overlay="0"] .k-overlay-close:focus {
   outline: none;
 }
 html[data-overlay="0"] .k-overlay-close:focus-visible {
-  box-shadow: 0 0 0 2px var(--k-gold);
+  box-shadow: 0 0 0 2px var(--k-accent);
 }
 
 /* The overlay window is transparent; only the panel card is opaque. */
@@ -286,7 +411,7 @@ html[data-route="notice"] body {
   box-sizing: border-box;
   height: 100vh;
   padding: 0 1rem;
-  border: 1px solid color-mix(in srgb, var(--k-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k-accent) 45%, transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--k-surface-2) 94%, transparent);
   animation: k-notice var(--k-notice-ms, 4000ms) ease-out both;

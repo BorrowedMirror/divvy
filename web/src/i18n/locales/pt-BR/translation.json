@@ -145,6 +145,8 @@
   },
   "settings": {
     "title": "Configurações",
+    "search": "Buscar configurações",
+    "noMatches": "Nenhuma configuração encontrada",
     "tabs": {
       "general": "Geral",
       "hotkeys": "Atalhos",
@@ -154,8 +156,18 @@
       "waystones": "Pedras-guia",
       "ingame": "No jogo"
     },
+    "groups": {
+      "appearance": "Aparência",
+      "startup": "Inicialização",
+      "source": "Fonte",
+      "search": "Busca",
+      "placement": "Posicionamento",
+      "behaviour": "Comportamento",
+      "content": "Conteúdo do painel"
+    },
     "language": "Idioma",
     "theme": "Tema",
+    "palette": "Paleta de cores",
     "startMinimised": "Iniciar minimizado na bandeja",
     "checkUpdates": "Verificar atualizações automaticamente",
     "checkUpdatesHelp": "Procura uma nova versão logo após iniciar e uma vez por dia. Nada é baixado até você escolher instalar.",
@@ -169,13 +181,16 @@
     "contact": "E-mail de contato",
     "contactHelp": "Opcional. Adicionado ao User-Agent para que a GGG possa contatar você se algo der errado.",
     "autoHide": "Atraso para ocultar (ms)",
-    "opacity": "Opacidade (0,1–1)",
+    "opacity": "Opacidade",
     "side": "Posição",
     "backend": "Backend da plataforma",
     "backendHelp": "Deixe no automático, a menos que o diagnóstico recomende outra opção. Vale após reiniciar.",
     "save": "Salvar",
     "saving": "Salvando…",
     "saved": "Configurações salvas",
+    "unsaved_one": "{{count}} alteração não salva",
+    "unsaved_many": "{{count}} alterações não salvas",
+    "unsaved_other": "{{count}} alterações não salvas",
     "discard": "Descartar alterações",
     "saveFailed": "Não foi possível salvar: {{message}}",
     "loadFailed": "Não foi possível carregar as configurações.",
@@ -197,12 +212,19 @@
     "closePinnedOnGameFocus": "Fechar um painel fixado quando eu clicar de volta no jogo",
     "readyNotice": "Mostrar um aviso sobre o jogo quando o Divvy o detectar",
     "itemLinks": "Links do item no painel",
-    "results": "Preços e anúncios"
+    "results": "Preços e anúncios",
+    "resultsOverflow": "Itens com muitos atributos",
+    "resultsOverflowHelp": "Onde ficam preços e anúncios quando um item tem tantos atributos que o painel precisaria rolar."
   },
   "theme": {
     "system": "Sistema",
     "dark": "Escuro",
     "light": "Claro"
+  },
+  "palette": {
+    "ember": "Brasa",
+    "graphite": "Grafite",
+    "abyss": "Abismo"
   },
   "side": {
     "cursor": "Ao lado do cursor",
@@ -244,6 +266,10 @@
   },
   "diagnostics": {
     "title": "Diagnóstico",
+    "allGood": "Tudo funcionando",
+    "unavailable_one": "{{count}} indisponível",
+    "unavailable_many": "{{count}} indisponíveis",
+    "unavailable_other": "{{count}} indisponíveis",
     "version": "Versão",
     "os": "SO",
     "backend": "Backend",
@@ -413,10 +439,15 @@
     "footnote": "Os modificadores vêm dos dados do jogo do Divvy; # representa o valor rolado. Os modificadores que você marcar no painel também aparecem aqui."
   },
   "resultsLayout": {
-    "below": "Abaixo dos filtros",
-    "left": "À esquerda dos filtros",
-    "right": "À direita dos filtros",
-    "auto": "Ao lado dos filtros em itens com muitos atributos"
+    "above": "Acima",
+    "below": "Abaixo",
+    "left": "Esquerda",
+    "right": "Direita"
+  },
+  "resultsOverflow": {
+    "none": "Manter acima ou abaixo",
+    "left": "Mover para a esquerda",
+    "right": "Mover para a direita"
   },
   "ingame": {
     "chat": "Comandos de chat",

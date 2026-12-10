@@ -20,8 +20,8 @@ import { OverlayView } from "@views/overlay/OverlayView";
 import { SettingsView } from "@views/settings/SettingsView";
 import { UpdateBanner, UpdateSync } from "@views/update/UpdateBanner";
 
-/** Keeps the settings query in sync with `settings-changed` and applies language, theme and the
- * backdrop dimming (`--k-backdrop-dim`, for the settings over the game). */
+/** Keeps the settings query in sync with `settings-changed` and applies language, theme,
+ * palette and the backdrop dimming (`--k-backdrop-dim`, for the settings over the game). */
 function SettingsSync() {
   const queryClient = useQueryClient();
   const settings = useSettingsQuery().data;
@@ -30,6 +30,7 @@ function SettingsSync() {
   });
   const language = supportedLanguage(settings?.ui.language);
   const theme = settings?.ui.theme ?? "system";
+  const palette = settings?.ui.palette ?? "ember";
   useEffect(() => {
     if (i18n.language !== language) void i18n.changeLanguage(language);
     document.documentElement.lang = language;
@@ -37,6 +38,9 @@ function SettingsSync() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+  }, [palette]);
   const dim = settings?.overlay.backdrop_dim;
   useEffect(() => {
     if (dim !== undefined) document.documentElement.style.setProperty("--k-backdrop-dim", String(dim));
@@ -54,7 +58,7 @@ function Toasts() {
           <Toast.Root
             key={toast.id}
             toast={toast}
-            className="rounded-md border border-gold/40 bg-surface-2 px-3 py-2 text-sm text-fg shadow-lg"
+            className="rounded-md border border-accent/40 bg-surface-2 px-3 py-2 text-sm text-fg shadow-lg"
           >
             <Toast.Content className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 flex-col">
@@ -106,7 +110,7 @@ function useRoute(): [Route, (r: Route) => void] {
 }
 
 /** True while the backend shows the settings window as an overlay covering the game window. */
-export function isGameOverlay(): boolean {
+function isGameOverlay(): boolean {
   return document.documentElement.dataset.overlay === "1";
 }
 
@@ -140,8 +144,8 @@ function SettingsShell({ children }: { children: ReactNode }) {
       <div className="k-card" role="dialog" aria-label={t("settings.title")}>
         {/* Borderless window away from the game: drag it by this bar (Wails' --wails-draggable). */}
         <div className="k-titlebar" data-testid="settings-titlebar">
-          <BrandMark size={18} />
-          <span className="text-sm font-semibold text-gold">Divvy</span>
+          <BrandMark size={22} />
+          <span className="text-base font-semibold text-brand">Divvy</span>
         </div>
         <button
           type="button"
@@ -177,7 +181,7 @@ export function Routes() {
   return (
     <main data-route={route} className="min-h-screen">
       <SettingsShell>
-        {(route === "settings" || route === "diagnostics") && <UpdateBanner />}
+        {(route === "settings" || route === "diagnostics") && <UpdateBanner wide={route === "settings"} />}
         {route === "settings" && <SettingsView onOpenDiagnostics={() => navigate("diagnostics")} />}
         {route === "onboarding" && <OnboardingView onDone={() => navigate("settings")} />}
         {route === "diagnostics" && (

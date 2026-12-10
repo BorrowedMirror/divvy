@@ -145,6 +145,8 @@
   },
   "settings": {
     "title": "Paramètres",
+    "search": "Rechercher un réglage",
+    "noMatches": "Aucun réglage correspondant",
     "tabs": {
       "general": "Général",
       "hotkeys": "Raccourcis",
@@ -154,8 +156,18 @@
       "waystones": "Pierres",
       "ingame": "En jeu"
     },
+    "groups": {
+      "appearance": "Apparence",
+      "startup": "Démarrage",
+      "source": "Source",
+      "search": "Recherche",
+      "placement": "Placement",
+      "behaviour": "Comportement",
+      "content": "Contenu du panneau"
+    },
     "language": "Langue",
     "theme": "Thème",
+    "palette": "Palette de couleurs",
     "startMinimised": "Démarrer réduit dans la zone de notification",
     "checkUpdates": "Rechercher automatiquement les mises à jour",
     "checkUpdatesHelp": "Recherche une nouvelle version peu après le démarrage, puis une fois par jour. Rien n'est téléchargé tant que vous ne choisissez pas d'installer.",
@@ -169,13 +181,16 @@
     "contact": "E-mail de contact",
     "contactHelp": "Facultatif. Ajouté au User-Agent pour que GGG puisse vous contacter en cas de problème.",
     "autoHide": "Délai de masquage auto (ms)",
-    "opacity": "Opacité (0,1–1)",
+    "opacity": "Opacité",
     "side": "Position",
     "backend": "Backend de la plateforme",
     "backendHelp": "Laissez sur Automatique sauf recommandation contraire des diagnostics. Prend effet après un redémarrage.",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "saved": "Paramètres enregistrés",
+    "unsaved_one": "{{count}} modification non enregistrée",
+    "unsaved_many": "{{count}} modifications non enregistrées",
+    "unsaved_other": "{{count}} modifications non enregistrées",
     "discard": "Annuler les modifications",
     "saveFailed": "Échec de l'enregistrement : {{message}}",
     "loadFailed": "Impossible de charger les paramètres.",
@@ -197,12 +212,19 @@
     "closePinnedOnGameFocus": "Fermer un panneau épinglé quand je clique de nouveau dans le jeu",
     "readyNotice": "Afficher un avis sur le jeu quand Divvy le détecte",
     "itemLinks": "Liens de l'objet dans le panneau",
-    "results": "Prix et annonces"
+    "results": "Prix et annonces",
+    "resultsOverflow": "Objets avec beaucoup de stats",
+    "resultsOverflowHelp": "Où placer les prix et les annonces quand un objet a tant de stats que le panneau devrait défiler."
   },
   "theme": {
     "system": "Système",
     "dark": "Sombre",
     "light": "Clair"
+  },
+  "palette": {
+    "ember": "Braise",
+    "graphite": "Graphite",
+    "abyss": "Abysse"
   },
   "side": {
     "cursor": "À côté du curseur",
@@ -244,6 +266,10 @@
   },
   "diagnostics": {
     "title": "Diagnostics",
+    "allGood": "Tout fonctionne",
+    "unavailable_one": "{{count}} indisponible",
+    "unavailable_many": "{{count}} indisponibles",
+    "unavailable_other": "{{count}} indisponibles",
     "version": "Version",
     "os": "Système",
     "backend": "Backend",
@@ -413,10 +439,15 @@
     "footnote": "Les modificateurs proviennent des données de jeu de Divvy ; # représente la valeur obtenue. Les modificateurs marqués depuis le panneau apparaissent aussi ici."
   },
   "resultsLayout": {
-    "below": "Sous les filtres",
-    "left": "À gauche des filtres",
-    "right": "À droite des filtres",
-    "auto": "À côté des filtres pour les objets avec beaucoup de stats"
+    "above": "Au-dessus",
+    "below": "En dessous",
+    "left": "À gauche",
+    "right": "À droite"
+  },
+  "resultsOverflow": {
+    "none": "Les laisser au-dessus ou en dessous",
+    "left": "Les placer à gauche",
+    "right": "Les placer à droite"
   },
   "ingame": {
     "chat": "Commandes de chat",

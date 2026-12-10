@@ -8,7 +8,7 @@ import { commands } from "@src/bindings";
 type Site = "poe2db" | "wiki" | "craft_of_exile";
 
 /** Name to look up: a unique's own name, otherwise the base type (a rare's name is random). */
-export function lookupName(item: ParsedItem_Serialize): string {
+function lookupName(item: ParsedItem_Serialize): string {
   return item.rarity === "unique" && item.name ? item.name : item.base_type;
 }
 
@@ -30,7 +30,7 @@ export function ItemLinks({ item }: { item: ParsedItem_Serialize }) {
         <button
           key={site}
           type="button"
-          className="text-gold underline-offset-2 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="text-accent underline-offset-2 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
           onClick={() => void open(site)}
         >
           {t(`links.${site}`)}

@@ -139,6 +139,8 @@
   },
   "settings": {
     "title": "設定",
+    "search": "設定を検索",
+    "noMatches": "一致する設定はありません",
     "tabs": {
       "general": "一般",
       "hotkeys": "ホットキー",
@@ -148,8 +150,18 @@
       "waystones": "ウェイストーン",
       "ingame": "ゲーム内"
     },
+    "groups": {
+      "appearance": "外観",
+      "startup": "起動",
+      "source": "ソース",
+      "search": "検索",
+      "placement": "配置",
+      "behaviour": "動作",
+      "content": "パネルの内容"
+    },
     "language": "言語",
     "theme": "テーマ",
+    "palette": "カラーパレット",
     "startMinimised": "トレイに最小化して起動",
     "source": "価格ソース",
     "leagueAuto": "リーグを自動検出",
@@ -161,13 +173,14 @@
     "contact": "連絡先メールアドレス",
     "contactHelp": "任意です。User-Agent に追加され、問題が起きた際に GGG が連絡できるようになります。",
     "autoHide": "自動非表示までの時間 (ms)",
-    "opacity": "不透明度 (0.1–1)",
+    "opacity": "不透明度",
     "side": "表示位置",
     "backend": "プラットフォームのバックエンド",
     "backendHelp": "診断で別の設定を勧められない限り、自動のままにしてください。再起動後に反映されます。",
     "save": "保存",
     "saving": "保存中…",
     "saved": "設定を保存しました",
+    "unsaved_other": "未保存の変更 {{count}} 件",
     "discard": "変更を破棄",
     "saveFailed": "保存できませんでした: {{message}}",
     "loadFailed": "設定を読み込めませんでした。",
@@ -191,12 +204,19 @@
     "checkUpdates": "アップデートを自動的に確認",
     "checkUpdatesHelp": "起動直後と1日1回、新しいリリースを確認します。インストールを選ぶまで何もダウンロードしません。",
     "itemLinks": "パネルのアイテムリンク",
-    "results": "価格と出品"
+    "results": "価格と出品",
+    "resultsOverflow": "ステータスの多いアイテム",
+    "resultsOverflowHelp": "ステータスが多くパネルのスクロールが必要になるときの、価格と出品の表示位置です。"
   },
   "theme": {
     "system": "システム",
     "dark": "ダーク",
     "light": "ライト"
+  },
+  "palette": {
+    "ember": "残り火",
+    "graphite": "グラファイト",
+    "abyss": "深淵"
   },
   "side": {
     "cursor": "カーソルの横",
@@ -238,6 +258,8 @@
   },
   "diagnostics": {
     "title": "診断",
+    "allGood": "すべて正常",
+    "unavailable_other": "利用不可 {{count}} 件",
     "version": "バージョン",
     "os": "OS",
     "backend": "バックエンド",
@@ -395,10 +417,15 @@
     "footnote": "ModはDivvyのゲームデータに基づきます。# はロールされた値を表します。パネルから判定したModもここに表示されます。"
   },
   "resultsLayout": {
-    "below": "条件の下",
-    "left": "条件の左",
-    "right": "条件の右",
-    "auto": "ステータスが多いアイテムでは条件の横"
+    "above": "上",
+    "below": "下",
+    "left": "左",
+    "right": "右"
+  },
+  "resultsOverflow": {
+    "none": "上または下のまま",
+    "left": "左に移動",
+    "right": "右に移動"
   },
   "ingame": {
     "chat": "チャットコマンド",

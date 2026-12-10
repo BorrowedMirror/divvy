@@ -142,6 +142,8 @@
   },
   "settings": {
     "title": "Einstellungen",
+    "search": "Einstellungen durchsuchen",
+    "noMatches": "Keine passenden Einstellungen",
     "tabs": {
       "general": "Allgemein",
       "hotkeys": "Tastenkürzel",
@@ -151,8 +153,18 @@
       "waystones": "Wegsteine",
       "ingame": "Im Spiel"
     },
+    "groups": {
+      "appearance": "Darstellung",
+      "startup": "Start",
+      "source": "Quelle",
+      "search": "Suche",
+      "placement": "Platzierung",
+      "behaviour": "Verhalten",
+      "content": "Panelinhalt"
+    },
     "language": "Sprache",
     "theme": "Design",
+    "palette": "Farbpalette",
     "startMinimised": "Minimiert im Infobereich starten",
     "checkUpdates": "Automatisch nach Updates suchen",
     "checkUpdatesHelp": "Sucht kurz nach dem Start und einmal täglich nach einer neuen Version. Heruntergeladen wird erst, wenn die Installation bestätigt wird.",
@@ -166,13 +178,15 @@
     "contact": "Kontakt-E-Mail",
     "contactHelp": "Optional. Wird dem User-Agent hinzugefügt, damit GGG bei Problemen Kontakt aufnehmen kann.",
     "autoHide": "Automatisch ausblenden nach (ms)",
-    "opacity": "Deckkraft (0,1–1)",
+    "opacity": "Deckkraft",
     "side": "Position",
     "backend": "Plattform-Backend",
     "backendHelp": "Auf „Automatisch“ lassen, sofern die Diagnose nichts anderes empfiehlt. Wirkt nach einem Neustart.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Einstellungen gespeichert",
+    "unsaved_one": "{{count}} ungespeicherte Änderung",
+    "unsaved_other": "{{count}} ungespeicherte Änderungen",
     "discard": "Änderungen verwerfen",
     "saveFailed": "Speichern fehlgeschlagen: {{message}}",
     "loadFailed": "Einstellungen konnten nicht geladen werden.",
@@ -194,12 +208,19 @@
     "closePinnedOnGameFocus": "Angeheftetes Panel schließen, wenn ich zurück ins Spiel klicke",
     "readyNotice": "Hinweis über dem Spiel anzeigen, wenn Divvy es findet",
     "itemLinks": "Links zum Gegenstand im Panel",
-    "results": "Preise und Angebote"
+    "results": "Preise und Angebote",
+    "resultsOverflow": "Gegenstände mit vielen Werten",
+    "resultsOverflowHelp": "Wohin Preise und Angebote wandern, wenn ein Gegenstand so viele Werte hat, dass das Fenster scrollen müsste."
   },
   "theme": {
     "system": "System",
     "dark": "Dunkel",
     "light": "Hell"
+  },
+  "palette": {
+    "ember": "Glut",
+    "graphite": "Graphit",
+    "abyss": "Abgrund"
   },
   "side": {
     "cursor": "Neben dem Mauszeiger",
@@ -241,6 +262,9 @@
   },
   "diagnostics": {
     "title": "Diagnose",
+    "allGood": "Alles funktioniert",
+    "unavailable_one": "{{count}} nicht verfügbar",
+    "unavailable_other": "{{count}} nicht verfügbar",
     "version": "Version",
     "os": "Betriebssystem",
     "backend": "Backend",
@@ -404,10 +428,15 @@
     "footnote": "Die Mods stammen aus den Spieldaten von Divvy; # steht für den gewürfelten Wert. Im Panel markierte Mods erscheinen ebenfalls hier."
   },
   "resultsLayout": {
-    "below": "Unter den Filtern",
-    "left": "Links der Filter",
-    "right": "Rechts der Filter",
-    "auto": "Neben den Filtern bei Gegenständen mit vielen Werten"
+    "above": "Oben",
+    "below": "Unten",
+    "left": "Links",
+    "right": "Rechts"
+  },
+  "resultsOverflow": {
+    "none": "Oben oder unten lassen",
+    "left": "Nach links verschieben",
+    "right": "Nach rechts verschieben"
   },
   "ingame": {
     "chat": "Chatbefehle",

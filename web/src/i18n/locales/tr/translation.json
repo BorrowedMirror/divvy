@@ -142,6 +142,8 @@
   },
   "settings": {
     "title": "Ayarlar",
+    "search": "Ayarlarda ara",
+    "noMatches": "Eşleşen ayar yok",
     "tabs": {
       "general": "Genel",
       "hotkeys": "Kısayollar",
@@ -151,8 +153,18 @@
       "waystones": "Waystone'lar",
       "ingame": "Oyun içi"
     },
+    "groups": {
+      "appearance": "Görünüm",
+      "startup": "Başlangıç",
+      "source": "Kaynak",
+      "search": "Arama",
+      "placement": "Konum",
+      "behaviour": "Davranış",
+      "content": "Panel içeriği"
+    },
     "language": "Dil",
     "theme": "Tema",
+    "palette": "Renk paleti",
     "startMinimised": "Sistem tepsisinde küçültülmüş başlat",
     "checkUpdates": "Güncellemeleri otomatik denetle",
     "checkUpdatesHelp": "Başlatmadan kısa süre sonra ve günde bir kez yeni sürüm arar. Siz yüklemeyi seçene kadar hiçbir şey indirilmez.",
@@ -166,13 +178,15 @@
     "contact": "İletişim e-postası",
     "contactHelp": "İsteğe bağlı. Bir sorun olursa GGG size ulaşabilsin diye User-Agent'a eklenir.",
     "autoHide": "Otomatik gizleme gecikmesi (ms)",
-    "opacity": "Opaklık (0.1–1)",
+    "opacity": "Opaklık",
     "side": "Konum",
     "backend": "Platform altyapısı",
     "backendHelp": "Tanılama aksini önermedikçe otomatikte bırakın. Yeniden başlatmadan sonra geçerli olur.",
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
     "saved": "Ayarlar kaydedildi",
+    "unsaved_one": "{{count}} kaydedilmemiş değişiklik",
+    "unsaved_other": "{{count}} kaydedilmemiş değişiklik",
     "discard": "Değişiklikleri at",
     "saveFailed": "Kaydedilemedi: {{message}}",
     "loadFailed": "Ayarlar yüklenemedi.",
@@ -194,12 +208,19 @@
     "closePinnedOnGameFocus": "Oyuna geri tıkladığımda sabitlenmiş paneli kapat",
     "readyNotice": "Divvy oyunu bulduğunda oyunun üzerinde bildirim göster",
     "itemLinks": "Paneldeki eşya bağlantıları",
-    "results": "Fiyatlar ve ilanlar"
+    "results": "Fiyatlar ve ilanlar",
+    "resultsOverflow": "Çok istatistikli eşyalar",
+    "resultsOverflowHelp": "Bir eşyanın paneli kaydırmayı gerektirecek kadar çok istatistiği olduğunda fiyatlar ve ilanlar nereye gider."
   },
   "theme": {
     "system": "Sistem",
     "dark": "Koyu",
     "light": "Açık"
+  },
+  "palette": {
+    "ember": "Kor",
+    "graphite": "Grafit",
+    "abyss": "Uçurum"
   },
   "side": {
     "cursor": "İmlecin yanında",
@@ -241,6 +262,9 @@
   },
   "diagnostics": {
     "title": "Tanılama",
+    "allGood": "Her şey çalışıyor",
+    "unavailable_one": "{{count}} kullanılamıyor",
+    "unavailable_other": "{{count}} kullanılamıyor",
     "version": "Sürüm",
     "os": "İşletim sistemi",
     "backend": "Altyapı",
@@ -404,10 +428,15 @@
     "footnote": "Modlar Divvy'nin oyun verilerinden gelir; # gelen değeri temsil eder. Panelden işaretlediğiniz modlar da burada görünür."
   },
   "resultsLayout": {
-    "below": "Filtrelerin altında",
-    "left": "Filtrelerin solunda",
-    "right": "Filtrelerin sağında",
-    "auto": "Çok özellikli eşyalarda filtrelerin yanında"
+    "above": "Üstte",
+    "below": "Altta",
+    "left": "Solda",
+    "right": "Sağda"
+  },
+  "resultsOverflow": {
+    "none": "Üstte veya altta bırak",
+    "left": "Sola taşı",
+    "right": "Sağa taşı"
   },
   "ingame": {
     "chat": "Sohbet komutları",

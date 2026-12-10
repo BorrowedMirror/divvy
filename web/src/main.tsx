@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { installE2E } from "@lib/e2e";
 import { inNativeWebview } from "@lib/mockTransport";
 import { App } from "@src/App";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "@src/index.css";
 import { routeFromHash } from "@src/route";
 
