@@ -50,3 +50,24 @@ test("ungrouped listings and chosen columns", async () => {
   const rows = screen.getAllByTestId("listing");
   expect(within(rows[2] as HTMLElement).getByText("79")).toBeInTheDocument();
 });
+
+test("item level and stock columns show a dash when the listing has none", async () => {
+  setupIpc({
+    get_settings: () =>
+      settings({
+        overlay: { ...settings().overlay, group_by_seller: false, listing_columns: ["item_level", "stock"] },
+      }),
+  });
+  const stocked = priceSummary({
+    listings: [
+      { ...base, id: "1", item_level: null, stack_size: null },
+      { ...base, id: "2", item_level: 80, stack_size: 12 },
+    ],
+  });
+  renderWithProviders(<Results summary={stocked} />);
+  await waitFor(() => expect(screen.getAllByTestId("listing")).toHaveLength(2));
+  const [bare, full] = screen.getAllByTestId("listing") as [HTMLElement, HTMLElement];
+  expect(within(bare).getAllByText("—")).toHaveLength(2);
+  expect(within(full).getByText("80")).toBeInTheDocument();
+  expect(within(full).getByText("12")).toBeInTheDocument();
+});

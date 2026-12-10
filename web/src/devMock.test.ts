@@ -27,6 +27,14 @@ test("dev mock answers every command from fixtures", async () => {
   expect(await commands.getOverlaySnapshot()).toBeNull();
 });
 
+test("dev mock takes the palette and theme from the hash", async () => {
+  window.location.hash = "#/settings?palette=abyss&theme=light";
+  installDevMock("settings");
+  const s = await commands.getSettings();
+  expect([s.ui.palette, s.ui.theme]).toEqual(["abyss", "light"]);
+  window.location.hash = "";
+});
+
 test("dev mock picks its platform from the hash", async () => {
   expect(previewPlatform("#/diagnostics")).toBe("macos");
   expect(previewPlatform("#/diagnostics?platform=linux")).toBe("linux");

@@ -32,6 +32,23 @@ describe("SettingsView", () => {
     expect(screen.getByText("v0.1.0-rc.1")).toBeInTheDocument();
   });
 
+  test("renders before diagnostics load, with no league or opacity set", async () => {
+    const user = userEvent.setup();
+    await mount({
+      get_diagnostics: () => new Promise(() => {}),
+      get_settings: () =>
+        settings({
+          league: { auto_detect: false, league: null },
+          overlay: { ...settings().overlay, opacity: null },
+        }),
+    });
+    expect(screen.getByRole("button", { name: "Diagnostics" })).not.toHaveAccessibleDescription();
+    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    expect(screen.getByRole("combobox", { name: "League" })).not.toHaveTextContent("Standard");
+    await user.click(screen.getByRole("tab", { name: "Overlay" }));
+    expect(screen.getByRole("slider", { name: "Opacity" })).toHaveAttribute("aria-valuetext", "100%");
+  });
+
   test("the sidebar says all working when every capability is there", async () => {
     const all = diagnostics();
     await mount({
