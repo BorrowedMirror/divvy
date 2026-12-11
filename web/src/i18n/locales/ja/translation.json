@@ -36,6 +36,8 @@
     "possibleUniques": "候補のユニーク",
     "unidentifiedBase": "未鑑定",
     "dragHint": "ドラッグしてパネルを移動",
+    "resize": "パネルのサイズを変更",
+    "resizeHint": "ドラッグするか矢印キーでパネルのサイズを変更します。ダブルクリックで既定のサイズに戻ります。",
     "source": {
       "explicit": "固有外",
       "implicit": "固有",
@@ -198,6 +200,10 @@
     "forgotFilters": "消去しました",
     "autostart": "ログイン時に Divvy を起動する",
     "scale": "パネルのサイズ",
+    "panelWidth": "パネルの幅 (px)",
+    "panelMaxHeight": "パネルの最大の高さ (px)",
+    "panelMaxHeightHelp": "これより高いアイテムはパネル内でスクロールします。空欄にすると画面に合わせます。パネルの右下隅をドラッグしても変更できます。",
+    "fitToScreen": "画面に合わせる",
     "backdropDim": "パネルの背後の背景",
     "closePinnedOnGameFocus": "ゲームをクリックして戻ったら固定したパネルを閉じる",
     "readyNotice": "Divvy がゲームを検出したらゲーム上に通知を表示する",
@@ -253,6 +259,8 @@
     "league": "リーグを選択するか、自動検出を有効にしてください。",
     "autoHide": "0〜10000 の整数を入力してください (0 で自動非表示を無効にします)。",
     "opacity": "0.1〜1 の値を入力してください。",
+    "panelWidth": "360〜960 の整数を入力してください。",
+    "panelMaxHeight": "200〜4000 の整数を入力するか、空欄にして画面に合わせてください。",
     "hotkeyClash": "このショートカットは別の操作で使用されています。",
     "poesessid": "英字と数字のみ使用できます。"
   },

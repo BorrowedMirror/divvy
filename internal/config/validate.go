@@ -153,6 +153,12 @@ func Validate(s *Settings) error {
 	if !(s.Overlay.Scale >= 0.75 && s.Overlay.Scale <= 1.5) {
 		return invalidf("overlay.scale", "%s is not within 0.75..=1.5", formatFloat(s.Overlay.Scale))
 	}
+	if w := s.Overlay.Width; w < PanelWidthMin || w > PanelWidthMax {
+		return invalidf("overlay.width", "%d is not within %d..=%d", w, PanelWidthMin, PanelWidthMax)
+	}
+	if h := s.Overlay.MaxHeight; h != 0 && (h < PanelMaxHeightMin || h > PanelMaxHeightMax) {
+		return invalidf("overlay.max_height", "%d is not 0 or within %d..=%d", h, PanelMaxHeightMin, PanelMaxHeightMax)
+	}
 	if !(s.Overlay.BackdropDim >= 0 && s.Overlay.BackdropDim <= 0.9) {
 		return invalidf("overlay.backdrop_dim", "%s is not within 0..=0.9", formatFloat(s.Overlay.BackdropDim))
 	}

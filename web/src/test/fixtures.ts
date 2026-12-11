@@ -173,6 +173,8 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
       group_by_seller: true,
       listing_columns: ["seller", "listed"],
       scale: 1,
+      width: 420,
+      max_height: 0,
       backdrop_dim: 0.6,
       close_pinned_on_game_focus: false,
       ready_notice: true,

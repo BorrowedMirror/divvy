@@ -36,6 +36,8 @@
     "possibleUniques": "Possibili unici",
     "unidentifiedBase": "Non identificato",
     "dragHint": "Trascina per spostare il pannello",
+    "resize": "Ridimensiona pannello",
+    "resizeHint": "Trascina per ridimensionare il pannello o usa i tasti freccia. Doppio clic per la dimensione predefinita.",
     "source": {
       "explicit": "esplicito",
       "implicit": "implicito",
@@ -208,6 +210,10 @@
     "forgotFilters": "Dimenticate.",
     "autostart": "Avvia Divvy all'accesso",
     "scale": "Dimensione del pannello",
+    "panelWidth": "Larghezza del pannello (px)",
+    "panelMaxHeight": "Altezza massima del pannello (px)",
+    "panelMaxHeightHelp": "Gli oggetti più alti scorrono all'interno del pannello. Lascia vuoto per adattarlo allo schermo. Puoi anche trascinare l'angolo in basso a destra del pannello.",
+    "fitToScreen": "Adatta allo schermo",
     "backdropDim": "Sfondo dietro il pannello",
     "closePinnedOnGameFocus": "Chiudi un pannello fissato quando torno a cliccare nel gioco",
     "readyNotice": "Mostra un avviso sul gioco quando Divvy lo rileva",
@@ -261,6 +267,8 @@
     "league": "Scegli una lega o attiva il rilevamento automatico.",
     "autoHide": "Inserisci un numero intero tra 0 e 10000 (0 disattiva l'occultamento).",
     "opacity": "Inserisci un valore tra 0,1 e 1.",
+    "panelWidth": "Inserisci un numero intero tra 360 e 960.",
+    "panelMaxHeight": "Inserisci un numero intero tra 200 e 4000, oppure lascia vuoto per adattarlo allo schermo.",
     "hotkeyClash": "Questa scorciatoia è già usata da un'altra azione.",
     "poesessid": "Usa solo lettere e cifre."
   },

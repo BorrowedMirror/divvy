@@ -110,6 +110,14 @@ func (s *Service) ResizeOverlay(width, height float64) error {
 	return nil
 }
 
+// ResizeCard tells the backend the user started (true) or stopped (false) resizing the price
+// panel by its grip. Meanwhile the panel window keeps its position and grows only into the
+// monitor space right of and below it.
+func (s *Service) ResizeCard(active bool) error {
+	s.a.resizeCard(active)
+	return nil
+}
+
 // CurrencyIcons returns currency icons (exchange tag -> name and GGG CDN image URL) for showing
 // prices as icons. Served from the trade site's `data/static`, cached by the trade client.
 func (s *Service) CurrencyIcons(ctx context.Context) ([]trade.CurrencyIcon, error) {

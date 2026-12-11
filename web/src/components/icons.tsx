@@ -31,6 +31,12 @@ export const CloseIcon = () => (
   </svg>
 );
 
+export const GripIcon = () => (
+  <svg {...base} width={12} height={12} aria-hidden="true">
+    <path d="M14 6 6 14M14 10.5 10.5 14" />
+  </svg>
+);
+
 export const ExternalIcon = () => (
   <svg {...base} aria-hidden="true">
     <path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5" />

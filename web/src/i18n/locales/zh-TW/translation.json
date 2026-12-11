@@ -36,6 +36,8 @@
     "possibleUniques": "可能的傳奇",
     "unidentifiedBase": "未鑑定",
     "dragHint": "拖曳以移動面板",
+    "resize": "調整面板大小",
+    "resizeHint": "拖曳或使用方向鍵調整面板大小。按兩下恢復預設大小。",
     "source": {
       "explicit": "外延",
       "implicit": "固有",
@@ -198,6 +200,10 @@
     "forgotFilters": "已清除。",
     "autostart": "登入時啟動 Divvy",
     "scale": "面板大小",
+    "panelWidth": "面板寬度 (px)",
+    "panelMaxHeight": "面板最大高度 (px)",
+    "panelMaxHeightHelp": "更高的物品會在面板內捲動。留空則符合螢幕。也可以拖曳面板右下角。",
+    "fitToScreen": "符合螢幕",
     "backdropDim": "面板後方的背景",
     "closePinnedOnGameFocus": "點擊回到遊戲時關閉已釘選的面板",
     "readyNotice": "Divvy 偵測到遊戲時在遊戲上方顯示提示",
@@ -253,6 +259,8 @@
     "league": "請選擇聯盟或開啟自動偵測。",
     "autoHide": "請輸入 0 到 10000 之間的整數（0 表示不自動隱藏）。",
     "opacity": "請輸入 0.1 到 1 之間的值。",
+    "panelWidth": "請輸入 360 到 960 之間的整數。",
+    "panelMaxHeight": "請輸入 200 到 4000 之間的整數，或留空以符合螢幕。",
     "hotkeyClash": "此熱鍵已被其他動作使用。",
     "poesessid": "只能使用英文字母和數字。"
   },

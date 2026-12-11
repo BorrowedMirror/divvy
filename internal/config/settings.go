@@ -89,6 +89,13 @@ type OverlaySettings struct {
 	ListingColumns []ListingColumn `json:"listing_columns" koanf:"listing_columns"`
 	// Scale is the size of the price panel (0.75 to 1.5; 1 = normal).
 	Scale float64 `json:"scale" koanf:"scale"`
+	// Width is the width of the price panel's column in CSS px, before [OverlaySettings.Scale]
+	// ([PanelWidthMin] to [PanelWidthMax]). Results beside the filters make two columns.
+	Width uint32 `json:"width" koanf:"width"`
+	// MaxHeight caps the price panel's height in CSS px, before [OverlaySettings.Scale]; taller
+	// content scrolls inside it. 0 fits it to the screen, else [PanelMaxHeightMin] to
+	// [PanelMaxHeightMax].
+	MaxHeight uint32 `json:"max_height" koanf:"max_height"`
 	// BackdropDim is how dark the backdrop behind the unpinned panel is (0 = none, 0.9 =
 	// nearly black).
 	BackdropDim float64 `json:"backdrop_dim" koanf:"backdrop_dim"`
@@ -154,6 +161,15 @@ const (
 	ColumnItemLevel ListingColumn = "item_level"
 	ColumnStock     ListingColumn = "stock"
 	ColumnListed    ListingColumn = "listed"
+)
+
+// Price panel size limits (CSS px, before [OverlaySettings.Scale]).
+const (
+	PanelWidthDefault = 420
+	PanelWidthMin     = 360
+	PanelWidthMax     = 960
+	PanelMaxHeightMin = 200
+	PanelMaxHeightMax = 4000
 )
 
 // OverlaySide is where the price panel opens.
@@ -304,6 +320,7 @@ func DefaultSettings() Settings {
 			GroupBySeller:   true,
 			ListingColumns:  []ListingColumn{ColumnSeller, ColumnListed},
 			Scale:           1.0,
+			Width:           PanelWidthDefault,
 			BackdropDim:     0.6,
 			ReadyNotice:     true,
 			Links:           LinkSettings{Poe2db: true, Wiki: true, CraftOfExile: true},

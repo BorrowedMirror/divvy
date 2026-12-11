@@ -55,6 +55,24 @@ test("reports the content height on mount and whenever it changes", async () => 
   expect(callsOf(calls, "resize_overlay")[1]?.args).toEqual({ width: 420, height: 513 });
 });
 
+function CappedPanel({ max }: { max: number }) {
+  const ref = useFitWindowHeight<HTMLDivElement>(undefined, undefined, () => max);
+  return <div ref={ref}>panel</div>;
+}
+
+test("reports at most the maximum height", async () => {
+  const calls = setupIpc({ resize_overlay: () => null });
+  height = 900;
+  render(<CappedPanel max={640} />);
+  await vi.waitFor(() => expect(callsOf(calls, "resize_overlay")).toHaveLength(1));
+  expect(callsOf(calls, "resize_overlay")[0]?.args).toEqual({ width: 420, height: 640 });
+
+  height = 500;
+  observed?.();
+  await vi.waitFor(() => expect(callsOf(calls, "resize_overlay")).toHaveLength(2));
+  expect(callsOf(calls, "resize_overlay")[1]?.args).toEqual({ width: 420, height: 500 });
+});
+
 test("does nothing without ResizeObserver", () => {
   vi.stubGlobal("ResizeObserver", undefined);
   const calls = setupIpc({ resize_overlay: () => null });
