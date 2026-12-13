@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 
+import { useSettingsQuery } from "@hooks/queries";
 import { useOverlayStore } from "@stores/overlay";
 import { filterSet, ipcError, itemCopied, parsedItem, priceSummary, settings } from "@test/fixtures";
 import { callsOf, emitEvent, fail, flush, renderWithProviders, setupIpc } from "@test/ipc";
@@ -15,6 +16,20 @@ async function mountWithItem(handlers: Parameters<typeof setupIpc>[0] = {}) {
   await flush();
   await emitEvent("item-copied", itemCopied());
   return calls;
+}
+
+/** Reads the view's own query, so it appears in the render that gives the view its settings. */
+function SettingsLoaded() {
+  return useSettingsQuery().data && <output data-testid="settings-loaded" />;
+}
+
+function renderOverlay() {
+  return renderWithProviders(
+    <>
+      <OverlayView />
+      <SettingsLoaded />
+    </>,
+  );
 }
 
 describe("OverlayView", () => {
@@ -601,12 +616,12 @@ describe("overlay extras", () => {
           }),
         query_price: () => priceSummary(),
       });
-      renderWithProviders(<OverlayView />);
+      renderOverlay();
       await flush();
       await emitEvent("item-copied", itemCopied());
       await waitFor(() => expect(useOverlayStore.getState().phase).toBe("ready"));
-      // Settings query must have resolved so the delay is known.
-      await flush();
+      // The delay comes from the settings.
+      await screen.findByTestId("settings-loaded");
       return { calls, panel: screen.getByRole("article") };
     }
     const advance = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
@@ -668,18 +683,25 @@ describe("panel size", () => {
   const rect = (width: number, height: number) =>
     ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
 
-  async function mountSized(overlay: Partial<ReturnType<typeof settings>["overlay"]> = {}, handlers = {}) {
+  async function mountGrip(overlay: Partial<ReturnType<typeof settings>["overlay"]> = {}, handlers = {}) {
     const calls = setupIpc({
       get_overlay_snapshot: () => null,
       get_settings: () => settings({ overlay: { ...settings().overlay, ...overlay } }),
       resize_card: () => null,
       ...handlers,
     });
-    const view = renderWithProviders(<OverlayView />);
+    const view = renderOverlay();
     const grip = await screen.findByTestId("resize-grip");
     const article = screen.getByRole("article");
     vi.spyOn(article, "getBoundingClientRect").mockReturnValue(rect(article.offsetWidth || 420, 600));
     return { calls, grip, article, client: view.client };
+  }
+
+  // A resize before the settings load is dropped, so the tests that resize wait for them.
+  async function mountSized(...args: Parameters<typeof mountGrip>) {
+    const mounted = await mountGrip(...args);
+    await screen.findByTestId("settings-loaded");
+    return mounted;
   }
 
   const savedOverlay = (calls: ReturnType<typeof setupIpc>) =>
@@ -797,7 +819,7 @@ describe("panel size", () => {
   });
 
   test("a resize before the settings load is dropped instead of saved", async () => {
-    const { calls, grip, article } = await mountSized({}, { get_settings: () => new Promise(() => {}) });
+    const { calls, grip, article } = await mountGrip({}, { get_settings: () => new Promise(() => {}) });
     fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
     fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
     expect(article.style.width).toBe("620px");
