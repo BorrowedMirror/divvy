@@ -36,6 +36,8 @@
     "possibleUniques": "Possible uniques",
     "unidentifiedBase": "Unidentified",
     "dragHint": "Drag to move the panel",
+    "resize": "Resize panel",
+    "resizeHint": "Drag to resize the panel, or use the arrow keys. Double-click for the default size.",
     "source": {
       "explicit": "explicit",
       "implicit": "implicit",
@@ -204,6 +206,10 @@
     "forgotFilters": "Forgotten.",
     "autostart": "Start Divvy when I log in",
     "scale": "Panel size",
+    "panelWidth": "Panel width (px)",
+    "panelMaxHeight": "Maximum panel height (px)",
+    "panelMaxHeightHelp": "Taller items scroll inside the panel. Leave empty to fit the screen. You can also drag the panel's bottom-right corner.",
+    "fitToScreen": "Fit to screen",
     "backdropDim": "Backdrop behind the panel",
     "closePinnedOnGameFocus": "Close a pinned panel when I click back into the game",
     "readyNotice": "Show a notice over the game when Divvy finds it",
@@ -257,6 +263,8 @@
     "league": "Choose a league or turn on automatic detection.",
     "autoHide": "Enter a whole number between 0 and 10000 (0 disables auto-hide).",
     "opacity": "Enter a value between 0.1 and 1.",
+    "panelWidth": "Enter a whole number between 360 and 960.",
+    "panelMaxHeight": "Enter a whole number between 200 and 4000, or leave it empty to fit the screen.",
     "hotkeyClash": "This shortcut is already used by another action.",
     "poesessid": "Use only letters and digits."
   },

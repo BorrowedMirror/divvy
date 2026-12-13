@@ -36,6 +36,8 @@
     "possibleUniques": "Únicos possíveis",
     "unidentifiedBase": "Não identificado",
     "dragHint": "Arraste para mover o painel",
+    "resize": "Redimensionar painel",
+    "resizeHint": "Arraste para redimensionar o painel ou use as setas. Clique duas vezes para o tamanho padrão.",
     "source": {
       "explicit": "explícito",
       "implicit": "implícito",
@@ -208,6 +210,10 @@
     "forgotFilters": "Esquecido.",
     "autostart": "Iniciar o Divvy quando eu fizer login",
     "scale": "Tamanho do painel",
+    "panelWidth": "Largura do painel (px)",
+    "panelMaxHeight": "Altura máxima do painel (px)",
+    "panelMaxHeightHelp": "Itens mais altos rolam dentro do painel. Deixe vazio para ajustar à tela. Você também pode arrastar o canto inferior direito do painel.",
+    "fitToScreen": "Ajustar à tela",
     "backdropDim": "Fundo atrás do painel",
     "closePinnedOnGameFocus": "Fechar um painel fixado quando eu clicar de volta no jogo",
     "readyNotice": "Mostrar um aviso sobre o jogo quando o Divvy o detectar",
@@ -261,6 +267,8 @@
     "league": "Escolha uma liga ou ative a detecção automática.",
     "autoHide": "Insira um número inteiro entre 0 e 10000 (0 desativa a ocultação).",
     "opacity": "Insira um valor entre 0,1 e 1.",
+    "panelWidth": "Digite um número inteiro entre 360 e 960.",
+    "panelMaxHeight": "Digite um número inteiro entre 200 e 4000, ou deixe vazio para ajustar à tela.",
     "hotkeyClash": "Este atalho já é usado por outra ação.",
     "poesessid": "Use apenas letras e dígitos."
   },

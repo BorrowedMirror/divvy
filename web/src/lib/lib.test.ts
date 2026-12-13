@@ -247,6 +247,16 @@ describe("validateSettings", () => {
     ]);
   });
 
+  test("panel width and maximum height mirror the backend limits", () => {
+    const s = settings();
+    expect(validateSettings({ ...s, overlay: { ...s.overlay, width: 360, max_height: 0 } })).toEqual({});
+    expect(validateSettings({ ...s, overlay: { ...s.overlay, width: 960, max_height: 200 } })).toEqual({});
+    expect(validateSettings({ ...s, overlay: { ...s.overlay, width: 1000, max_height: 100 } })).toEqual({
+      "overlay.width": "validation.panelWidth",
+      "overlay.max_height": "validation.panelMaxHeight",
+    });
+  });
+
   test("e-mail check mirrors looks_like_email", () => {
     expect(looksLikeEmail("me@example.com")).toBe(true);
     expect(looksLikeEmail("a+b@x.y.z")).toBe(true);

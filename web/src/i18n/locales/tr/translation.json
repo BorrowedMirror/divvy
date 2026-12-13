@@ -36,6 +36,8 @@
     "possibleUniques": "Olası eşsizler",
     "unidentifiedBase": "Tanımlanmamış",
     "dragHint": "Paneli taşımak için sürükleyin",
+    "resize": "Paneli yeniden boyutlandır",
+    "resizeHint": "Paneli yeniden boyutlandırmak için sürükleyin veya ok tuşlarını kullanın. Varsayılan boyut için çift tıklayın.",
     "source": {
       "explicit": "açık",
       "implicit": "örtük",
@@ -204,6 +206,10 @@
     "forgotFilters": "Unutuldu.",
     "autostart": "Oturum açtığımda Divvy'yi başlat",
     "scale": "Panel boyutu",
+    "panelWidth": "Panel genişliği (px)",
+    "panelMaxHeight": "En fazla panel yüksekliği (px)",
+    "panelMaxHeightHelp": "Daha uzun eşyalar panelin içinde kaydırılır. Ekrana sığdırmak için boş bırakın. Panelin sağ alt köşesini de sürükleyebilirsiniz.",
+    "fitToScreen": "Ekrana sığdır",
     "backdropDim": "Panelin arkasındaki arka plan",
     "closePinnedOnGameFocus": "Oyuna geri tıkladığımda sabitlenmiş paneli kapat",
     "readyNotice": "Divvy oyunu bulduğunda oyunun üzerinde bildirim göster",
@@ -257,6 +263,8 @@
     "league": "Bir lig seçin veya otomatik algılamayı açın.",
     "autoHide": "0 ile 10000 arasında bir tam sayı girin (0 otomatik gizlemeyi kapatır).",
     "opacity": "0.1 ile 1 arasında bir değer girin.",
+    "panelWidth": "360 ile 960 arasında bir tam sayı girin.",
+    "panelMaxHeight": "200 ile 4000 arasında bir tam sayı girin veya ekrana sığdırmak için boş bırakın.",
     "hotkeyClash": "Bu kısayol başka bir işlem tarafından kullanılıyor.",
     "poesessid": "Yalnızca harf ve rakam kullanın."
   },

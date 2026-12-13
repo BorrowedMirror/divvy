@@ -18,6 +18,7 @@ const METHODS: Record<string, [string, string[]]> = {
 	open_settings: ["github.com/BorrowedMirror/divvy/internal/app.Service.OpenSettings", []],
 	close_settings: ["github.com/BorrowedMirror/divvy/internal/app.Service.CloseSettings", []],
 	resize_overlay: ["github.com/BorrowedMirror/divvy/internal/app.Service.ResizeOverlay", ["width", "height"]],
+	resize_card: ["github.com/BorrowedMirror/divvy/internal/app.Service.ResizeCard", ["active"]],
 	currency_icons: ["github.com/BorrowedMirror/divvy/internal/app.Service.CurrencyIcons", []],
 	card_keyboard: ["github.com/BorrowedMirror/divvy/internal/app.Service.CardKeyboard", ["want"]],
 	card_region: ["github.com/BorrowedMirror/divvy/internal/app.Service.CardRegion", ["x", "y", "width", "height"]],
@@ -107,6 +108,12 @@ export const commands = {
 	 * window is kept on screen.
 	 */
 	resizeOverlay: (width: number | null, height: number | null) => typedError<null, IpcError_Serialize>(invoke<null>("resize_overlay", { width, height })),
+	/**
+	 * ResizeCard tells the backend the user started (true) or stopped (false) resizing the price
+	 * panel by its grip. Meanwhile the panel window keeps its position and grows only into the
+	 * monitor space right of and below it.
+	 */
+	resizeCard: (active: boolean) => typedError<null, IpcError_Serialize>(invoke<null>("resize_card", { active })),
 	/**
 	 * CurrencyIcons returns currency icons (exchange tag -> name and GGG CDN image URL) for showing
 	 * prices as icons. Served from the trade site's `data/static`, cached by the trade client.
@@ -649,6 +656,17 @@ export type OverlaySettings_Serialize = {
 	/** Scale is the size of the price panel (0.75 to 1.5; 1 = normal). */
 	scale: number | null,
 	/**
+	 * Width is the width of the price panel's column in CSS px, before [OverlaySettings.Scale]
+	 * ([PanelWidthMin] to [PanelWidthMax]). Results beside the filters make two columns.
+	 */
+	width: number,
+	/**
+	 * MaxHeight caps the price panel's height in CSS px, before [OverlaySettings.Scale]; taller
+	 * content scrolls inside it. 0 fits it to the screen, else [PanelMaxHeightMin] to
+	 * [PanelMaxHeightMax].
+	 */
+	max_height: number,
+	/**
 	 * BackdropDim is how dark the backdrop behind the unpinned panel is (0 = none, 0.9 =
 	 * nearly black).
 	 */
@@ -685,6 +703,17 @@ export type OverlaySettings_Deserialize = {
 	listing_columns: ListingColumn[],
 	/** Scale is the size of the price panel (0.75 to 1.5; 1 = normal). */
 	scale: number | null,
+	/**
+	 * Width is the width of the price panel's column in CSS px, before [OverlaySettings.Scale]
+	 * ([PanelWidthMin] to [PanelWidthMax]). Results beside the filters make two columns.
+	 */
+	width: number,
+	/**
+	 * MaxHeight caps the price panel's height in CSS px, before [OverlaySettings.Scale]; taller
+	 * content scrolls inside it. 0 fits it to the screen, else [PanelMaxHeightMin] to
+	 * [PanelMaxHeightMax].
+	 */
+	max_height: number,
 	/**
 	 * BackdropDim is how dark the backdrop behind the unpinned panel is (0 = none, 0.9 =
 	 * nearly black).

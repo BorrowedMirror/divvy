@@ -25,6 +25,7 @@ import { LANGUAGES } from "@i18n/index";
 import { formatChord } from "@lib/chord";
 import { cx } from "@lib/cx";
 import { toIpcError, unwrap } from "@lib/ipc";
+import { PANEL_MAX_HEIGHT, PANEL_WIDTH } from "@lib/panelSize";
 import { HOTKEY_ACTIONS, type ValidationErrors, validateSettings } from "@lib/validate";
 import { toggleFlag } from "@lib/waystone";
 import type {
@@ -94,6 +95,8 @@ const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
   overlay: [
     "settings.side",
     "settings.scale",
+    "settings.panelWidth",
+    "settings.panelMaxHeight",
     "settings.opacity",
     "settings.backdropDim",
     "settings.autoHide",
@@ -976,6 +979,36 @@ function OverlayTab({ s, update, errors }: TabProps) {
               label: `${Math.round(Number(v) * 100)}%`,
             }))}
             onChange={(v) => setOverlay({ scale: Number(v) })}
+          />
+        </Row>
+        <Row label={t("settings.panelWidth")} htmlFor="set-panel-width" error={errors["overlay.width"]}>
+          <NumberInput
+            id="set-panel-width"
+            label={t("settings.panelWidth")}
+            value={s.overlay.width}
+            min={PANEL_WIDTH.min}
+            max={PANEL_WIDTH.max}
+            step={20}
+            invalid={Boolean(errors["overlay.width"])}
+            onChange={(width) => width !== null && setOverlay({ width })}
+          />
+        </Row>
+        <Row
+          label={t("settings.panelMaxHeight")}
+          htmlFor="set-panel-max-height"
+          description={t("settings.panelMaxHeightHelp")}
+          error={errors["overlay.max_height"]}
+        >
+          <NumberInput
+            id="set-panel-max-height"
+            label={t("settings.panelMaxHeight")}
+            value={s.overlay.max_height || null}
+            min={PANEL_MAX_HEIGHT.min}
+            max={PANEL_MAX_HEIGHT.max}
+            step={20}
+            placeholder={t("settings.fitToScreen")}
+            invalid={Boolean(errors["overlay.max_height"])}
+            onChange={(v) => setOverlay({ max_height: v ?? 0 })}
           />
         </Row>
         <Row label={t("settings.opacity")} error={errors["overlay.opacity"]}>

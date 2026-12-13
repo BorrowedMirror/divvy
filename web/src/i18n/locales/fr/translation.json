@@ -36,6 +36,8 @@
     "possibleUniques": "Uniques possibles",
     "unidentifiedBase": "Non identifié",
     "dragHint": "Faites glisser pour déplacer le panneau",
+    "resize": "Redimensionner le panneau",
+    "resizeHint": "Faites glisser pour redimensionner le panneau, ou utilisez les flèches. Double-cliquez pour la taille par défaut.",
     "source": {
       "explicit": "explicite",
       "implicit": "implicite",
@@ -208,6 +210,10 @@
     "forgotFilters": "Oublié.",
     "autostart": "Lancer Divvy à l'ouverture de ma session",
     "scale": "Taille du panneau",
+    "panelWidth": "Largeur du panneau (px)",
+    "panelMaxHeight": "Hauteur maximale du panneau (px)",
+    "panelMaxHeightHelp": "Les objets plus hauts défilent dans le panneau. Laissez vide pour l'adapter à l'écran. Vous pouvez aussi faire glisser le coin inférieur droit du panneau.",
+    "fitToScreen": "Adapter à l'écran",
     "backdropDim": "Arrière-plan derrière le panneau",
     "closePinnedOnGameFocus": "Fermer un panneau épinglé quand je clique de nouveau dans le jeu",
     "readyNotice": "Afficher un avis sur le jeu quand Divvy le détecte",
@@ -261,6 +267,8 @@
     "league": "Choisissez une ligue ou activez la détection automatique.",
     "autoHide": "Saisissez un nombre entier entre 0 et 10000 (0 désactive le masquage auto).",
     "opacity": "Saisissez une valeur entre 0,1 et 1.",
+    "panelWidth": "Saisissez un nombre entier entre 360 et 960.",
+    "panelMaxHeight": "Saisissez un nombre entier entre 200 et 4000, ou laissez vide pour l'adapter à l'écran.",
     "hotkeyClash": "Ce raccourci est déjà utilisé par une autre action.",
     "poesessid": "Utilisez uniquement des lettres et des chiffres."
   },

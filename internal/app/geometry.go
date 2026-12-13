@@ -16,8 +16,6 @@ type Area struct {
 type point struct{ X, Y int32 }
 
 const (
-	// Logical px, matching the overlay window's size.
-	cardWidth = 420.0
 	// Until the web view has measured the card (logical px).
 	cardHeight = 560.0
 	// Logical px, matching the CSS.

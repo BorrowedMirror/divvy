@@ -4,18 +4,21 @@ import { useEffect, useRef } from "react";
 import { commands } from "@src/bindings";
 
 /**
- * Keep the window exactly as tall as `ref`'s content: measures it with a
+ * Keep the window exactly as tall as `ref`'s content, up to `maxHeight`: measures it with a
  * ResizeObserver and asks the backend to resize the window (`resize_overlay`), which clamps to the
- * monitor. Only content taller than the screen ends up scrolling.
+ * monitor. Only content taller than that ends up scrolling.
  */
 export function useFitWindowHeight<T extends HTMLElement>(
   content?: RefObject<HTMLElement | null>,
   extraHeight: () => number = () => 0,
+  maxHeight: () => number = () => Number.POSITIVE_INFINITY,
 ) {
   const ref = useRef<T | null>(null);
   const extraRef = useRef(extraHeight);
+  const maxRef = useRef(maxHeight);
   useEffect(() => {
     extraRef.current = extraHeight;
+    maxRef.current = maxHeight;
   });
   useEffect(() => {
     const el = ref.current;
@@ -29,7 +32,8 @@ export function useFitWindowHeight<T extends HTMLElement>(
       const rect = el.getBoundingClientRect();
       // With `content`, report the content's full height (the card may be capped and scroll).
       const inner = content?.current;
-      const height = Math.ceil(inner ? inner.getBoundingClientRect().height + extraRef.current() : rect.height);
+      const full = inner ? inner.getBoundingClientRect().height + extraRef.current() : rect.height;
+      const height = Math.ceil(Math.min(full, maxRef.current()));
       const width = Math.ceil(rect.width);
       if (height > 0 && (Math.abs(height - last) >= 1 || Math.abs(width - lastWidth) >= 1)) {
         last = height;

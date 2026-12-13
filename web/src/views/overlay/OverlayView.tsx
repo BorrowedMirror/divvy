@@ -13,6 +13,8 @@ import { useFitWindowHeight } from "@hooks/useFitWindowHeight";
 import { formatChord, isUnbound } from "@lib/chord";
 import { cx } from "@lib/cx";
 import { toIpcError } from "@lib/ipc";
+import type { PanelSize } from "@lib/panelSize";
+import { PANEL_WIDTH, cardWidth } from "@lib/panelSize";
 import type {
   FilterSet_Serialize,
   ItemCopied_Serialize,
@@ -26,6 +28,7 @@ import { EDGE, cardPosition } from "@views/overlay/cardPosition";
 import { MiscFilters, StatFilters } from "@views/overlay/Filters";
 import { ItemHeader } from "@views/overlay/ItemHeader";
 import { ItemLinks } from "@views/overlay/ItemLinks";
+import { ResizeGrip } from "@views/overlay/ResizeGrip";
 import { ErrorNotice, Results } from "@views/overlay/Results";
 import { WaystoneMods } from "@views/overlay/WaystoneMods";
 
@@ -134,9 +137,17 @@ export function OverlayView() {
   const resultsFirst = resultsAt === "above" || resultsAt === "left";
   const layout = useOverlayLayout();
   const dragHandlers = useCardDrag();
-  // Full content height (not the capped card): the backend places a tall card so it fits on screen.
+  const { size, setLive, commit: commitSize } = usePanelSize();
+  const width = cardWidth(size.width, side);
+  const maxHeight = size.maxHeight || undefined;
+  // Full content height up to the panel's maximum (not the screen-capped card): the backend
+  // places a tall card so it fits on screen.
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const fitRef = useFitWindowHeight<HTMLDivElement>(contentRef, () => CARD_CHROME);
+  const fitRef = useFitWindowHeight<HTMLDivElement>(
+    contentRef,
+    () => CARD_CHROME,
+    () => maxHeight ?? Number.POSITIVE_INFINITY,
+  );
   const articleRef = useRef<HTMLElement | null>(null);
   useCardRegion(articleRef, layout);
   const keyboard = useCardKeyboard(layout.clear);
@@ -145,6 +156,7 @@ export function OverlayView() {
   const backdrop = layout.cover && !layout.clear;
 
   const card = (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover only starts and stops auto-hide.
     <div
       ref={fitRef}
       data-testid="overlay-card"
@@ -152,23 +164,25 @@ export function OverlayView() {
       // shaped to its rounded corners, so compositor shadows (picom) follow the card.
       // No padding in either layout: the saved position is the card's own corner, so pinned and
       // unpinned open at exactly the same spot (the shadow draws outside the card anyway).
-      className={layout.cover ? "absolute w-max" : "flex w-max items-start"}
-      style={layout.cover ? coverCardStyle(layout, side ? 860 : 420) : undefined}
+      className={layout.cover ? "absolute w-max" : "relative flex w-max items-start"}
+      style={layout.cover ? coverCardStyle(layout, width, maxHeight) : undefined}
+      // On the card and its resize grip, which sits over the card's corner. Covering the game,
+      // the panel closes only on a backdrop click, Esc or the hotkey.
+      onMouseEnter={backdrop ? undefined : autoHide.onMouseEnter}
+      onMouseLeave={backdrop ? undefined : autoHide.onMouseLeave}
     >
       <article
         ref={articleRef}
         aria-label={t("overlay.title")}
-        style={{ opacity }}
-        // Covering the game, the panel closes only on a backdrop click, Esc or the hotkey.
-        onMouseEnter={backdrop ? undefined : autoHide.onMouseEnter}
-        onMouseLeave={backdrop ? undefined : autoHide.onMouseLeave}
+        style={{ opacity, width, maxHeight: layout.cover ? undefined : maxHeight }}
         onPointerDown={keyboard.onPointerDown}
         onPointerLeave={keyboard.onPointerLeave}
         className={cx(
           "rounded-xl border border-accent/30 bg-surface p-3 text-fg",
-          side ? "w-[860px]" : "w-[420px]",
-          // Over the game the card is capped to the screen and scrolls inside itself.
-          layout.cover && "max-h-full overflow-y-auto overscroll-contain",
+          // Over the game the card is capped to the screen and scrolls inside itself, as it does
+          // past its maximum height.
+          (layout.cover || maxHeight !== undefined) && "overflow-y-auto overscroll-contain",
+          layout.cover && "max-h-full",
           // A card-sized window gets its rounded shape (and shadow) from the window itself.
           layout.cover && "shadow-2xl",
         )}
@@ -248,6 +262,7 @@ export function OverlayView() {
           )}
         </div>
       </article>
+      <ResizeGrip cardRef={articleRef} side={side} size={size} onResize={setLive} onCommit={commitSize} />
     </div>
   );
 
@@ -271,15 +286,43 @@ export function OverlayView() {
 
 /** Card padding and border around its content (px). */
 const CARD_CHROME = 12 * 2 + 2;
-/** Position plus a height cap, so a card taller than the screen scrolls inside itself. */
-function coverCardStyle(layout: OverlayLayout, width: number) {
+/** Position plus a height cap, so a card taller than the screen (or its maximum height) scrolls
+ * inside itself. */
+function coverCardStyle(layout: OverlayLayout, width: number, maxHeight = Number.POSITIVE_INFINITY) {
   const pos = cardPosition(layout, width);
   return {
     ...pos,
     display: "flex",
     flexDirection: "column" as const,
-    maxHeight: Math.max(120, window.innerHeight - pos.top - EDGE),
+    maxHeight: Math.min(maxHeight, Math.max(120, window.innerHeight - pos.top - EDGE)),
   };
+}
+
+/**
+ * The panel size: the saved settings, or the grip's live size while it is dragged and until the
+ * saved settings change (to the size it saved).
+ */
+function usePanelSize() {
+  const settings = useSettingsQuery().data;
+  const command = useCommand();
+  const width = settings?.overlay.width ?? PANEL_WIDTH.default;
+  const maxHeight = settings?.overlay.max_height ?? 0;
+  const saved = `${width}:${maxHeight}`;
+  const [live, setLiveFor] = useState<{ size: PanelSize; saved: string } | null>(null);
+  const setLive = (size: PanelSize | null) => setLiveFor(size && { size, saved });
+  const commit = (next: PanelSize) => {
+    if (!settings) return setLive(null);
+    setLive(next);
+    void command(
+      commands.saveSettings({
+        ...settings,
+        overlay: { ...settings.overlay, width: next.width, max_height: next.maxHeight },
+      }),
+    ).then((res) => {
+      if (res.status === "error") setLive(null);
+    });
+  };
+  return { size: live?.saved === saved ? live.size : { width, maxHeight }, setLive, commit };
 }
 
 /** Stacked results move to the overflow side for items with more stats than this. */

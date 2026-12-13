@@ -62,7 +62,10 @@ game window (Wayland-native, where its position is unknown: the whole output it 
 drawn at `x, y` (CSS px) inside it; `clear` (Wayland-native, pinned) drops the backdrop, and only the card takes
 input. While covering, the web view reports the card's box with `card_region`, which sets that input region and is
 where a drag starts. `drag_card(phase, x, y)` sends a header drag's phase with the pointer's position in the window;
-the backend reads the real cursor instead where it can.
+the backend reads the real cursor instead where it can. `resize_card(active)` brackets a resize by the card's corner
+grip: meanwhile a card-sized window keeps its position and grows only into the monitor space right of and below it.
+The web view sizes the card from `overlay.width` and `overlay.max_height` (or the grip's live size) and reports the
+capped height with `resize_overlay`.
 
 Every command that can fail returns `IpcError { kind, message, retry_after_ms }` (`ipc.Error`; the kinds are the
 `ipc.Kind` constants): `parse`, `trade`, `rate_limited` (with `retry_after_ms`), `config`, `platform`, `no_item`,

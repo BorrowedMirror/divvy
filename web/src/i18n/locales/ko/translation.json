@@ -36,6 +36,8 @@
     "possibleUniques": "가능한 고유 아이템",
     "unidentifiedBase": "미확인",
     "dragHint": "드래그하여 패널 이동",
+    "resize": "패널 크기 조정",
+    "resizeHint": "드래그하거나 화살표 키로 패널 크기를 조정합니다. 두 번 클릭하면 기본 크기로 돌아갑니다.",
     "source": {
       "explicit": "명시",
       "implicit": "고정",
@@ -198,6 +200,10 @@
     "forgotFilters": "지웠습니다",
     "autostart": "로그인할 때 Divvy 시작",
     "scale": "패널 크기",
+    "panelWidth": "패널 너비 (px)",
+    "panelMaxHeight": "패널 최대 높이 (px)",
+    "panelMaxHeightHelp": "더 긴 아이템은 패널 안에서 스크롤됩니다. 비워 두면 화면에 맞춥니다. 패널의 오른쪽 아래 모서리를 드래그해도 됩니다.",
+    "fitToScreen": "화면에 맞춤",
     "backdropDim": "패널 뒤 배경",
     "closePinnedOnGameFocus": "게임을 다시 클릭하면 고정된 패널 닫기",
     "readyNotice": "Divvy이 게임을 감지하면 게임 위에 알림 표시",
@@ -253,6 +259,8 @@
     "league": "리그를 선택하거나 자동 감지를 켜세요.",
     "autoHide": "0에서 10000 사이의 정수를 입력하세요 (0이면 자동 숨김 해제).",
     "opacity": "0.1에서 1 사이의 값을 입력하세요.",
+    "panelWidth": "360에서 960 사이의 정수를 입력하세요.",
+    "panelMaxHeight": "200에서 4000 사이의 정수를 입력하거나, 화면에 맞추려면 비워 두세요.",
     "hotkeyClash": "이 단축키는 이미 다른 작업에 사용 중입니다.",
     "poesessid": "영문자와 숫자만 사용하세요."
   },

@@ -213,6 +213,39 @@ describe("SettingsView", () => {
     expect(draft().overlay).toMatchObject({ auto_hide_ms: 10001, opacity: 0.9, side: "right" });
   });
 
+  test("overlay tab sets the panel width and maximum height", async () => {
+    const user = userEvent.setup();
+    await mount();
+    await user.click(screen.getByRole("tab", { name: "Overlay" }));
+    const width = screen.getByRole("textbox", { name: "Panel width (px)" });
+    const maxHeight = screen.getByRole("textbox", { name: "Maximum panel height (px)" });
+    expect(width).toHaveValue("420");
+    expect(maxHeight).toHaveValue("");
+    expect(maxHeight).toHaveAttribute("placeholder", "Fit to screen");
+
+    fireEvent.change(width, { target: { value: "600" } });
+    fireEvent.blur(width);
+    fireEvent.change(maxHeight, { target: { value: "700" } });
+    fireEvent.blur(maxHeight);
+    expect(draft().overlay).toMatchObject({ width: 600, max_height: 700 });
+
+    fireEvent.change(width, { target: { value: "2000" } });
+    fireEvent.blur(width);
+    expect(draft().overlay.width).toBe(960);
+
+    fireEvent.change(maxHeight, { target: { value: "" } });
+    fireEvent.blur(maxHeight);
+    expect(draft().overlay.max_height).toBe(0);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("an out-of-range panel size from elsewhere is flagged", async () => {
+    await mount({ get_settings: () => settings({ overlay: { ...settings().overlay, width: 100, max_height: 50 } }) });
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Overlay" }));
+    expect(screen.getByText("Enter a whole number between 360 and 960.")).toBeInTheDocument();
+    expect(screen.getByText(/between 200 and 4000/)).toBeInTheDocument();
+  });
+
   test("overlay tab sets seller grouping and listing columns, trade tab the listing count", async () => {
     const user = userEvent.setup();
     await mount();
@@ -440,6 +473,8 @@ describe("SettingsView", () => {
           group_by_seller: true,
           listing_columns: ["seller", "listed"],
           scale: 1,
+          width: 420,
+          max_height: 0,
           backdrop_dim: 0.6,
           close_pinned_on_game_focus: false,
           ready_notice: true,

@@ -39,7 +39,7 @@ describe("OverlayView", () => {
     renderWithProviders(<OverlayView />);
     await waitFor(() => expect(screen.getByTestId("panel-body")).toHaveAttribute("data-results", expected));
     const article = screen.getByRole("article");
-    expect(article.className).toContain(expected === "above" || expected === "below" ? "w-[420px]" : "w-[860px]");
+    expect(article.style.width).toBe(expected === "above" || expected === "below" ? "420px" : "860px");
   });
 
   test("lookup links open the unique by name and a rare by its base", async () => {
@@ -589,6 +589,8 @@ describe("overlay extras", () => {
               group_by_seller: true,
               listing_columns: ["seller", "listed"],
               scale: 1,
+              width: 420,
+              max_height: 0,
               backdrop_dim: 0.6,
               close_pinned_on_game_focus: false,
               ready_notice: true,
@@ -659,6 +661,203 @@ describe("overlay extras", () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe("panel size", () => {
+  const rect = (width: number, height: number) =>
+    ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+
+  async function mountSized(overlay: Partial<ReturnType<typeof settings>["overlay"]> = {}, handlers = {}) {
+    const calls = setupIpc({
+      get_overlay_snapshot: () => null,
+      get_settings: () => settings({ overlay: { ...settings().overlay, ...overlay } }),
+      resize_card: () => null,
+      ...handlers,
+    });
+    const view = renderWithProviders(<OverlayView />);
+    const grip = await screen.findByTestId("resize-grip");
+    const article = screen.getByRole("article");
+    vi.spyOn(article, "getBoundingClientRect").mockReturnValue(rect(article.offsetWidth || 420, 600));
+    return { calls, grip, article, client: view.client };
+  }
+
+  const savedOverlay = (calls: ReturnType<typeof setupIpc>) =>
+    (callsOf(calls, "save_settings").at(-1)?.args as { settings: ReturnType<typeof settings> } | undefined)?.settings
+      .overlay;
+
+  test("the width setting sizes each column of results beside the filters", async () => {
+    setupIpc({
+      get_overlay_snapshot: () => itemCopied(),
+      get_settings: () => settings({ overlay: { ...settings().overlay, width: 600, results: "right" } }),
+    });
+    renderWithProviders(<OverlayView />);
+    await waitFor(() => expect(screen.getByTestId("panel-body")).toHaveAttribute("data-results", "right"));
+    expect(screen.getByRole("article").style.width).toBe("1220px");
+  });
+
+  test("the width setting sizes the card", async () => {
+    const { article } = await mountSized({ width: 600 });
+    await waitFor(() => expect(article.style.width).toBe("600px"));
+    expect(article.style.maxHeight).toBe("");
+    expect(article.className).not.toContain("overflow-y-auto");
+  });
+
+  test("a maximum height caps the card, which then scrolls", async () => {
+    const { article } = await mountSized({ max_height: 500 });
+    await waitFor(() => expect(article.style.maxHeight).toBe("500px"));
+    expect(article.className).toContain("overflow-y-auto");
+  });
+
+  test("covering the game, the maximum height caps the card below the screen's room", async () => {
+    setupIpc({
+      get_overlay_snapshot: () => null,
+      get_overlay_layout: () => ({ cover: true, x: 0, y: 0 }),
+      get_settings: () => settings({ overlay: { ...settings().overlay, max_height: 300 } }),
+    });
+    renderWithProviders(<OverlayView />);
+    await screen.findByTestId("overlay-backdrop");
+    await waitFor(() => expect(screen.getByTestId("overlay-card").style.maxHeight).toBe("300px"));
+  });
+
+  test("dragging the grip resizes live and saves the size on release", async () => {
+    const { calls, grip, article } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    expect(callsOf(calls, "resize_card").map((c) => c.args)).toEqual([{ active: true }]);
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 515, clientY: 495 });
+    expect(article.style.width).toBe("520px");
+    expect(article.style.maxHeight).toBe("500px");
+    expect(callsOf(calls, "save_settings")).toHaveLength(0);
+
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 515, clientY: 495 });
+    await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(1));
+    expect(savedOverlay(calls)).toMatchObject({ width: 520, max_height: 500 });
+    expect(callsOf(calls, "resize_card").map((c) => c.args)).toEqual([{ active: true }, { active: false }]);
+    expect(article.style.width).toBe("520px");
+  });
+
+  test("a sideways drag leaves a fit-to-screen height alone", async () => {
+    const { calls, grip } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 355, clientY: 597 });
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 355, clientY: 597 });
+    await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(1));
+    expect(savedOverlay(calls)).toMatchObject({ width: 360, max_height: 0 });
+  });
+
+  test("a click without a drag saves nothing", async () => {
+    const { calls, grip } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 417, clientY: 597 });
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 417, clientY: 597 });
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(0);
+    expect(callsOf(calls, "resize_card").map((c) => c.args)).toEqual([{ active: true }, { active: false }]);
+  });
+
+  test("a cancelled drag goes back to the saved size", async () => {
+    const { calls, grip, article } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    expect(article.style.width).toBe("620px");
+    fireEvent.pointerCancel(grip, { pointerId: 1 });
+    expect(article.style.width).toBe("420px");
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(0);
+  });
+
+  test("losing the pointer capture saves the size, and only once", async () => {
+    const { calls, grip } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 515, clientY: 595 });
+    fireEvent.lostPointerCapture(grip, { pointerId: 1 });
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 515, clientY: 595 });
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(1);
+    expect(savedOverlay(calls)).toMatchObject({ width: 520, max_height: 0 });
+    expect(callsOf(calls, "resize_card").map((c) => c.args)).toEqual([{ active: true }, { active: false }]);
+  });
+
+  test("only the primary button starts a resize", async () => {
+    const { calls, grip, article } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 2, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    expect(article.style.width).toBe("420px");
+    expect(callsOf(calls, "resize_card")).toHaveLength(0);
+  });
+
+  test("a second pointer neither moves nor ends a resize", async () => {
+    const { calls, grip, article } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 515, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 2, clientX: 715, clientY: 595 });
+    fireEvent.pointerUp(grip, { pointerId: 2, clientX: 715, clientY: 595 });
+    expect(article.style.width).toBe("520px");
+    expect(callsOf(calls, "resize_card").map((c) => c.args)).toEqual([{ active: true }]);
+  });
+
+  test("a resize before the settings load is dropped instead of saved", async () => {
+    const { calls, grip, article } = await mountSized({}, { get_settings: () => new Promise(() => {}) });
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    expect(article.style.width).toBe("620px");
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    expect(article.style.width).toBe("420px");
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(0);
+  });
+
+  test("a failed save goes back to the saved size", async () => {
+    const { grip, article } = await mountSized(
+      {},
+      { save_settings: () => fail({ kind: "config", message: "read-only", retry_after_ms: null }) },
+    );
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    await waitFor(() => expect(article.style.width).toBe("420px"));
+  });
+
+  test("a newer saved size replaces the dragged one", async () => {
+    const { grip, article, client } = await mountSized();
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 415, clientY: 595 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 615, clientY: 595 });
+    expect(article.style.width).toBe("620px");
+    act(() => {
+      client.setQueryData(["settings"], settings({ overlay: { ...settings().overlay, width: 700 } }));
+    });
+    await waitFor(() => expect(article.style.width).toBe("700px"));
+  });
+
+  test("double-clicking the grip saves the default size", async () => {
+    const { calls, grip } = await mountSized({ width: 700, max_height: 500 });
+    fireEvent.doubleClick(grip);
+    await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(1));
+    expect(savedOverlay(calls)).toMatchObject({ width: 420, max_height: 0 });
+  });
+
+  test("an arrow key at the limit saves nothing", async () => {
+    const { calls, grip, article } = await mountSized({ width: 960 });
+    await waitFor(() => expect(article.style.width).toBe("960px"));
+    fireEvent.keyDown(grip, { key: "ArrowRight" });
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(0);
+  });
+
+  test("arrow keys on the grip step the size", async () => {
+    const { calls, grip } = await mountSized({ width: 950 });
+    fireEvent.keyDown(grip, { key: "ArrowRight" });
+    await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(1));
+    expect(savedOverlay(calls)).toMatchObject({ width: 960, max_height: 0 });
+
+    fireEvent.keyDown(grip, { key: "ArrowUp" });
+    await waitFor(() => expect(callsOf(calls, "save_settings")).toHaveLength(2));
+    // From the card's height (600) when fitting the screen.
+    expect(savedOverlay(calls)).toMatchObject({ max_height: 580 });
+
+    fireEvent.keyDown(grip, { key: "Enter" });
+    await flush();
+    expect(callsOf(calls, "save_settings")).toHaveLength(2);
   });
 });
 

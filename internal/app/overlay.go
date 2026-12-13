@@ -246,6 +246,7 @@ func (f *Flow) hideOverlay() {
 	if hadFocus {
 		f.d.RefocusGame(f.gameID())
 	}
+	f.st.resizingCard.Store(false)
 	f.setPinned(false)
 	f.emitOverlayState()
 }
@@ -406,23 +407,34 @@ func (f *Flow) resizeOverlay(width, height float64) {
 	}
 	zoom := st.Settings().Overlay.Scale
 	h := fitOverlayHeight(height*zoom, screenH)
-	// The card is 420 CSS px wide, or wider with results beside the filters; never wider than
-	// the screen.
+	// The card is as wide as the panel width setting, or wider with results beside the filters,
+	// and narrower only while it is being resized; never wider than the screen.
+	const minCSS = config.PanelWidthMin
 	maxCSS := 4000.0
 	if haveMonitor {
 		maxCSS = screenW / zoom
 	}
 	if math.IsNaN(width) {
-		width = cardWidth
+		width = float64(st.Settings().Overlay.Width)
 	}
-	cssWidth := min(max(width, cardWidth), max(maxCSS, cardWidth))
+	cssWidth := min(max(width, minCSS), max(maxCSS, minCSS))
 	logicalWidth := cssWidth * zoom
+	// Moving the window under the grip would move the pointer within it and resize further,
+	// so while it is resized the window only grows into the room it has.
+	resizing := st.resizingCard.Load()
+	if resizing && haveMonitor && !st.layout().Cover {
+		roomW := float64(monitor.X+monitor.Width-x) / scale
+		roomH := float64(monitor.Y+monitor.Height-y) / scale
+		logicalWidth = max(min(logicalWidth, roomW), minCSS*zoom)
+		cssWidth = logicalWidth / zoom
+		h = max(min(h, roomH), minOverlayHeight)
+	}
 	st.setCardSize(h, cssWidth)
 
 	// Covering the game: the window stays game-sized. A card the user has not moved is pulled
 	// up when its content grows past the bottom of the game.
 	if st.layout().Cover {
-		if g, ok := f.gameWindow(); ok && !st.cardMoved.Load() {
+		if g, ok := f.gameWindow(); ok && !st.cardMoved.Load() && !resizing {
 			card, _ := st.cardPosition()
 			b := cardBounds(g.Rect)
 			if ny := keepOnScreen(card.Y, physical(h, scale), b.Y, b.Height); ny != card.Y {
@@ -435,7 +447,7 @@ func (f *Flow) resizeOverlay(width, height float64) {
 	}
 	w.SetLogicalSize(logicalWidth, h)
 	f.roundCard(w, logicalWidth, h, zoom)
-	if haveMonitor {
+	if haveMonitor && !resizing {
 		nx := keepOnScreen(x, physical(logicalWidth, scale), monitor.X, monitor.Width)
 		ny := keepOnScreen(y, physical(h, scale), monitor.Y, monitor.Height)
 		if nx != x || ny != y {
@@ -443,6 +455,10 @@ func (f *Flow) resizeOverlay(width, height float64) {
 			st.setCardPosition(point{nx, ny})
 		}
 	}
+}
+
+func (f *Flow) resizeCard(active bool) {
+	f.st.resizingCard.Store(active)
 }
 
 func (f *Flow) dragCard(phase ipc.DragPhase, x, y float64) error {

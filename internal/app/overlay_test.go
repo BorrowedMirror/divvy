@@ -314,7 +314,8 @@ func TestResizeOverlayFitsTheCardOnTheMonitor(t *testing.T) {
 		{"Fits", 420, 300, point{100, 100}, false, [4]int32{100, 100, 420, 300}},
 		{"PulledOntoTheMonitor", 600, 500, point{1800, 900}, false, [4]int32{1320, 580, 600, 500}},
 		{"UnmeasuredWidth", math.NaN(), 300, point{0, 0}, false, [4]int32{0, 0, 420, 300}},
-		{"NarrowerThanTheCard", 100, 300, point{0, 0}, false, [4]int32{0, 0, 420, 300}},
+		{"NarrowerThanTheMinimum", 100, 300, point{0, 0}, false, [4]int32{0, 0, 360, 300}},
+		{"NarrowerThanTheSettingWhileResized", 380, 300, point{0, 0}, false, [4]int32{0, 0, 380, 300}},
 		{"WiderThanTheMonitor", 5000, 300, point{0, 0}, false, [4]int32{0, 0, 1920, 300}},
 		{"TallerThanTheMonitor", 420, 5000, point{0, 0}, false, [4]int32{0, 0, 420, 1064}},
 		{"NoMonitor", 600, 500, point{1800, 900}, true, [4]int32{1800, 900, 600, 500}},
@@ -332,6 +333,78 @@ func TestResizeOverlayFitsTheCardOnTheMonitor(t *testing.T) {
 			assert.InDelta(t, float64(tc.expectedBounds[3]), height, 1e-9)
 		})
 	}
+}
+
+func TestResizeOverlayFollowsThePanelWidthSetting(t *testing.T) {
+	a, d, _ := newTestApp(t, platformtest.Options{})
+	withSettings(a.st, func(s *config.Settings) { s.Overlay.Width, s.Overlay.Scale = 600, 1.5 })
+	a.resizeOverlay(math.NaN(), 300)
+	assert.Equal(t, [4]int32{0, 0, 900, 450}, bounds(&d.overlay), "an unmeasured card is the setting's width, zoomed")
+	assert.InDelta(t, 600, a.st.cardWidthCSS(), 1e-9)
+
+	a.resizeOverlay(1300, 300)
+	assert.Equal(t, [4]int32{0, 0, 1920, 450}, bounds(&d.overlay), "two columns, capped to the monitor")
+	assert.InDelta(t, 1280, a.st.cardWidthCSS(), 1e-9)
+}
+
+func TestResizeOverlayWhileResizingKeepsTheWindowInPlace(t *testing.T) {
+	testCases := []struct {
+		name           string
+		start          point
+		expectedBounds [4]int32
+	}{
+		{"GrowsIntoTheRoomLeft", point{1500, 800}, [4]int32{1500, 800, 420, 280}},
+		{"NeverBelowTheMinimum", point{1800, 1000}, [4]int32{1800, 1000, 360, 120}},
+		{"FitsWithRoomToSpare", point{100, 100}, [4]int32{100, 100, 600, 500}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			a, d, _ := newTestApp(t, platformtest.Options{})
+			d.overlay.SetPosition(tc.start.X, tc.start.Y)
+			a.resizeCard(true)
+			a.resizeOverlay(600, 500)
+			assert.Equal(t, tc.expectedBounds, bounds(&d.overlay))
+			assert.InDelta(t, float64(tc.expectedBounds[2]), a.st.cardWidthCSS(), 1e-9)
+		})
+	}
+}
+
+func TestResizeOverlayAfterResizingKeepsTheCardOnScreenAgain(t *testing.T) {
+	a, d, _ := newTestApp(t, platformtest.Options{})
+	d.overlay.SetPosition(1500, 800)
+	a.resizeCard(true)
+	a.resizeOverlay(600, 500)
+	a.resizeCard(false)
+	a.resizeOverlay(600, 500)
+	assert.Equal(t, [4]int32{1320, 580, 600, 500}, bounds(&d.overlay))
+}
+
+func TestResizeOverlayOverTheGameLeavesAResizedCardInPlace(t *testing.T) {
+	a, d, _ := newTestApp(t, platformtest.Options{Window: game()})
+	d.overlay.SetSize(1920, 1080)
+	a.st.setLayout(ipc.OverlayLayout{Cover: true})
+	a.st.setCardPosition(point{100, 700})
+	a.resizeCard(true)
+	a.resizeOverlay(420, 600)
+	card, _ := a.st.cardPosition()
+	assert.Equal(t, point{100, 700}, card)
+	assert.Empty(t, d.named(ipc.EventOverlayLayout))
+}
+
+func TestHideOverlayEndsAResize(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	a.resizeCard(true)
+	a.hideOverlay()
+	assert.False(t, a.st.resizingCard.Load())
+}
+
+func TestNewStateStartsAtThePanelWidthSetting(t *testing.T) {
+	settings := config.DefaultSettings()
+	settings.Overlay.Width = 540
+	st, err := NewState(StateOptions{Settings: settings})
+	require.NoError(t, err)
+	assert.InDelta(t, 540, st.cardWidthCSS(), 1e-9)
 }
 
 func TestResizeOverlayOverTheGamePullsAnUnmovedCardUp(t *testing.T) {
