@@ -232,7 +232,7 @@ func NewNinjaSource(opts SourceOptions) (*NinjaSource, error) {
 func (s *NinjaSource) overview(ctx context.Context, endpoint ninjaEndpoint, league, kind string) (*ninjaOverview, error) {
 	key := ninjaKey{league, endpoint.path() + "/" + kind}
 	return cached(ctx, s.cache, key, func(ctx context.Context) (*ninjaOverview, error) {
-		u := s.baseURL.JoinPath(endpoint.path())
+		u := s.baseURL.JoinPath(endpoint.path()) //nolint:gosec // the path is one of this package's constants
 		u.RawQuery = url.Values{"league": {league}, "type": {kind}}.Encode()
 		u.Fragment = ""
 		body, err := get(ctx, s.http, u, s.userAgent)

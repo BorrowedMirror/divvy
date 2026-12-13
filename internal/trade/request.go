@@ -46,7 +46,7 @@ func joinPath(base *url.URL, segments ...string) *url.URL {
 		// in a segment and `fetch` takes a comma-separated id list.
 		escaped[i] = strings.ReplaceAll(url.PathEscape(s), "%2C", ",")
 	}
-	return base.JoinPath(escaped...)
+	return base.JoinPath(escaped...) //nolint:gosec // slashes are escaped, and `..` can only reach another path on the same host
 }
 
 func transportErr(ctx context.Context, err error) error {

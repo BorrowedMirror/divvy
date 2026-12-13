@@ -48,9 +48,9 @@ jobs:
       - run: pnpm --dir web install --frozen-lockfile
       - run: pnpm --dir web build
       # go vet for the host (gtk3), GOOS=windows and GOOS=darwin (purego, since cgo needs the macOS
-      # SDK); bindgen and commitconfig -check; golangci-lint (pinned in tools/go.mod, with gofumpt
-      # and goimports as its formatters) for the same three targets. The tests run in the matrix
-      # below. The Wails CLI runs one task per call and is built without cgo (see WAILS in
+      # SDK); bindgen and commitconfig -check; golangci-lint (pinned in tools/golangci-lint/go.mod,
+      # with gofumpt and goimports as its formatters) for the same three targets. The
+      # tests run in the matrix below. The Wails CLI runs one task per call and is built without cgo (see WAILS in
       # Taskfile.yml).
       - run: |
           wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
