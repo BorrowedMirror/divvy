@@ -21,14 +21,14 @@ outputs:
 runs:
   using: composite
   steps:
-    # The key moves with either module's dependencies or the Go toolchain (go.mod), so a stale
+    # The key moves with any module's dependencies or the Go toolchain (go.mod), so a stale
     # cache is replaced rather than kept beside the new one.
     - name: Go cache paths and key
       id: paths
       shell: bash
       env:
         NAME: ${{ inputs.name }}
-        HASH: ${{ hashFiles('go.mod', 'go.sum', 'tools/go.mod', 'tools/go.sum') }}
+        HASH: ${{ hashFiles('go.mod', 'go.sum', 'tools/go.mod', 'tools/go.sum', 'tools/golangci-lint/go.mod', 'tools/golangci-lint/go.sum') }}
       run: |
         {
           echo "key=go-$NAME-$RUNNER_OS-$RUNNER_ARCH-$HASH"

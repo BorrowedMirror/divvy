@@ -3,8 +3,8 @@
 pre-commit:
   piped: true
   jobs:
-    # The Go tools come from tools/go.mod and the web ones from web/; these have to be installed.
-    # See the development setup in CONTRIBUTING.md.
+    # The Go tools come from tools/go.mod and tools/golangci-lint/go.mod, and the web ones from
+    # web/; these have to be installed. See the development setup in CONTRIBUTING.md.
     - name: check tools
       run: |
         missing=""
@@ -33,10 +33,10 @@ pre-commit:
           - name: editorconfig
             run: go tool -modfile=tools/go.mod editorconfig-checker {staged_files}
 
-          # golangci-lint (pinned in tools/go.mod) also formats: .golangci.yml enables gofumpt and
-          # goimports, so --fix rewrites badly formatted files and the fixes are staged again.
+          # golangci-lint (pinned in tools/golangci-lint/go.mod) also formats: .golangci.yml enables
+          # gofumpt and goimports, so --fix rewrites badly formatted files and the fixes are staged again.
           - name: golangci-lint
-            run: go tool -modfile=tools/go.mod golangci-lint run --fix ./...
+            run: go tool -modfile=tools/golangci-lint/go.mod golangci-lint run --fix ./...
             glob: "*.go"
             stage_fixed: true
 

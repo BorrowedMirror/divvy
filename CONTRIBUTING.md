@@ -16,9 +16,10 @@ All platforms need:
 - For the pre-commit hook: **shellcheck**, **trufflehog** and **zizmor**. The hook checks for them first and stops with
   a list of what is missing. Cargo is only needed to change `tools/game-extract`.
 
-The other tools (the Wails CLI with its built-in Task runner, golangci-lint, govulncheck, go-licenses, kjanat's
-actionlint for the GitHub workflows and editorconfig-checker) are pinned in `tools/go.mod` and run through
-`go tool -modfile=tools/go.mod`; there is nothing else to install. CI runs every linter the hook does, plus osv-scanner,
+The other tools (the Wails CLI with its built-in Task runner, govulncheck, go-licenses, kjanat's actionlint for the
+GitHub workflows and editorconfig-checker) are pinned in `tools/go.mod` and run through `go tool -modfile=tools/go.mod`.
+golangci-lint is pinned on its own in `tools/golangci-lint/go.mod`, because its dependencies conflict with the Wails
+CLI's. There is nothing else to install. CI runs every linter the hook does, plus osv-scanner,
 in the **Repository checks** job.
 
 ### Linux (Debian/Ubuntu)
