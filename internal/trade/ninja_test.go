@@ -83,6 +83,7 @@ func TestBadBaseURLIsConfigError(t *testing.T) {
 	assert.Equal(t, KindConfig, asTradeErr(t, err).Kind)
 	_, err = NewScoutSource(SourceOptions{})
 	assert.Equal(t, KindConfig, asTradeErr(t, err).Kind)
+	assert.ErrorContains(t, err, "no base URL")
 }
 
 func newNinja(t *testing.T, base *url.URL, ttl time.Duration) *NinjaSource {

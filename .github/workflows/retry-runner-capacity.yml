@@ -1,9 +1,9 @@
 name: Retry Runner Capacity
 
-# Reruns a CI or E2E run's failed jobs once when one of them never got a runner: GitHub-hosted
-# macOS runners are sometimes short, and such a job fails with "The job was not acquired by
-# Runner of type hosted even after multiple attempts" without running anything. A job that ran
-# and failed is left alone, and so is a run that has been retried before.
+# Reruns a CI or E2E run's failed jobs, up to twice, when none of them ever got a runner:
+# GitHub-hosted macOS runners are sometimes short, and such a job fails with "The job was not
+# acquired by Runner of type hosted even after multiple attempts" without running anything. A run
+# with any job that ran and failed is left alone, so a retry never hides a flaky test.
 on:
   # Runs with the default branch's workflow and token. Nothing from the run is checked out or
   # run: this only reads its jobs' annotations and asks for a rerun.
@@ -17,7 +17,7 @@ jobs:
   retry:
     name: Retry jobs without a runner
     if: >-
-      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.run_attempt < 3 &&
       (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -29,19 +29,24 @@ jobs:
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
-      - name: Rerun if a job never got a runner
+      - name: Rerun if no failed job got a runner
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/1/jobs" \
+          jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .id')"
+          if [ -z "$jobs" ]; then
+            echo "No failed jobs; nothing to retry."
+            exit 0
+          fi
           for job in $jobs; do
-            if gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[].message' |
-              grep -q 'was not acquired by Runner'; then
-              echo "Job $job never got a runner; rerunning the run's failed jobs."
-              gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"
+            annotations="$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[].message')"
+            if [[ "$annotations" != *"was not acquired by Runner"* ]]; then
+              echo "Job $job ran, or was cancelled; not retrying."
               exit 0
             fi
           done
-          echo "Every failed job ran; nothing to retry."
+          echo "No failed job got a runner; rerunning them."
+          gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"

@@ -43,13 +43,13 @@ export function setupIpc(handlers: Record<string, Handler> = {}): Call[] {
     get_settings: () => current,
     save_settings: async (a) => {
       current = a?.settings as Settings_Serialize;
-      await emit("settings-changed", { settings: current });
+      await mock.emit("settings-changed", { settings: current });
       return current;
     },
     rebind_hotkey: async (a) => {
       const action = a?.action as Extract<HotkeyAction, string>;
       current = { ...current, hotkeys: { ...current.hotkeys, [action]: a?.chord as Chord } };
-      await emit("settings-changed", { settings: current });
+      await mock.emit("settings-changed", { settings: current });
       return null;
     },
     ...defaults,

@@ -13,6 +13,20 @@ runs:
       env:
         EXTRA: ${{ inputs.extra }}
       run: |
+        # Some runners boot with an empty ubuntu.sources (actions/runner-images#15501), and apt-get
+        # update then succeeds without any Ubuntu package index.
+        sources=/etc/apt/sources.list.d/ubuntu.sources
+        if [ -e "$sources" ] && [ ! -s "$sources" ]; then
+          echo "::notice::$sources is empty; writing it again."
+          codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+          sudo tee "$sources" > /dev/null <<EOF
+        Types: deb
+        URIs: mirror+file:/etc/apt/apt-mirrors.txt
+        Suites: $codename $codename-updates $codename-backports $codename-security
+        Components: main restricted universe multiverse
+        Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+        EOF
+        fi
         sudo apt-get update -q
         # The cgo pkg-config packages of the gtk3 build:
         #   Wails: gtk+-3.0, webkit2gtk-4.1, libsoup-3.0, gio-unix-2.0 and x11 (its X11 global
