@@ -204,6 +204,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
           VERSION: ${{ inputs.version }}
+        # bash with pipefail: a failed gh api prints the error's body, which would become the notes.
+        shell: bash
         run: |
           gh api "repos/$REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body |
             go run ./cmd/release notes -version "$VERSION" -tag "$TAG" -repository "$REPOSITORY" > "$RUNNER_TEMP/notes.md"

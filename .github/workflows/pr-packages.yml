@@ -12,6 +12,12 @@ on:
 
 permissions: {}
 
+# bash with pipefail: gh api prints an error's body to stdout, so a failed call piped into
+# something that succeeds would pass that body on as its result.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
@@ -48,8 +54,21 @@ jobs:
           RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
+          # Retries a read, and prints only a successful call's output.
+          api() {
+            local out attempt
+            for attempt in 1 2 3; do
+              if out="$(gh api "$@")"; then
+                [ -z "$out" ] || printf '%s\n' "$out"
+                return 0
+              fi
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+
           # shellcheck disable=SC2016 # $ENV is jq's, not the shell's.
-          pr="$(gh api "repos/$REPOSITORY/pulls?state=open&head=$HEAD_OWNER:$HEAD_BRANCH" \
+          pr="$(api "repos/$REPOSITORY/pulls?state=open&head=$HEAD_OWNER:$HEAD_BRANCH" \
             --jq '.[] | select(.head.sha == $ENV.HEAD_SHA) | "\(.number) \(.user.login)"' | head -n1)"
           read -r number author <<< "$pr"
           if [ -z "$number" ]; then
@@ -61,7 +80,7 @@ jobs:
             exit 0
           fi
 
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+          api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/artifacts" \
             --jq '.artifacts[] | select(.name | startswith("divvy-")) | select(.expired | not) | [.name, .id] | @tsv' \
             > "$RUNNER_TEMP/artifacts.tsv"
           if [ ! -s "$RUNNER_TEMP/artifacts.tsv" ]; then

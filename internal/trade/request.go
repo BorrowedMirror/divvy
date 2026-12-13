@@ -5,7 +5,6 @@ package trade
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -33,8 +32,11 @@ func newHTTPClient() *http.Client {
 }
 
 func checkBaseURL(u *url.URL) error {
-	if u == nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return configError("base URL %q is not an http(s) URL", fmt.Sprint(u))
+	if u == nil {
+		return configError("no base URL")
+	}
+	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return configError("base URL %q is not an http(s) URL", u.String())
 	}
 	return nil
 }

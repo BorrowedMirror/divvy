@@ -2,6 +2,7 @@ package platform_test
 
 import (
 	"fmt"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -114,6 +115,11 @@ func TestAcceleratorRejectsUnknownAndModifierKeys(t *testing.T) {
 	}
 	_, err := platform.Accelerator(platform.NewChord("KeyD", platform.KeyModifier("hyper")))
 	require.ErrorIs(t, err, platform.ErrInvalidChord)
+	// Each rejection below is a recovered nil dereference inside Wails, which can crash the whole
+	// test binary on Windows (golang/go#81238).
+	if runtime.GOOS == "windows" {
+		return
+	}
 	// Wails has no names for these either, so the probe does detect rejection.
 	for _, s := range []string{"ctrl+numpad0", "ctrl+insert", "hyper+d"} {
 		_, ok := wailsCanonical(s)
