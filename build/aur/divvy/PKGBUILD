@@ -23,6 +23,8 @@ build() {
   cd "$pkgname-$pkgver"
   pnpm --dir web install --frozen-lockfile --store-dir "$srcdir/pnpm-store"
   pnpm --dir web build
+  # Divvy's Vulkan layer, which the binary embeds and installs: Wayland-native hotkeys need it.
+  bash layer/build.sh
 
   export CGO_CPPFLAGS="$CPPFLAGS"
   export CGO_CFLAGS="$CFLAGS"
