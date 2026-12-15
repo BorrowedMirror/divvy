@@ -5,19 +5,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Renovate updates the tag and its commit together; the archive is the commit's.
 headers_tag=vulkan-sdk-1.4.363.0
-headers_sha256=4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e
+headers_commit=6802bb4733b63ed5efd3adb308a6c885ef180ea1
 out=target/layer
-headers=target/vulkan-headers/$headers_tag
+headers=target/vulkan-headers/$headers_tag-${headers_commit:0:12}
 
 if [[ ! -f $headers/include/vulkan/vk_layer.h ]]; then
-  mkdir -p "$headers"
-  tarball=$(mktemp)
-  trap 'rm -f "$tarball"' EXIT
-  curl -fsSL --retry 3 -o "$tarball" \
-    "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/$headers_tag.tar.gz"
-  echo "$headers_sha256  $tarball" | sha256sum -c --quiet
-  tar -xzf "$tarball" -C "$headers" --strip-components=1
+  rm -rf "$headers" "$headers.tmp"
+  mkdir -p "$headers.tmp"
+  curl -fsSL --retry 3 "https://github.com/KhronosGroup/Vulkan-Headers/archive/$headers_commit.tar.gz" |
+    tar -xz -C "$headers.tmp" --strip-components=1
+  mv "$headers.tmp" "$headers"
 fi
 
 mkdir -p "$out"
