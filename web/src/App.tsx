@@ -11,6 +11,7 @@ import { BrandMark } from "@components/BrandMark";
 import { createQueryClient, keys, useSettingsQuery } from "@hooks/queries";
 import { useBackendEvent } from "@hooks/useBackendEvent";
 import i18n, { supportedLanguage } from "@i18n/index";
+import { windowHotkey } from "@lib/chord";
 import { commands, events } from "@src/bindings";
 import { type Route, routeFromHash } from "@src/route";
 import { DiagnosticsView } from "@views/diagnostics/DiagnosticsView";
@@ -45,6 +46,26 @@ function SettingsSync() {
   useEffect(() => {
     if (dim !== undefined) document.documentElement.style.setProperty("--k-backdrop-dim", String(dim));
   }, [dim]);
+  return null;
+}
+
+/** Passes a window-toggling hotkey pressed in a Divvy window on to the backend: where hotkeys
+ * come from the game (the Vulkan layer), the game does not see keys while a Divvy window has the
+ * keyboard. A global grab takes the key before the window would. */
+function WindowHotkeys() {
+  const hotkeys = useSettingsQuery().data?.hotkeys;
+  useEffect(() => {
+    if (!hotkeys) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat) return;
+      const action = windowHotkey(e, hotkeys);
+      if (!action) return;
+      e.preventDefault();
+      void commands.pressWindowHotkey(action);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hotkeys]);
   return null;
 }
 
@@ -83,6 +104,7 @@ export function AppProviders({ children, client }: { children: ReactNode; client
       <Toast.Provider>
         <Tooltip.Provider delay={400}>
           <SettingsSync />
+          <WindowHotkeys />
           <UpdateSync />
           {children}
           <Toasts />

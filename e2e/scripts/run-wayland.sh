@@ -8,11 +8,10 @@
 #   E2E_XWAYLAND=1 e2e/scripts/run-wayland.sh
 #       app and fake game as XWayland clients (the X11 backend); the price check is a real XTest
 #       key press caught by the app's X11 hotkey grab (DIVVY_E2E_TRIGGER=xdotool).
-# Env: SKIP_BUILD=1; PORTAL_LIBEXEC (where xdg-desktop-portal(-wlr) live, default /usr/lib);
-# the DIVVY_E2E_* knobs in e2e/doc.go.
+# Env: SKIP_BUILD=1; the DIVVY_E2E_* knobs in e2e/doc.go.
 # Needs: sway swaymsg dbus-run-session go pnpm, the wayland-client and xkbcommon headers (for
-# the wl-keyboard helper and the fake game's Wayland window), xdg-desktop-portal +
-# xdg-desktop-portal-wlr (optional), Xwayland + xdotool for E2E_XWAYLAND=1.
+# the wl-keyboard helper and the fake game's Wayland window), Xwayland + xdotool for
+# E2E_XWAYLAND=1.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -80,14 +79,6 @@ mkfifo "$work/kbd.fifo"
 XKB_DEFAULT_LAYOUT=us "$kbd" >"$work/kbd.fifo" & pids+=($!)
 read -r -t 10 line <"$work/kbd.fifo" && [ "$line" = READY ] \
   || { echo "run-wayland: wl-keyboard did not start" >&2; exit 1; }
-
-portal_dir=${PORTAL_LIBEXEC:-/usr/lib}
-if [ -x "$portal_dir/xdg-desktop-portal-wlr" ]; then
-  "$portal_dir/xdg-desktop-portal-wlr" >"$work/portal-wlr.log" 2>&1 & pids+=($!)
-  "$portal_dir/xdg-desktop-portal" -r >"$work/portal.log" 2>&1 & pids+=($!)
-else
-  echo "run-wayland: xdg-desktop-portal-wlr not found in $portal_dir (set PORTAL_LIBEXEC); continuing" >&2
-fi
 
 focus="swaymsg -q '[title=\"^Path of Exile 2\$\"] focus'"
 if [ -n "${E2E_XWAYLAND:-}" ]; then

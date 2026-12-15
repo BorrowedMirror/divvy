@@ -1,0 +1,17 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_DIVVY_hotkeys",
+    "type": "GLOBAL",
+    "library_path": "./libdivvy_layer.so",
+    "api_version": "1.4.0",
+    "implementation_version": "1",
+    "description": "Divvy: takes Divvy's hotkeys from Path of Exile 2 while it has focus",
+    "functions": {
+      "vkNegotiateLoaderLayerInterfaceVersion": "vkNegotiateLoaderLayerInterfaceVersion"
+    },
+    "disable_environment": {
+      "DIVVY_LAYER_DISABLE": "1"
+    }
+  }
+}

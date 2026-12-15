@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"math"
 	"runtime"
@@ -430,4 +431,60 @@ func TestResizeOverlayOverTheGamePullsAnUnmovedCardUp(t *testing.T) {
 	a.resizeOverlay(420, 600)
 	card, _ = a.st.cardPosition()
 	assert.Equal(t, point{100, 700}, card, "a card the user moved stays")
+}
+
+func TestWhenIdleWaitsForThePanelAndTheSettingsToClose(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: game()})
+		ran := make(chan struct{})
+		ranYet := func() bool {
+			select {
+			case <-ran:
+				return true
+			default:
+				return false
+			}
+		}
+		a.st.overlayVisible.Store(true)
+		d.settings.Show()
+		a.WhenIdle(func() { close(ran) })
+		time.Sleep(time.Second)
+		synctest.Wait()
+		assert.False(t, ranYet(), "ran while the panel was shown")
+		a.st.overlayVisible.Store(false)
+		time.Sleep(overlayIdlePoll)
+		synctest.Wait()
+		assert.False(t, ranYet(), "ran while the settings were shown")
+		d.settings.Hide()
+		time.Sleep(overlayIdlePoll)
+		synctest.Wait()
+		assert.True(t, ranYet(), "did not run once both closed")
+	})
+}
+
+func TestGameCursorNeedsAHotkeyHostThatKnowsIt(t *testing.T) {
+	f := &Flow{st: &State{}}
+	_, _, ok := f.gameCursor()
+	assert.False(t, ok, "no platform")
+	f.st.platform = &platform.Platform{}
+	_, _, ok = f.gameCursor()
+	assert.False(t, ok, "no game cursor")
+}
+
+func TestWhenIdleGivesUpWhenTheFlowStops(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		p, _ := platformtest.New(platformtest.Options{Window: game()})
+		st.platform = &p
+		f := NewFlow(ctx, st, &fakeDesktop{})
+		st.overlayVisible.Store(true)
+		ran := false
+		f.WhenIdle(func() { ran = true })
+		cancel()
+		time.Sleep(overlayIdlePoll)
+		synctest.Wait()
+		assert.False(t, ran)
+	})
 }

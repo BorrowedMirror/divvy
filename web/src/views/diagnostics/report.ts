@@ -24,10 +24,11 @@ export function guidanceFor(d: Diagnostics_Serialize): string[] {
   return out;
 }
 
-/** Advice (i18n keys) on what the session limits: Wayland-native, or GNOME through XWayland. */
+/** Advice (i18n keys) on what the session limits: Wayland-native while something is missing, or
+ * GNOME through XWayland. */
 export function platformAdviceFor(d: Diagnostics_Serialize): string[] {
   const out: string[] = [];
-  if (d.backend === "wayland") out.push("guidance.wayland");
+  if (d.backend === "wayland" && CAPABILITY_KEYS.some((k) => !d.capabilities[k])) out.push("guidance.wayland");
   if (d.gnome) out.push("guidance.gnome");
   return out;
 }

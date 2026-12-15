@@ -155,6 +155,19 @@ func (f *Flow) sleep(d time.Duration) bool {
 	}
 }
 
+// WhenIdle runs fn once neither a price panel nor the settings are shown (at once if neither
+// is), unless the flow stops first.
+func (f *Flow) WhenIdle(fn func()) {
+	f.goSafe("wait for Divvy to be idle", func() {
+		for f.st.overlayVisible.Load() || f.d.Settings().IsVisible() {
+			if !f.sleep(overlayIdlePoll) {
+				return
+			}
+		}
+		fn()
+	})
+}
+
 func (f *Flow) goSafe(what string, fn func()) {
 	go func() {
 		defer f.recoverPanic(what)

@@ -168,7 +168,7 @@ function WaylandSteps({ gnome }: { gnome: boolean }) {
       {gnome && <Step title={t("onboarding.gnome.title")} body={t("onboarding.gnome.waylandBody")} />}
       <Step title={t("onboarding.wayland.degradedTitle")} body={t("onboarding.wayland.degradedBody")}>
         <ul className="mt-2 list-disc pl-5 text-muted">
-          <li>{t("onboarding.wayland.portal")}</li>
+          <li>{t("onboarding.wayland.layer")}</li>
           <li>{t("onboarding.wayland.layerShell")}</li>
           <li>{t("onboarding.wayland.noTracking")}</li>
         </ul>

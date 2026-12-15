@@ -299,7 +299,7 @@
   "guidance": {
     "accessibility": "macOS：打开“系统设置”→“隐私与安全性”→“辅助功能”，并启用 Divvy。快捷键和复制物品需要此权限。",
     "screenRecording": "macOS：打开“系统设置”→“隐私与安全性”→“屏幕录制”，并启用 Divvy，以便它找到游戏窗口。之后请重启 Divvy。",
-    "wayland": "Wayland 原生模式：在 Hyprland、sway 和 Wayfire 上，Divvy 会自行绑定快捷键，KDE 会请你确认；在其他合成器上，请自行绑定 divvy --trigger。浮窗覆盖游戏所在的显示器，而不是跟随游戏窗口，模拟按键可能不可用。如果你的合成器允许，请使用 X11/XWayland。",
+    "wayland": "Wayland 原生模式：当 Path of Exile 2 以原生 Wayland 窗口运行时（PROTON_ENABLE_WAYLAND=1 %command%），Divvy 的 Vulkan 层会从游戏转发快捷键、Esc 和 Ctrl+滚轮；否则请自行绑定 divvy --trigger。浮窗覆盖游戏所在的显示器，而不是跟随游戏窗口。对于在 XWayland 上运行的游戏，请使用 X11 模式。",
     "gnome": "GNOME 不支持 Divvy 所需的 Wayland 功能，因此在 GNOME 上会通过 XWayland（X11）运行。请让游戏也在 XWayland 下运行。",
     "generic": "缺少权限：{{permission}}"
   },
@@ -360,11 +360,11 @@
     "wayland": {
       "degradedTitle": "Wayland 原生模式存在限制",
       "degradedBody": "Wayland 会将应用彼此隔离，因此部分功能的工作方式有所不同：",
-      "portal": "在 Hyprland、sway 和 Wayfire（需启用其 ipc 插件）上，Divvy 会自行绑定快捷键，且仅在游戏获得焦点时生效；KDE 和 GNOME 会通过 GlobalShortcuts 门户请你确认。",
+      "layer": "当 Path of Exile 2 以原生 Wayland 窗口运行时（在 Steam 启动选项中设置 PROTON_ENABLE_WAYLAND=1 %command%），Divvy 的 Vulkan 层会从游戏中接收快捷键。",
       "layerShell": "浮窗会覆盖游戏所在的显示器，因为 Wayland 不允许 Divvy 得知游戏窗口的位置。",
-      "noTracking": "Divvy 无法监听发送给游戏的按键，因此只有在浮窗获得焦点后才能用 Esc 关闭它（未固定的浮窗会立即获得焦点）。",
+      "noTracking": "没有 Divvy 的 Vulkan 层时，Divvy 无法监听发送给游戏的按键，因此只有在浮窗获得焦点后才能用 Esc 关闭它（未固定的浮窗会立即获得焦点）。Divvy 的 Vulkan 层会从游戏转发 Esc，因此有了它，按 Esc 会立即关闭浮窗。",
       "triggerTitle": "如果快捷键不起作用",
-      "triggerBody": "在其他合成器上，请添加一个运行 divvy --trigger 的键盘快捷键：它会在正在运行的 Divvy 中对光标下的物品查价。",
+      "triggerBody": "如果以上都不起作用，请添加一个运行 divvy --trigger 的键盘快捷键：它会在正在运行的 Divvy 中对光标下的物品查价。",
       "pinnedHint": "添加 --pinned 可进行固定查价；divvy --settings 会打开设置。",
       "example": {
         "niri": "niri",

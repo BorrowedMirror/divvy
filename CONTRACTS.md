@@ -88,6 +88,13 @@ instance". On Unix the app also handles `SIGUSR2` (price check) and `SIGUSR1` (p
 `pkill -USR2 divvy` works. Price-check triggers from every source are serialised; a trigger during a running copy is
 dropped with an `IpcError` of kind `busy`. Test-hook runs (`DIVVY_TEST_HOOK` set) skip the single-instance check.
 
+## Vulkan layer
+
+On Linux, Divvy's Vulkan layer (`layer/`) speaks to Divvy over the abstract Unix socket `@divvy-layer-<uid>`, one line
+of text per message; the lines are listed in [layer/README.md](layer/README.md#talking-to-divvy). Divvy keeps the mode
+the game last ran in, as the layer reported it, in `<cache>/game-backend` (`wayland <pid>` or `x11 <pid>`). When it
+restarts itself to follow the game, it waits for the bus to free its single-instance name first.
+
 ## Test hook
 
 Compiled only into builds with `-tags testhook` (the e2e builds) and active only when `DIVVY_TEST_HOOK=<port>` is set.

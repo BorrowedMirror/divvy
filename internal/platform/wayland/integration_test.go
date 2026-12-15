@@ -7,8 +7,7 @@ package wayland
 //	go test -tags 'waylandtest gtk3' ./internal/platform/wayland/
 //
 // The test re-executes itself as a child with a private XDG_RUNTIME_DIR /
-// WAYLAND_DISPLAY, no DISPLAY and an unreachable session bus (so the GlobalShortcuts portal is
-// deterministically absent and the signal fallback is reported). Self-skipping without sway.
+// WAYLAND_DISPLAY, no DISPLAY and an unreachable session bus. Self-skipping without sway.
 
 import (
 	"bufio"
@@ -167,12 +166,6 @@ func child(t *testing.T) {
 	err = parts.InputSimulator.SendChord(platform.NewChord("NoSuchKey"))
 	require.ErrorIs(t, err, platform.ErrInvalidChord)
 
-	// No portal on a dead bus, but Divvy binds the keys over sway's IPC.
-	ok, notes := GlobalHotkeys(t.Context(), platform.EnvProbeFromEnv())
-	assert.True(t, ok)
-	assert.Empty(t, notes)
-	swayKeysScenario(t, parts)
-
 	// Unsupported pieces report themselves.
 	_, found := parts.WindowTracker.GameWindow()
 	assert.False(t, found)
@@ -204,50 +197,4 @@ func recvTrigger(t *testing.T, ch <-chan platform.HotkeyEvent) platform.HotkeyEv
 		t.Fatal("no trigger within 5s")
 	}
 	return platform.HotkeyEvent{}
-}
-
-// swayKeysScenario binds a hotkey with bindsym over sway's IPC and presses it with the virtual
-// keyboard: sway reports the press and the release, which fire the hotkey and end the wait for
-// its release.
-func swayKeysScenario(t *testing.T, parts platform.Parts) {
-	t.Helper()
-	vk, ok := parts.InputSimulator.(*virtualKeyboard)
-	if !ok || !vk.ready() {
-		t.Log("NOTE: sway hotkey scenario needs the virtual keyboard")
-		return
-	}
-	keys, ok := detectCompositorKeys(platform.EnvProbeFromEnv(), "app.divvy").(*swayKeys)
-	require.True(t, ok, "sway's IPC")
-	s := newShortcuts("app.divvy", keys)
-	defer s.Close()
-	events, err := s.Events()
-	require.NoError(t, err)
-	require.NoError(t, s.Register(platform.Action(platform.PriceCheck), platform.NewChord("KeyD", platform.Ctrl)))
-	require.Eventually(t, func() bool {
-		keys.mu.Lock()
-		defer keys.mu.Unlock()
-		return slices.Equal(keys.bound, []string{"Ctrl+d"})
-	}, 5*time.Second, 20*time.Millisecond, "bound in sway")
-	// The event subscription starts with the first binding; give it a moment to be in place.
-	time.Sleep(200 * time.Millisecond)
-
-	require.NoError(t, vk.SendChord(platform.NewChord("KeyD", platform.Ctrl)))
-	select {
-	case ev := <-events:
-		assert.Equal(t, platform.Action(platform.PriceCheck), ev.Action)
-	case <-time.After(5 * time.Second):
-		t.Fatal("sway did not report the hotkey")
-	}
-	// Only sway's release can end this wait, however slowly it arrives.
-	setReleaseWait(t, time.Hour)
-	released := make(chan struct{})
-	go func() {
-		s.WaitReleased()
-		close(released)
-	}()
-	select {
-	case <-released:
-	case <-time.After(30 * time.Second):
-		t.Fatal("sway did not report the release")
-	}
 }

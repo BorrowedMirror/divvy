@@ -86,19 +86,50 @@ func coverLayout(card point, game platform.Rect, scale, zoom float64) ipc.Overla
 	return ipc.OverlayLayout{Cover: true, X: x / zoom, Y: y / zoom}
 }
 
-// Logical px from the top of the output, until the card is dragged.
+// Logical px from the top of the output, when the cursor is unknown.
 const waylandCardTop = 48
 
 func (f *Flow) waylandLayout(zoom float64) ipc.OverlayLayout {
 	// The window covers its output: unpinned with the dimmed backdrop, pinned clear, where only
-	// the card takes input. Until it is dragged the card sits at the top right: Wayland gives no
-	// cursor position to place it by, and the web view keeps the card inside the window, so an x
-	// past the right edge puts it against that edge.
-	l := ipc.OverlayLayout{Cover: true, Clear: f.st.pinned.Load(), X: math.MaxInt32, Y: waylandCardTop / zoom}
-	if x, y, ok := f.st.cardSpot(); ok {
+	// the card takes input. The web view keeps the card inside the window, so an x past the
+	// right edge puts it against that edge. The card goes where it was dragged while shown, and
+	// with the last-position setting; else by the side setting, beside the cursor the game's
+	// pointer gave (through Divvy's Vulkan layer), or at the top right without one.
+	st := f.st
+	l := ipc.OverlayLayout{Cover: true, Clear: st.pinned.Load(), X: math.MaxInt32, Y: waylandCardTop / zoom}
+	side := st.Settings().Overlay.Side
+	if x, y, ok := st.cardSpot(); ok && (side == config.SideLast || st.cardMoved.Load()) {
 		l.X, l.Y = x, y
+		return l
 	}
+	cx, cy, ok := f.gameCursor()
+	if !ok {
+		if side == config.SideLeft {
+			l.X = 0
+		}
+		return l
+	}
+	area := Area{Width: math.MaxInt32 / 2, Height: math.MaxInt32 / 2}
+	if g, ok := f.waylandGame(); ok {
+		area = Area{Width: int32(g.Rect.Width), Height: int32(g.Rect.Height)}
+	}
+	_, height := st.cardPosition()
+	width := int32(math.Ceil(st.cardWidthCSS() * zoom))
+	x, y := panelPosition(side, int32(cx), int32(cy), width, int32(math.Ceil(height)), area)
+	l.X, l.Y = float64(x)/zoom, float64(y)/zoom
 	return l
+}
+
+func (f *Flow) gameCursor() (x, y float64, ok bool) {
+	p := f.st.platform
+	if p == nil {
+		return 0, 0, false
+	}
+	c, ok := p.Hotkeys.(platform.GameCursor)
+	if !ok {
+		return 0, 0, false
+	}
+	return c.GameCursor()
 }
 
 func (f *Flow) setCardRegion(w Window) {
@@ -316,6 +347,7 @@ func (f *Flow) startFocusGuard(seq uint64, gameID *uint64) {
 const (
 	hoverFocusDelay = 150 * time.Millisecond
 	hoverPoll       = 50 * time.Millisecond
+	overlayIdlePoll = 250 * time.Millisecond
 )
 
 func (f *Flow) startPinnedHover(seq uint64, gameID *uint64) {
@@ -390,6 +422,10 @@ func (f *Flow) dragLayer(phase ipc.DragPhase, x, y float64) error {
 	}
 	l.X, l.Y = origin.left+x-origin.cursorX, origin.top+y-origin.cursorY
 	st.setCardSpot(l.X, l.Y)
+	st.cardMoved.Store(true)
+	if phase == ipc.DragEnd {
+		st.savePositions()
+	}
 	f.setLayout(l)
 	return nil
 }

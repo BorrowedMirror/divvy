@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 
 	"github.com/BorrowedMirror/divvy/internal/app"
 	"github.com/BorrowedMirror/divvy/internal/platform"
@@ -19,3 +20,10 @@ func permissionProbe(platform.BackendKind) app.PermissionProbe { return mac.TCCP
 
 // globalHotkeys: Wails' global shortcuts always work here.
 func globalHotkeys(context.Context, platform.BackendKind) (bool, []string) { return true, nil }
+
+// watchGame: the game's mode decides nothing here.
+func watchGame(context.Context, gameFollower) {}
+
+func relaunchSelf() error { return errors.New("relaunch is Linux-only") }
+
+func awaitRelaunch() {}

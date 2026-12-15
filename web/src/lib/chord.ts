@@ -1,4 +1,4 @@
-import type { Chord, KeyModifier } from "@src/bindings";
+import type { Chord, HotkeyAction, HotkeySettings, KeyModifier } from "@src/bindings";
 
 const MODIFIER_CODES = new Set([
   "ControlLeft",
@@ -71,4 +71,12 @@ export function sameChord(a: Chord, b: Chord): boolean {
   if (isUnbound(a) || isUnbound(b)) return false;
   if (a.key !== b.key || a.modifiers.length !== b.modifiers.length) return false;
   return a.modifiers.every((m) => b.modifiers.includes(m));
+}
+
+const WINDOW_HOTKEYS = ["price_check", "price_check_pinned", "open_settings"] as const;
+
+/** The hotkey that opens or closes a Divvy window, if this keydown is one of them. */
+export function windowHotkey(e: KeyLike, hotkeys: HotkeySettings): HotkeyAction | null {
+  const pressed = { modifiers: modifiersOf(e), key: e.code };
+  return WINDOW_HOTKEYS.find((action) => sameChord(hotkeys[action], pressed)) ?? null;
 }

@@ -323,13 +323,14 @@ func TestKeepsWindowInsideTheMonitor(t *testing.T) {
 
 func TestPanelPositionRoundTripsAndToleratesBadFiles(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", positionFile)
-	_, ok := loadPosition(path)
-	assert.False(t, ok)
-	require.NoError(t, savePosition(path, point{2600, -40}))
-	p, ok := loadPosition(path)
-	assert.True(t, ok)
-	assert.Equal(t, point{2600, -40}, p)
+	assert.Equal(t, panelPositions{}, loadPositions(path))
+	both := panelPositions{screen: &point{2600, -40}, wayland: &[2]float64{12.5, 0}}
+	require.NoError(t, savePositions(path, both))
+	assert.Equal(t, both, loadPositions(path))
+	require.NoError(t, savePositions(path, panelPositions{wayland: both.wayland}))
+	assert.Equal(t, panelPositions{wayland: both.wayland}, loadPositions(path), "no screen position at 0, 0")
+	require.NoError(t, os.WriteFile(path, []byte(`{"x":3,"y":4}`), 0o644))
+	assert.Equal(t, panelPositions{screen: &point{3, 4}}, loadPositions(path), "a file from before the Wayland one")
 	require.NoError(t, os.WriteFile(path, []byte("{"), 0o644))
-	_, ok = loadPosition(path)
-	assert.False(t, ok)
+	assert.Equal(t, panelPositions{}, loadPositions(path))
 }

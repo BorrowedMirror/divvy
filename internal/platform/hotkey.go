@@ -88,21 +88,34 @@ type Binding struct {
 // HotkeyHost registers global hotkeys.
 type HotkeyHost interface {
 	Register(action HotkeyAction, chord Chord) error
-	// RegisterAll registers several hotkeys at once (the Wayland portal confirms them
-	// together). It stops at the first error.
+	// RegisterAll registers several hotkeys at once. It stops at the first error.
 	RegisterAll(bindings []Binding) error
 	Unregister(action HotkeyAction) error
 	UnregisterAll() error
 	// Events is the stream of fired hotkeys; it may be called once.
 	Events() (<-chan HotkeyEvent, error)
-	// Notes are problems found after registration returned (a portal bind that failed later),
+	// Notes are problems found after registration returned (a bind that failed later),
 	// shown next to [Capabilities.Notes].
 	Notes() []string
 }
 
+// LiveCapabilities is a [HotkeyHost] whose capabilities hold only at times: Wayland-native, Divvy's
+// Vulkan layer provides the hotkeys, the passive hook and the game's size only while a game that
+// loaded it runs. It returns caps as they are now; caps.Notes is the caller's own copy.
+type LiveCapabilities interface {
+	LiveCapabilities(caps Capabilities) Capabilities
+}
+
+// GameCursor is implemented by hotkey hosts that see the game's pointer (Wayland-native, through
+// Divvy's Vulkan layer).
+type GameCursor interface {
+	// GameCursor is the pointer when the last hotkey was pressed, in logical px from the top
+	// left of the game's output, when known.
+	GameCursor() (x, y float64, ok bool)
+}
+
 // HotkeySuspender lets go of the hotkeys' keys while Divvy does not want them, without
-// unregistering the hotkeys (Wayland-native: the compositor's bindings come and go, the portal's
-// shortcuts stay).
+// unregistering them.
 type HotkeySuspender interface {
 	SuspendHotkeys(suspend bool)
 }

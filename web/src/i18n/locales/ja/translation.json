@@ -299,7 +299,7 @@
   "guidance": {
     "accessibility": "macOS: システム設定 → プライバシーとセキュリティ → アクセシビリティを開き、Divvy を有効にしてください。ホットキーとアイテムのコピーに必要です。",
     "screenRecording": "macOS: システム設定 → プライバシーとセキュリティ → 画面収録を開き、Divvy を有効にしてください。ゲームウィンドウの検出に必要です。その後 Divvy を再起動してください。",
-    "wayland": "Wayland ネイティブモード: Hyprland・sway・Wayfire では Divvy が自分でホットキーを割り当て、KDE では確認を求められます。その他のコンポジターでは divvy --trigger を自分で割り当ててください。オーバーレイはゲームウィンドウに追従せずゲームのあるモニターを覆い、キー入力の送信は使えない場合があります。コンポジターが対応していれば X11/XWayland を使用してください。",
+    "wayland": "Wayland ネイティブモード: Path of Exile 2 がネイティブ Wayland ウィンドウで動作している間 (PROTON_ENABLE_WAYLAND=1 %command%)、Divvy の Vulkan レイヤーがホットキー、Esc、Ctrl+ホイールをゲームから渡します。それ以外の場合は divvy --trigger を自分で割り当ててください。オーバーレイはゲームウィンドウに追従せずゲームのあるモニターを覆います。XWayland 上のゲームには X11 モードを使用してください。",
     "gnome": "GNOME は Divvy に必要な Wayland 機能に対応していないため、GNOME では XWayland (X11) 経由で動作します。ゲームも XWayland で実行してください。",
     "generic": "不足している権限: {{permission}}"
   },
@@ -360,11 +360,11 @@
     "wayland": {
       "degradedTitle": "Wayland ネイティブモードには制限があります",
       "degradedBody": "Wayland はアプリ同士を分離するため、一部の機能の動作が異なります:",
-      "portal": "Hyprland、sway、Wayfire (ipc プラグイン使用時) では、ゲームにフォーカスがある間だけ Divvy が自らホットキーを割り当てます。KDE と GNOME では GlobalShortcuts ポータルを通じて確認を求められます。",
+      "layer": "Path of Exile 2 がネイティブ Wayland ウィンドウで動作している間 (Steam の起動オプションに PROTON_ENABLE_WAYLAND=1 %command%)、Divvy の Vulkan レイヤーがゲームからホットキーを受け取ります。",
       "layerShell": "Wayland では Divvy がゲームウィンドウの位置を知ることができないため、オーバーレイはゲームが表示されているモニターを覆います。",
-      "noTracking": "Divvy はゲームに送られたキーを検知できないため、Esc でオーバーレイを閉じられるのはオーバーレイにフォーカスがあるときです (固定していないオーバーレイはすぐにフォーカスを取得します)。",
+      "noTracking": "Divvy の Vulkan レイヤーがない場合、Divvy はゲームに送られたキーを検知できないため、Esc でオーバーレイを閉じられるのはオーバーレイにフォーカスがあるときです (固定していないオーバーレイはすぐにフォーカスを取得します)。Divvy の Vulkan レイヤーはゲームの Esc を渡すので、これがあれば Esc ですぐにオーバーレイが閉じます。",
       "triggerTitle": "ホットキーが動作しない場合",
-      "triggerBody": "その他のコンポジターでは、divvy --trigger を実行するキーボードショートカットを追加してください。実行中の Divvy でカーソル下のアイテムの価格をチェックします。",
+      "triggerBody": "どれもうまくいかない場合は、divvy --trigger を実行するキーボードショートカットを追加してください。実行中の Divvy でカーソル下のアイテムの価格をチェックします。",
       "pinnedHint": "--pinned を付けると、固定した状態で価格をチェックします。divvy --settings で設定を開きます。",
       "example": {
         "niri": "niri",

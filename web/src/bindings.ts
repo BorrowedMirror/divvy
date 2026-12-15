@@ -30,6 +30,7 @@ const METHODS: Record<string, [string, string[]]> = {
 	clear_filter_memory: ["github.com/BorrowedMirror/divvy/internal/app.Service.ClearFilterMemory", []],
 	get_overlay_layout: ["github.com/BorrowedMirror/divvy/internal/app.Service.GetOverlayLayout", []],
 	rebind_hotkey: ["github.com/BorrowedMirror/divvy/internal/app.Service.RebindHotkey", ["action", "chord"]],
+	press_window_hotkey: ["github.com/BorrowedMirror/divvy/internal/app.Service.PressWindowHotkey", ["action"]],
 	get_permissions: ["github.com/BorrowedMirror/divvy/internal/app.Service.GetPermissions", []],
 	request_permission: ["github.com/BorrowedMirror/divvy/internal/app.Service.RequestPermission", ["kind"]],
 	recheck_permissions: ["github.com/BorrowedMirror/divvy/internal/app.Service.RecheckPermissions", []],
@@ -149,6 +150,12 @@ export const commands = {
 	getOverlayLayout: () => invoke<OverlayLayout_Serialize>("get_overlay_layout", {}),
 	/** RebindHotkey changes one hotkey and applies the settings. */
 	rebindHotkey: (action: HotkeyAction, chord: Chord_Deserialize) => typedError<null, IpcError_Serialize>(invoke<null>("rebind_hotkey", { action, chord })),
+	/**
+	 * PressWindowHotkey does what a Divvy window's own hotkey does when the window, not the game,
+	 * has the keyboard: a hotkey that reached the window was not taken by a global grab. Only the
+	 * hotkeys that open and close Divvy's windows count.
+	 */
+	pressWindowHotkey: (action: HotkeyAction) => typedError<null, IpcError_Serialize>(invoke<null>("press_window_hotkey", { action })),
 	/** GetPermissions is the permission report for the onboarding view. */
 	getPermissions: () => invoke<PermissionReport_Serialize>("get_permissions", {}),
 	/** RequestPermission opens the OS prompt or settings page for one permission. */
@@ -199,7 +206,7 @@ export type BackendKind =
 	| "macos"
 	/** X11 or XWayland (the default on Linux). */
 	| "x11"
-	/** Wayland-native (layer-shell and portals). */
+	/** Wayland-native (layer-shell, and Divvy's Vulkan layer for hotkeys). */
 	| "wayland"
 	/** In-process fakes (tests, `DIVVY_BACKEND=fake`). */
 	| "fake";

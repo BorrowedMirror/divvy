@@ -39,8 +39,8 @@ var macosPermissions = [...]macosPermission{
 
 // Degradation notes.
 const (
-	noteWaylandPortal     = "Wayland-native: global hotkeys use the GlobalShortcuts desktop portal when the compositor offers it"
-	noteWaylandTrigger    = "Wayland-native: without the portal, bind `divvy --trigger` (add `--pinned` for pinned) in your compositor"
+	noteWaylandLayer      = "Wayland-native: hotkeys reach Divvy through its Vulkan layer while Path of Exile 2 runs as a native Wayland window"
+	noteWaylandTrigger    = "Wayland-native: otherwise, bind `divvy --trigger` (add `--pinned` for pinned) in your compositor"
 	noteWaylandLayerShell = "Wayland-native: the overlay covers the game's whole monitor with layer-shell, not just the game window"
 	noteGNOME             = "GNOME: only X11/XWayland is supported; run the game under XWayland"
 )
@@ -80,7 +80,7 @@ func buildPermissionReport(kind platform.BackendKind, missing, capsNotes []strin
 	}
 	notes := []string{}
 	if kind == platform.BackendWayland {
-		notes = append(notes, noteWaylandPortal, noteWaylandTrigger, noteWaylandLayerShell)
+		notes = append(notes, noteWaylandLayer, noteWaylandTrigger, noteWaylandLayerShell)
 	}
 	if gnome {
 		notes = append(notes, noteGNOME)

@@ -179,6 +179,16 @@ func (a *App) waystoneMods() []WaystoneMod {
 	return waystoneCatalog(texts)
 }
 
+func (a *App) pressWindowHotkey(action platform.HotkeyAction) error {
+	switch action.Kind {
+	case platform.PriceCheck, platform.PriceCheckPinned, platform.OpenSettings:
+		a.PressHotkey(action)
+		return nil
+	case platform.OpenTrade, platform.Chat, platform.StashSearch:
+	}
+	return ipc.NewError(ipc.KindConfig, "not a window hotkey")
+}
+
 func (a *App) rebindHotkey(action platform.HotkeyAction, chord platform.Chord) error {
 	settings := a.st.Settings()
 	switch action.Kind {

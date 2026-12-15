@@ -128,16 +128,16 @@ describe("OnboardingView on other platforms", () => {
 
   test("Wayland-native explains degradation and how to bind the hotkeys", async () => {
     setupIpc({
-      recheck_permissions: () => report({ platform: "wayland", notes: ["No GlobalShortcuts portal"] }),
+      recheck_permissions: () => report({ platform: "wayland", notes: ["Wayland-native: some capability note"] }),
     });
     renderWithProviders(<OnboardingView />);
     expect(await screen.findByText("Wayland-native mode has limits")).toBeInTheDocument();
-    expect(screen.getByText(/binds its hotkeys itself on Hyprland, sway and Wayfire/)).toBeInTheDocument();
+    expect(screen.getByText(/Vulkan layer takes its hotkeys from Path of Exile 2/)).toBeInTheDocument();
     expect(screen.getByText(/covers the monitor the game is on/)).toBeInTheDocument();
     expect(screen.getByText("If the hotkeys don't work")).toBeInTheDocument();
     expect(screen.getByText('Ctrl+D { spawn "divvy" "--trigger"; }')).toBeInTheDocument();
     expect(screen.getByText("labwc (rc.xml)")).toBeInTheDocument();
-    expect(screen.getByText("No GlobalShortcuts portal")).toBeInTheDocument();
+    expect(screen.getByText("Wayland-native: some capability note")).toBeInTheDocument();
     expect(screen.queryByText("GNOME: X11/XWayland only")).not.toBeInTheDocument();
   });
 

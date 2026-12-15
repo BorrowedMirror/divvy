@@ -2,6 +2,8 @@
 target/
 node_modules/
 web/dist/
+/layer/dist/*
+!/layer/dist/embed.go
 coverage/
 .idea/
 .DS_Store

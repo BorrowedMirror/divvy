@@ -299,7 +299,7 @@
   "guidance": {
     "accessibility": "macOS：開啟「系統設定」→「隱私權與安全性」→「輔助使用」並啟用 Divvy。熱鍵與複製物品需要此權限。",
     "screenRecording": "macOS：開啟「系統設定」→「隱私權與安全性」→「螢幕錄製」並啟用 Divvy，讓它能找到遊戲視窗。完成後請重新啟動 Divvy。",
-    "wayland": "Wayland 原生模式：在 Hyprland、sway 和 Wayfire 上，Divvy 會自行綁定熱鍵，KDE 會請你確認；在其他合成器上，請自行綁定 divvy --trigger。浮動視窗會覆蓋遊戲所在的螢幕，而不會跟隨遊戲視窗，且可能無法模擬按鍵。若你的合成器允許，請改用 X11/XWayland。",
+    "wayland": "Wayland 原生模式：當 Path of Exile 2 以原生 Wayland 視窗執行時（PROTON_ENABLE_WAYLAND=1 %command%），Divvy 的 Vulkan 層會從遊戲轉送熱鍵、Esc 和 Ctrl+滾輪；否則請自行綁定 divvy --trigger。浮動視窗會覆蓋遊戲所在的螢幕，而不會跟隨遊戲視窗。若遊戲在 XWayland 上執行，請使用 X11 模式。",
     "gnome": "GNOME 不支援 Divvy 所需的 Wayland 功能，因此在 GNOME 上會透過 XWayland（X11）執行。請讓遊戲也在 XWayland 下執行。",
     "generic": "缺少權限：{{permission}}"
   },
@@ -360,11 +360,11 @@
     "wayland": {
       "degradedTitle": "Wayland 原生模式有所限制",
       "degradedBody": "Wayland 會將應用程式彼此隔離，因此部分功能的運作方式不同：",
-      "portal": "在 Hyprland、sway 和 Wayfire（需啟用其 ipc 外掛）上，Divvy 會自行綁定熱鍵，且僅在遊戲取得焦點時生效；KDE 和 GNOME 會透過 GlobalShortcuts 入口（portal）請你確認。",
+      "layer": "當 Path of Exile 2 以原生 Wayland 視窗執行時（在 Steam 啟動選項中設定 PROTON_ENABLE_WAYLAND=1 %command%），Divvy 的 Vulkan 層會從遊戲接收熱鍵。",
       "layerShell": "浮動視窗會覆蓋遊戲所在的螢幕，因為 Wayland 不允許 Divvy 得知遊戲視窗的位置。",
-      "noTracking": "Divvy 無法偵測傳送給遊戲的按鍵，因此只有在浮動視窗取得焦點後才能用 Esc 關閉它（未釘選的浮動視窗會立即取得焦點）。",
+      "noTracking": "沒有 Divvy 的 Vulkan 層時，Divvy 無法偵測傳送給遊戲的按鍵，因此只有在浮動視窗取得焦點後才能用 Esc 關閉它（未釘選的浮動視窗會立即取得焦點）。Divvy 的 Vulkan 層會從遊戲轉送 Esc，因此有了它，按 Esc 會立即關閉浮動視窗。",
       "triggerTitle": "如果熱鍵無法使用",
-      "triggerBody": "在其他合成器上，請新增執行 divvy --trigger 的鍵盤快捷鍵：它會在執行中的 Divvy 裡查詢游標下物品的價格。",
+      "triggerBody": "若以上都無效，請新增執行 divvy --trigger 的鍵盤快捷鍵：它會在執行中的 Divvy 裡查詢游標下物品的價格。",
       "pinnedHint": "加上 --pinned 即可以釘選狀態查價；divvy --settings 會開啟設定。",
       "example": {
         "niri": "niri",

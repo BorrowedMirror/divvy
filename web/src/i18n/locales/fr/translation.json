@@ -309,7 +309,7 @@
   "guidance": {
     "accessibility": "macOS : ouvrez Réglages Système → Confidentialité et sécurité → Accessibilité et activez Divvy. C'est nécessaire pour les raccourcis et la copie d'objets.",
     "screenRecording": "macOS : ouvrez Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran et activez Divvy pour qu'il trouve la fenêtre du jeu. Redémarrez ensuite Divvy.",
-    "wayland": "Mode Wayland natif : Divvy associe lui-même les raccourcis sous Hyprland, sway et Wayfire, et KDE vous demande de les confirmer ; sur les autres compositeurs, associez vous-même divvy --trigger. L'overlay couvre l'écran du jeu au lieu de suivre la fenêtre du jeu, et l'envoi de touches peut être indisponible. Utilisez X11/XWayland si votre compositeur le permet.",
+    "wayland": "Mode Wayland natif : la couche Vulkan de Divvy transmet les raccourcis, Échap et Ctrl+molette depuis Path of Exile 2 tant qu'il tourne dans une fenêtre Wayland native (PROTON_ENABLE_WAYLAND=1 %command%) ; sinon, associez vous-même divvy --trigger. L'overlay couvre l'écran du jeu au lieu de suivre la fenêtre du jeu. Pour un jeu sous XWayland, utilisez le mode X11.",
     "gnome": "GNOME ne prend pas en charge les fonctionnalités Wayland dont Divvy a besoin ; il passe donc par XWayland (X11). Lancez aussi le jeu sous XWayland.",
     "generic": "Autorisation manquante : {{permission}}"
   },
@@ -370,11 +370,11 @@
     "wayland": {
       "degradedTitle": "Le mode Wayland natif a des limites",
       "degradedBody": "Wayland isole les applications les unes des autres, certaines fonctionnalités se comportent donc différemment :",
-      "portal": "Divvy associe lui-même ses raccourcis sous Hyprland, sway et Wayfire (avec son plugin ipc), uniquement quand le jeu a le focus ; KDE et GNOME vous demandent de les confirmer via le portail GlobalShortcuts.",
+      "layer": "La couche Vulkan de Divvy prend ses raccourcis à Path of Exile 2 tant qu'il tourne dans une fenêtre Wayland native (PROTON_ENABLE_WAYLAND=1 %command% dans les options de lancement Steam).",
       "layerShell": "L'overlay couvre l'écran sur lequel se trouve le jeu, car Wayland ne permet pas à Divvy de savoir où se trouve la fenêtre du jeu.",
-      "noTracking": "Divvy ne peut pas entendre les touches envoyées au jeu ; Échap ferme donc l'overlay une fois qu'il a le focus (un overlay non épinglé le prend immédiatement).",
+      "noTracking": "Sans la couche Vulkan de Divvy, Divvy ne peut pas entendre les touches envoyées au jeu ; Échap ferme donc l'overlay une fois qu'il a le focus (un overlay non épinglé le prend immédiatement). La couche Vulkan de Divvy transmet Échap depuis le jeu : avec elle, Échap ferme l'overlay tout de suite.",
       "triggerTitle": "Si les raccourcis ne fonctionnent pas",
-      "triggerBody": "Sous les autres compositeurs, ajoutez un raccourci clavier qui exécute divvy --trigger : il vérifie le prix de l'objet sous le curseur dans l'instance de Divvy en cours.",
+      "triggerBody": "Si rien de cela ne fonctionne, ajoutez un raccourci clavier qui exécute divvy --trigger : il vérifie le prix de l'objet sous le curseur dans l'instance de Divvy en cours.",
       "pinnedHint": "Ajoutez --pinned pour une vérification de prix épinglée ; divvy --settings ouvre les paramètres.",
       "example": {
         "niri": "niri",

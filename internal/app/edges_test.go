@@ -345,3 +345,21 @@ func TestNoticeRecordsWindowFailures(t *testing.T) {
 		})
 	}
 }
+
+type gameNotRunning struct{ *platformtest.HotkeyHost }
+
+func (gameNotRunning) LiveCapabilities(caps platform.Capabilities) platform.Capabilities {
+	caps.GlobalHotkeys, caps.PassiveHook = false, false
+	return caps
+}
+
+func TestDiagnosticsShowWhatWorksOnlyWhileTheGameRunsAsMissing(t *testing.T) {
+	st := newTestState(t)
+	p, h := platformtest.New(platformtest.Options{})
+	st.platform = &p
+	assert.True(t, st.capabilitiesWithNotes().GlobalHotkeys)
+
+	p.Hotkeys = gameNotRunning{h.Hotkeys}
+	assert.False(t, st.capabilitiesWithNotes().GlobalHotkeys)
+	assert.True(t, st.Capabilities().GlobalHotkeys, "hotkeys are still registered")
+}

@@ -96,7 +96,7 @@ func (f *Flow) showSettingsTab(tab string) error {
 }
 
 func (f *Flow) applySettings(next config.Settings) (config.Settings, error) {
-	// Can block for seconds (portal registration): call it off the UI thread.
+	// Writes the settings file and re-registers the hotkeys: call it off the UI thread.
 	st := f.st
 	if err := config.Validate(&next); err != nil {
 		return config.Settings{}, ipc.From(err)

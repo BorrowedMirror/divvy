@@ -315,7 +315,7 @@ func DefaultSettings() Settings {
 		},
 		Overlay: OverlaySettings{
 			AutoHideMS:      400,
-			Opacity:         0.95,
+			Opacity:         1,
 			Side:            SideCursor,
 			GroupBySeller:   true,
 			ListingColumns:  []ListingColumn{ColumnSeller, ColumnListed},

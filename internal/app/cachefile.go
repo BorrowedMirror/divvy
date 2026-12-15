@@ -8,7 +8,7 @@ import (
 
 // Files in the cache directory: losing one only loses a preference.
 const (
-	// The last dragged panel position, `{"x":..,"y":..}`.
+	// The last dropped panel positions, `{"x":..,"y":..,"wayland":{"x":..,"y":..}}`.
 	positionFile     = "panel-position.json"
 	filterMemoryFile = "filter-memory.json"
 )
@@ -39,25 +39,55 @@ func writeFileAtomic(path string, data []byte) error {
 	return os.Rename(f.Name(), path)
 }
 
-type savedPosition struct {
-	X int32 `json:"x"`
-	Y int32 `json:"y"`
+// panelPositions are where the user last dropped the card: on X11, Windows and macOS on the
+// screen (physical px), for `Position: Last`; Wayland-native inside the window covering the
+// game's output (CSS px).
+type panelPositions struct {
+	screen  *point
+	wayland *[2]float64
 }
 
-func loadPosition(path string) (p point, ok bool) {
+type savedPositions struct {
+	// The screen position stays at the top level, where files written before the Wayland one
+	// have it.
+	X       *int32     `json:"x,omitzero"`
+	Y       *int32     `json:"y,omitzero"`
+	Wayland *savedSpot `json:"wayland,omitzero"`
+}
+
+type savedSpot struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+func loadPositions(path string) panelPositions {
+	var p panelPositions
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return point{}, false
+		return p
 	}
-	var saved savedPosition
+	var saved savedPositions
 	if json.Unmarshal(b, &saved) != nil {
-		return point{}, false
+		return p
 	}
-	return point(saved), true
+	if saved.X != nil && saved.Y != nil {
+		p.screen = &point{*saved.X, *saved.Y}
+	}
+	if saved.Wayland != nil {
+		p.wayland = &[2]float64{saved.Wayland.X, saved.Wayland.Y}
+	}
+	return p
 }
 
-func savePosition(path string, p point) error {
-	b, err := json.Marshal(savedPosition(p))
+func savePositions(path string, p panelPositions) error {
+	var saved savedPositions
+	if p.screen != nil {
+		saved.X, saved.Y = &p.screen.X, &p.screen.Y
+	}
+	if p.wayland != nil {
+		saved.Wayland = &savedSpot{X: p.wayland[0], Y: p.wayland[1]}
+	}
+	b, err := json.Marshal(saved)
 	if err != nil {
 		return err
 	}

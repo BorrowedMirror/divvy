@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vitest";
 
 import i18n from "@i18n/index";
-import { captureChord, formatChord, isFunctionKey, keyLabel, sameChord } from "@lib/chord";
+import { captureChord, formatChord, isFunctionKey, keyLabel, sameChord, windowHotkey } from "@lib/chord";
 import { activeLocale, ageOf, formatAge, formatAmount, formatDateTime, formatPrice } from "@lib/format";
 import { IpcFailure, toIpcError, unwrap } from "@lib/ipc";
 import { rewiden, rewidenStat, widenValue } from "@lib/rewiden";
 import { looksLikeEmail, validateSettings } from "@lib/validate";
+import type { HotkeySettings } from "@src/bindings";
 import { filterSet, settings } from "@test/fixtures";
 
 const key = (code: string, mods: Partial<Record<"ctrlKey" | "altKey" | "shiftKey" | "metaKey", boolean>> = {}) => ({
@@ -76,6 +77,23 @@ describe("rewiden", () => {
     const s = { stat_id: "x", text: "x", enabled: true, min: 1, max: 50, item_values: [5.5], tiers: [] };
     expect(rewidenStat(s, 10)).toMatchObject({ min: 4.95, max: null });
     expect(widenValue([3, 4], 0)).toBe(3.5);
+  });
+});
+
+describe("window hotkeys", () => {
+  const hotkeys = {
+    price_check: { modifiers: ["ctrl"], key: "KeyD" },
+    price_check_pinned: { modifiers: ["ctrl", "alt"], key: "KeyD" },
+    open_settings: { modifiers: ["ctrl"], key: "Space" },
+    open_trade: { modifiers: [], key: "" },
+    advanced_copy: false,
+  } satisfies HotkeySettings;
+
+  test("match the chord exactly", () => {
+    expect(windowHotkey(key("Space", { ctrlKey: true }), hotkeys)).toBe("open_settings");
+    expect(windowHotkey(key("KeyD", { ctrlKey: true, altKey: true }), hotkeys)).toBe("price_check_pinned");
+    expect(windowHotkey(key("Space", { ctrlKey: true, shiftKey: true }), hotkeys)).toBeNull();
+    expect(windowHotkey(key("Space"), hotkeys)).toBeNull();
   });
 });
 

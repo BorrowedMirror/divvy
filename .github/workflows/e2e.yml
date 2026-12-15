@@ -148,7 +148,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/linux-deps
         with:
-          extra: sway xdg-desktop-portal xdg-desktop-portal-wlr wl-clipboard grim
+          extra: sway wl-clipboard grim
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -174,11 +174,9 @@ jobs:
           go build -tags gtk3,testhook -o target/go/divvy-e2e ./cmd/divvy
           go build -o target/e2e/wl-keyboard ./e2e/cmd/wl-keyboard
           go build -o target/e2e/fake-game ./e2e/cmd/fake-game
-      - name: Run e2e (script starts headless sway + portal + virtual keyboard in a D-Bus session)
+      - name: Run e2e (script starts headless sway + virtual keyboard in a D-Bus session)
         env:
           SKIP_BUILD: "1"
-          # Debian/Ubuntu install the portal daemons under /usr/libexec.
-          PORTAL_LIBEXEC: /usr/libexec
         run: bash e2e/scripts/run-wayland.sh
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

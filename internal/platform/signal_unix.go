@@ -40,7 +40,7 @@ func MoveJSCSignal() {
 
 // SignalTriggers listens for SIGUSR2 (PriceCheck) and SIGUSR1 (PriceCheckPinned) until ctx is
 // done and returns the stream of fired triggers, closed then. They are the hotkey fallback where
-// global shortcuts do not work (no GlobalShortcuts portal): users bind `pkill -USR2 divvy` /
+// Divvy's hotkeys do not work (Wayland-native without its Vulkan layer): users bind `pkill -USR2 divvy` /
 // `pkill -USR1 divvy` in their compositor.
 //
 // Call it once, first thing in main: until it runs, SIGUSR1 and SIGUSR2 terminate the process,

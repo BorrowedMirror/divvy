@@ -1,6 +1,7 @@
 package app
 
 import (
+	"math"
 	"os"
 	"runtime"
 	"sync"
@@ -925,11 +926,12 @@ func TestWaylandPinnedCardTakesTheKeyboardOnlyToEdit(t *testing.T) {
 }
 
 // Wayland-native the window does not move, so dragging the card moves it inside the window
-// from where it was grabbed, and it reopens there.
+// from where it was grabbed, and with the last-position setting it reopens there.
 func TestWaylandCardDragsInsideTheWindow(t *testing.T) {
 	item := corpusText(t, "gloves/rare-stocky-mitts")
 	st := newTestState(t)
 	st.backend = platform.BackendWayland
+	withSettings(st, func(s *config.Settings) { s.Overlay.Side = config.SideLast })
 	synctest.Test(t, func(t *testing.T) {
 		a, _, _ := newTestAppOn(t, st, platformtest.Options{Window: game(), ItemText: item, AdvancedText: item})
 		_, _, err := a.handleItemText(item, true)
@@ -951,6 +953,53 @@ func TestWaylandCardDragsInsideTheWindow(t *testing.T) {
 		assert.InDelta(t, 750, l.X, 1e-9)
 		assert.InDelta(t, 78, l.Y, 1e-9)
 	})
+}
+
+// Wayland-native, the card goes by the side setting, beside the game's pointer when Divvy's
+// Vulkan layer reports it; a card dragged while shown stays where it was dropped until it
+// closes.
+func TestWaylandCardFollowsTheSideSetting(t *testing.T) {
+	item := corpusText(t, "gloves/rare-stocky-mitts")
+	topRight := [2]float64{math.MaxInt32, waylandCardTop}
+	testCases := []struct {
+		name     string
+		side     config.OverlaySide
+		cursor   *[2]float64
+		expected [2]float64
+	}{
+		{"CursorUnknown", config.SideCursor, nil, topRight},
+		{"RightCursorUnknown", config.SideRight, nil, topRight},
+		{"LeftCursorUnknown", config.SideLeft, nil, [2]float64{0, waylandCardTop}},
+		{"BesideTheCursor", config.SideCursor, &[2]float64{400, 500}, [2]float64{424, 220}},
+		{"FlippedLeftOfTheCursorNearTheRightEdge", config.SideCursor, &[2]float64{1800, 500}, [2]float64{1356, 220}},
+		{"LeftEdge", config.SideLeft, &[2]float64{1800, 500}, [2]float64{8, 220}},
+		{"RightEdge", config.SideRight, &[2]float64{400, 500}, [2]float64{1492, 220}},
+		{"ClampedToTheBottom", config.SideCursor, &[2]float64{400, 1070}, [2]float64{424, 520}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			st := newTestState(t)
+			st.backend = platform.BackendWayland
+			withSettings(st, func(s *config.Settings) { s.Overlay.Side = tc.side })
+			synctest.Test(t, func(t *testing.T) {
+				a, _, fakes := newTestAppOn(t, st, platformtest.Options{Window: game(), ItemText: item, AdvancedText: item})
+				fakes.Hotkeys.SetGameCursor(tc.cursor)
+				_, _, err := a.handleItemText(item, true)
+				require.NoError(t, err)
+				l := a.st.layout()
+				assert.InDelta(t, tc.expected[0], l.X, 1e-9)
+				assert.InDelta(t, tc.expected[1], l.Y, 1e-9)
+
+				require.NoError(t, a.dragCard(ipc.DragStart, 0, 0))
+				require.NoError(t, a.dragCard(ipc.DragEnd, 10, 10))
+				spotX, spotY, _ := a.st.cardSpot()
+				a.setOverlayPinned(true)
+				l = a.st.layout()
+				assert.InDelta(t, spotX, l.X, 1e-9, "stays where it was dropped")
+				assert.InDelta(t, spotY, l.Y, 1e-9)
+			})
+		})
+	}
 }
 
 // Wayland-native, the panel closes when the game takes focus back: always when it covers the
@@ -1007,5 +1056,19 @@ func TestPinnedPanelIsFocusedWhenTheCursorRestsOnIt(t *testing.T) {
 		synctest.Wait()
 		assert.Equal(t, raised+1, d.raises(), "focused once")
 		assert.True(t, d.overlay.IsFocused())
+	})
+}
+
+// Wayland-native with the Vulkan layer, the game does not see keys while a Divvy window has the
+// keyboard, so the window passes its own hotkey on.
+func TestWindowHotkeyClosesItsWindow(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, d, _ := newTestAppOn(t, st, platformtest.Options{})
+		s := NewService(a)
+		a.ShowSettings("settings")
+		require.NoError(t, s.PressWindowHotkey(platform.Action(platform.OpenSettings)))
+		assert.False(t, d.settings.IsVisible())
+		require.Error(t, s.PressWindowHotkey(platform.ChatAction(0)))
 	})
 }

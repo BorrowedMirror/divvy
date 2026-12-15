@@ -309,7 +309,7 @@
   "guidance": {
     "accessibility": "macOS: apri Impostazioni di Sistema → Privacy e sicurezza → Accessibilità e attiva Divvy. È necessario per le scorciatoie e la copia degli oggetti.",
     "screenRecording": "macOS: apri Impostazioni di Sistema → Privacy e sicurezza → Registrazione schermo e attiva Divvy perché possa trovare la finestra di gioco. Poi riavvia Divvy.",
-    "wayland": "Modalità Wayland nativa: Divvy assegna da sé le scorciatoie su Hyprland, sway e Wayfire, e KDE ti chiede di confermarle; sugli altri compositor, assegna tu divvy --trigger. L'overlay copre il monitor del gioco anziché seguire la finestra di gioco e l'invio di tasti potrebbe non essere disponibile. Usa X11/XWayland se il compositor lo consente.",
+    "wayland": "Modalità Wayland nativa: il layer Vulkan di Divvy inoltra le scorciatoie, Esc e Ctrl+rotellina da Path of Exile 2 mentre gira come finestra Wayland nativa (PROTON_ENABLE_WAYLAND=1 %command%); altrimenti assegna tu divvy --trigger. L'overlay copre il monitor del gioco anziché seguire la finestra di gioco. Per un gioco su XWayland, usa la modalità X11.",
     "gnome": "GNOME non supporta le funzionalità Wayland di cui Divvy ha bisogno, quindi lì viene eseguito tramite XWayland (X11). Esegui anche il gioco sotto XWayland.",
     "generic": "Autorizzazione mancante: {{permission}}"
   },
@@ -370,11 +370,11 @@
     "wayland": {
       "degradedTitle": "La modalità Wayland nativa ha dei limiti",
       "degradedBody": "Wayland isola le app tra loro, quindi alcune funzionalità si comportano diversamente:",
-      "portal": "Divvy assegna da sé le sue scorciatoie su Hyprland, sway e Wayfire (con il suo plugin ipc), solo mentre il gioco ha il focus; KDE e GNOME ti chiedono di confermarle tramite il portale GlobalShortcuts.",
+      "layer": "Il layer Vulkan di Divvy prende le sue scorciatoie da Path of Exile 2 mentre gira come finestra Wayland nativa (PROTON_ENABLE_WAYLAND=1 %command% nelle opzioni di avvio di Steam).",
       "layerShell": "L'overlay copre il monitor su cui si trova il gioco, perché Wayland non permette a Divvy di vedere dove si trova la finestra di gioco.",
-      "noTracking": "Divvy non può sentire i tasti inviati al gioco, quindi Esc chiude l'overlay solo quando ha il focus (un overlay non fissato lo prende subito).",
+      "noTracking": "Senza il layer Vulkan di Divvy, Divvy non può sentire i tasti inviati al gioco, quindi Esc chiude l'overlay solo quando ha il focus (un overlay non fissato lo prende subito). Il layer Vulkan di Divvy inoltra Esc dal gioco, quindi con esso Esc chiude subito l'overlay.",
       "triggerTitle": "Se le scorciatoie non funzionano",
-      "triggerBody": "Su altri compositor, aggiungi una scorciatoia da tastiera che esegua divvy --trigger: controlla il prezzo dell'oggetto sotto il cursore nell'istanza di Divvy in esecuzione.",
+      "triggerBody": "Se niente di tutto ciò funziona, aggiungi una scorciatoia da tastiera che esegua divvy --trigger: controlla il prezzo dell'oggetto sotto il cursore nell'istanza di Divvy in esecuzione.",
       "pinnedHint": "Aggiungi --pinned per un controllo prezzi fissato; divvy --settings apre le impostazioni.",
       "example": {
         "niri": "niri",

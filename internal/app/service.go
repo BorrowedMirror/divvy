@@ -172,6 +172,13 @@ func (s *Service) RebindHotkey(_ context.Context, action platform.HotkeyAction, 
 	return wrap(s.a.rebindHotkey(action, chord))
 }
 
+// PressWindowHotkey does what a Divvy window's own hotkey does when the window, not the game,
+// has the keyboard: a hotkey that reached the window was not taken by a global grab. Only the
+// hotkeys that open and close Divvy's windows count.
+func (s *Service) PressWindowHotkey(action platform.HotkeyAction) error {
+	return wrap(s.a.pressWindowHotkey(action))
+}
+
 // GetPermissions is the permission report for the onboarding view.
 func (s *Service) GetPermissions() ipc.PermissionReport { return s.a.permissions.Current() }
 

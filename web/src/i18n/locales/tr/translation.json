@@ -304,7 +304,7 @@
   "guidance": {
     "accessibility": "macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünü açın ve Divvy'yı etkinleştirin. Kısayollar ve eşya kopyalama için gereklidir.",
     "screenRecording": "macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın ve oyun penceresini bulabilmesi için Divvy'yı etkinleştirin. Ardından Divvy'yı yeniden başlatın.",
-    "wayland": "Yerel Wayland modu: Hyprland, sway ve Wayfire'da Divvy kısayolları kendisi atar, KDE ise onaylamanızı ister; diğer compositor'lerde divvy --trigger'ı kendiniz atayın. Arayüz oyun penceresini takip etmek yerine oyunun bulunduğu monitörü kaplar ve tuş vuruşu gönderme kullanılamayabilir. Compositor'ünüz izin veriyorsa X11/XWayland kullanın.",
+    "wayland": "Yerel Wayland modu: Path of Exile 2 yerel bir Wayland penceresinde çalıştığı sürece (PROTON_ENABLE_WAYLAND=1 %command%) Divvy'nin Vulkan katmanı kısayolları, Esc'i ve Ctrl+tekerleği oyundan iletir; aksi halde divvy --trigger'ı kendiniz atayın. Arayüz oyun penceresini takip etmek yerine oyunun bulunduğu monitörü kaplar. XWayland'de çalışan bir oyun için X11 modunu kullanın.",
     "gnome": "GNOME, Divvy'nın ihtiyaç duyduğu Wayland özelliklerini desteklemez; bu yüzden orada XWayland (X11) üzerinden çalışır. Oyunu da XWayland altında çalıştırın.",
     "generic": "Eksik izin: {{permission}}"
   },
@@ -365,11 +365,11 @@
     "wayland": {
       "degradedTitle": "Yerel Wayland modunun sınırları var",
       "degradedBody": "Wayland uygulamaları birbirinden yalıtır, bu yüzden bazı özellikler farklı çalışır:",
-      "portal": "Divvy, Hyprland, sway ve Wayfire'da (ipc eklentisiyle) kısayollarını yalnızca oyun odaktayken kendisi atar; KDE ve GNOME bunları GlobalShortcuts portalı üzerinden onaylamanızı ister.",
+      "layer": "Path of Exile 2 yerel bir Wayland penceresinde çalıştığı sürece (Steam başlatma seçeneklerinde PROTON_ENABLE_WAYLAND=1 %command%) Divvy'nin Vulkan katmanı kısayolları oyundan alır.",
       "layerShell": "Wayland, Divvy'nin oyun penceresinin nerede olduğunu görmesine izin vermediği için arayüz oyunun bulunduğu monitörü kaplar.",
-      "noTracking": "Divvy oyuna gönderilen tuşları duyamaz; bu yüzden Esc arayüzü yalnızca arayüz odaktayken kapatır (sabitlenmemiş bir arayüz odağı hemen alır).",
+      "noTracking": "Vulkan katmanı olmadan Divvy oyuna gönderilen tuşları duyamaz; bu yüzden Esc arayüzü yalnızca arayüz odaktayken kapatır (sabitlenmemiş bir arayüz odağı hemen alır). Divvy'nin Vulkan katmanı Esc'i oyundan iletir, bu yüzden katmanla Esc arayüzü hemen kapatır.",
       "triggerTitle": "Kısayollar çalışmazsa",
-      "triggerBody": "Diğer compositor'lerde divvy --trigger komutunu çalıştıran bir klavye kısayolu ekleyin: bu komut, çalışan Divvy'da imlecin altındaki eşyanın fiyatını kontrol eder.",
+      "triggerBody": "Bunların hiçbiri işe yaramazsa divvy --trigger komutunu çalıştıran bir klavye kısayolu ekleyin: bu komut, çalışan Divvy'da imlecin altındaki eşyanın fiyatını kontrol eder.",
       "pinnedHint": "Sabitlenmiş bir fiyat kontrolü için --pinned ekleyin; divvy --settings ayarları açar.",
       "example": {
         "niri": "niri",

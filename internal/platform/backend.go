@@ -17,7 +17,7 @@ const (
 	BackendMacOS   BackendKind = "macos"
 	// BackendX11 is X11 or XWayland (the default on Linux).
 	BackendX11 BackendKind = "x11"
-	// BackendWayland is Wayland-native (layer-shell and portals).
+	// BackendWayland is Wayland-native (layer-shell, and Divvy's Vulkan layer for hotkeys).
 	BackendWayland BackendKind = "wayland"
 	// BackendFake is in-process fakes (tests, `DIVVY_BACKEND=fake`).
 	BackendFake BackendKind = "fake"
@@ -63,7 +63,10 @@ type EnvProbe struct {
 	WaylandDisplay  string
 	Display         string
 	OverrideBackend string // DIVVY_BACKEND
-	Desktop         string // XDG_CURRENT_DESKTOP
+	// GameBackend is the mode the game last ran in (Linux: a native Wayland window, or X11 through
+	// XWayland), as Divvy's Vulkan layer reported it; empty when unknown.
+	GameBackend BackendKind
+	Desktop     string // XDG_CURRENT_DESKTOP
 }
 
 // EnvProbeFromEnv reads the probe from the process environment.
@@ -93,10 +96,10 @@ func (p EnvProbe) HasDesktop(desktop string) bool {
 func (p EnvProbe) IsGNOME() bool { return p.HasDesktop("gnome") }
 
 // Detect picks a backend. Order: explicit override (settings; empty for none) > DIVVY_BACKEND >
-// OS defaults. On Linux, X11/XWayland is preferred whenever DISPLAY is set; Wayland-native only
-// when there is no X server, or when explicitly requested. GNOME with DISPLAY is X11
-// (XWayland); GNOME without DISPLAY is Wayland-native, since there is no X server for GTK to
-// open.
+// OS defaults. On Linux, the mode the game last ran in where the session supports it (see
+// [EnvProbe.Supports]); else X11/XWayland whenever DISPLAY is set, and Wayland-native only when
+// there is no X server. GNOME with DISPLAY is X11 (XWayland); GNOME without DISPLAY is
+// Wayland-native, since there is no X server for GTK to open.
 func Detect(probe EnvProbe, override BackendKind) BackendKind {
 	if override != "" {
 		return override
@@ -113,7 +116,30 @@ func Detect(probe EnvProbe, override BackendKind) BackendKind {
 	return linuxDefault(probe)
 }
 
+// Auto reports whether Detect chooses the backend itself: neither override nor DIVVY_BACKEND
+// names one.
+func Auto(probe EnvProbe, override BackendKind) bool {
+	_, env := ParseBackendKind(probe.OverrideBackend)
+	return override == "" && !env
+}
+
+// Supports reports whether Divvy can follow a game in kind on Linux: Wayland-native needs a
+// Wayland session with layer-shell (not GNOME), X11 an X server (XWayland included).
+func (p EnvProbe) Supports(kind BackendKind) bool {
+	switch kind {
+	case BackendWayland:
+		return p.WaylandDisplay != "" && !p.IsGNOME()
+	case BackendX11:
+		return p.Display != ""
+	case BackendWindows, BackendMacOS, BackendFake:
+	}
+	return false
+}
+
 func linuxDefault(probe EnvProbe) BackendKind {
+	if probe.GameBackend != "" && probe.Supports(probe.GameBackend) {
+		return probe.GameBackend
+	}
 	// GNOME (mutter) implements neither layer-shell nor wlr virtual-keyboard, so the
 	// Wayland-native backend is crippled there: prefer XWayland whenever DISPLAY is set.
 	// Without DISPLAY (XWayland disabled) the X11 backend, and GTK's X11 init, would fail.

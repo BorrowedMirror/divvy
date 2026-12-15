@@ -5,10 +5,9 @@
 //     (wlr-foreign-toplevel-management: sway, Hyprland, Wayfire, labwc...), the game window's
 //     focus, fullscreen state and output, over a private Wayland connection, and its Rect is
 //     that output (exact for a fullscreen game), which the panel and settings cover;
-//   - global hotkeys: the XDG GlobalShortcuts portal, which Wails drives for us (see
-//     [GlobalHotkeys] for the capability report), plus the SIGUSR2/SIGUSR1 fallback
-//     ([platform.SignalTriggers]);
-//   - passive input hook: impossible;
+//   - global hotkeys and the passive input hook: none for a regular client; Divvy's Vulkan layer
+//     takes them from the game over the game's own Wayland connection ([Shortcuts],
+//     [Options.LayerHotkeys]), with the SIGUSR2/SIGUSR1 fallback ([platform.SignalTriggers]);
 //   - keystrokes: zwp_virtual_keyboard_v1 (wlroots: sway, Hyprland, river...) over a private
 //     Wayland connection, else the `ydotool` CLI, else unsupported;
 //   - clipboard: wl-clipboard (data-control) when installed, else Wails;

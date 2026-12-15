@@ -231,8 +231,10 @@ func TestEarlierDefaultFileLoadsAsDefaults(t *testing.T) {
 	s, err := Load(paths)
 	require.NoError(t, err)
 	want := DefaultSettings()
-	// Files keep the placement they were written with; only new files get the newer default.
+	// Files keep the placement and opacity they were written with; only new files get the newer
+	// defaults.
 	want.Overlay.Results = ResultsBelow
+	want.Overlay.Opacity = 0.95
 	// Chat commands too, so the old chained default is now one line of plain text.
 	want.Chat.Commands = slices.Concat(want.Chat.Commands[:3],
 		[]ChatCommand{{Chord: platform.UnboundChord(), Text: "@last ty&&/kick @last", Send: true}},
@@ -314,7 +316,7 @@ const defaultSettingsJSON = `{"version":2,` +
 	`"open_trade":{"modifiers":[],"key":""},"advanced_copy":true},` +
 	`"trade":{"source":"trade","sellers":"any","widen_pct":10,"enable_all_stats":false,` +
 	`"listing_count":20,"convert_prices":true,"remember_filters":true,"contact":null,"poesessid":null},` +
-	`"overlay":{"auto_hide_ms":400,"opacity":0.95,"side":"cursor","group_by_seller":true,` +
+	`"overlay":{"auto_hide_ms":400,"opacity":1,"side":"cursor","group_by_seller":true,` +
 	`"listing_columns":["seller","listed"],"scale":1,"width":420,"max_height":0,"backdrop_dim":0.6,` +
 	`"close_pinned_on_game_focus":false,"ready_notice":true,"links":{"poe2db":true,"wiki":true,"craft_of_exile":true},` +
 	`"results":"above","results_overflow":"none"},` +
