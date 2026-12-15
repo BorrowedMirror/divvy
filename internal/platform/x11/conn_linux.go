@@ -205,9 +205,24 @@ func (x *xConn) title(w xproto.Window) (string, bool) {
 	return get(xproto.AtomWmName, xproto.AtomString)
 }
 
+// isGame leaves out Steam's own windows: its Properties dialog for the game carries the game's
+// title. The game's window under Proton has the class steam_app_<id>.
 func (x *xConn) isGame(w xproto.Window) bool {
 	t, ok := x.title(w)
-	return ok && t == platform.GameWindowTitle
+	return ok && t == platform.GameWindowTitle && x.windowClass(w) != "steam"
+}
+
+// windowClass is the class half of WM_CLASS ("instance\x00class\x00").
+func (x *xConn) windowClass(w xproto.Window) string {
+	r, err := xproto.GetProperty(x.c, false, w, xproto.AtomWmClass, xproto.AtomString, 0, 256).Reply()
+	if err != nil || r == nil {
+		return ""
+	}
+	parts := strings.Split(strings.TrimRight(string(r.Value), "\x00"), "\x00")
+	if len(parts) < 2 {
+		return ""
+	}
+	return parts[1]
 }
 
 func (x *xConn) findGame() (xproto.Window, bool) {

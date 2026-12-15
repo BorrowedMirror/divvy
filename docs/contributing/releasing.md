@@ -97,6 +97,9 @@ Three Arch User Repository packages live in `build/aur/`:
   [Updates](#updates)).
 - `divvy-git` builds `master` the same way as `divvy`.
 
+The two that build from source also build Divvy's Vulkan layer with `layer/build.sh` before the binary that embeds it, so
+they download the pinned Vulkan headers while building.
+
 `.github/workflows/aur.yml` publishes all three when a stable release is published (pre-releases are skipped). It copies
 `build/aur/<package>` with its symlinks resolved and sets `pkgver`: the release's version for `divvy` and `divvy-bin`,
 with the SHA-256 of their source (the tag's source archive for `divvy`, the x86_64 and aarch64 archives' lines in the

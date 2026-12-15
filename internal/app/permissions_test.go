@@ -83,10 +83,10 @@ func TestPermissionsNonMacosMissingCapabilitiesAreListedButNotRequired(t *testin
 	assert.False(t, r.Blocked())
 }
 
-func TestPermissionsWaylandNotesExplainPortalTriggerAndLayerShell(t *testing.T) {
-	capsNotes := []string{"Wayland-native: no passive input hook", noteWaylandPortal}
+func TestPermissionsWaylandNotesExplainLayerTriggerAndLayerShell(t *testing.T) {
+	capsNotes := []string{"Wayland-native: some capability note", noteWaylandLayer}
 	r := buildPermissionReport(platform.BackendWayland, nil, capsNotes, false)
-	assert.Equal(t, []string{noteWaylandPortal, noteWaylandTrigger, noteWaylandLayerShell, capsNotes[0]}, r.Notes,
+	assert.Equal(t, []string{noteWaylandLayer, noteWaylandTrigger, noteWaylandLayerShell, capsNotes[0]}, r.Notes,
 		"duplicate capability notes are dropped")
 	assert.Contains(t, noteWaylandTrigger, "divvy --trigger")
 	assert.False(t, r.GNOME)
@@ -191,8 +191,8 @@ func TestPermissionsJSON(t *testing.T) {
 			"WaylandGNOME",
 			buildPermissionReport(platform.BackendWayland, []string{"foo"}, nil, true),
 			`{"platform":"wayland","missing":[{"kind":"foo","granted":false,"required":false,"settings_url":null}],"notes":[` +
-				`"Wayland-native: global hotkeys use the GlobalShortcuts desktop portal when the compositor offers it",` +
-				"\"Wayland-native: without the portal, bind `divvy --trigger` (add `--pinned` for pinned) in your compositor\"," +
+				`"Wayland-native: hotkeys reach Divvy through its Vulkan layer while Path of Exile 2 runs as a native Wayland window",` +
+				"\"Wayland-native: otherwise, bind `divvy --trigger` (add `--pinned` for pinned) in your compositor\"," +
 				`"Wayland-native: the overlay covers the game's whole monitor with layer-shell, not just the game window",` +
 				`"GNOME: only X11/XWayland is supported; run the game under XWayland"],"gnome":true}`,
 		},

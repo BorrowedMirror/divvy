@@ -304,7 +304,7 @@
   "guidance": {
     "accessibility": "macOS: Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen öffnen und Divvy aktivieren. Erforderlich für Tastenkürzel und das Kopieren von Gegenständen.",
     "screenRecording": "macOS: Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme öffnen und Divvy aktivieren, damit das Spielfenster gefunden wird. Danach Divvy neu starten.",
-    "wayland": "Nativer Wayland-Modus: Unter Hyprland, sway und Wayfire belegt Divvy die Tastenkürzel selbst, KDE bittet um Bestätigung; unter anderen Compositors ein Tastenkürzel für divvy --trigger anlegen. Das Overlay deckt den Monitor des Spiels ab, statt dem Spielfenster zu folgen, und das Senden von Tastatureingaben ist eventuell nicht verfügbar. Wenn der Compositor es erlaubt, X11/XWayland verwenden.",
+    "wayland": "Nativer Wayland-Modus: Divvys Vulkan-Layer gibt die Tastenkürzel samt Esc und Strg+Mausrad aus Path of Exile 2 weiter, solange es als natives Wayland-Fenster läuft (PROTON_ENABLE_WAYLAND=1 %command%); sonst ein Tastenkürzel für divvy --trigger anlegen. Das Overlay deckt den Monitor des Spiels ab, statt dem Spielfenster zu folgen. Für ein Spiel unter XWayland den X11-Modus verwenden.",
     "gnome": "GNOME unterstützt die von Divvy benötigten Wayland-Funktionen nicht, daher läuft es dort über XWayland (X11). Das Spiel ebenfalls unter XWayland ausführen.",
     "generic": "Fehlende Berechtigung: {{permission}}"
   },
@@ -365,11 +365,11 @@
     "wayland": {
       "degradedTitle": "Der native Wayland-Modus hat Einschränkungen",
       "degradedBody": "Wayland isoliert Apps voneinander, daher funktionieren einige Funktionen anders:",
-      "portal": "Unter Hyprland, sway und Wayfire (mit dessen ipc-Plugin) belegt Divvy seine Tastenkürzel selbst, nur solange das Spiel den Fokus hat; KDE und GNOME bitten über das GlobalShortcuts-Portal um Bestätigung.",
+      "layer": "Divvys Vulkan-Layer übernimmt die Tastenkürzel aus Path of Exile 2, solange es als natives Wayland-Fenster läuft (PROTON_ENABLE_WAYLAND=1 %command% in den Steam-Startoptionen).",
       "layerShell": "Das Overlay deckt den Monitor ab, auf dem das Spiel läuft, da Wayland Divvy nicht sehen lässt, wo sich das Spielfenster befindet.",
-      "noTracking": "Divvy kann an das Spiel gesendete Tasten nicht hören, daher schließt Esc das Overlay erst, wenn es den Fokus hat (ein nicht angeheftetes Overlay erhält ihn sofort).",
+      "noTracking": "Ohne Divvys Vulkan-Layer kann Divvy an das Spiel gesendete Tasten nicht hören, daher schließt Esc das Overlay erst, wenn es den Fokus hat (ein nicht angeheftetes Overlay erhält ihn sofort). Divvys Vulkan-Layer gibt Esc aus dem Spiel weiter, damit schließt Esc das Overlay sofort.",
       "triggerTitle": "Wenn die Tastenkürzel nicht funktionieren",
-      "triggerBody": "Unter anderen Compositors ein Tastenkürzel anlegen, das divvy --trigger ausführt: Damit prüft das laufende Divvy den Preis des Gegenstands unter dem Mauszeiger.",
+      "triggerBody": "Wenn nichts davon funktioniert, ein Tastenkürzel anlegen, das divvy --trigger ausführt: Damit prüft das laufende Divvy den Preis des Gegenstands unter dem Mauszeiger.",
       "pinnedHint": "Mit --pinned erfolgt eine angeheftete Preisprüfung; divvy --settings öffnet die Einstellungen.",
       "example": {
         "niri": "niri",

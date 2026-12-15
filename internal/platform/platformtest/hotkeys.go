@@ -17,12 +17,31 @@ type HotkeyHost struct {
 	taken     []platform.Chord
 	events    stream[platform.HotkeyEvent]
 	suspended bool
+	cursor    *[2]float64
 }
 
 var (
 	_ platform.HotkeyHost      = (*HotkeyHost)(nil)
 	_ platform.HotkeySuspender = (*HotkeyHost)(nil)
+	_ platform.GameCursor      = (*HotkeyHost)(nil)
 )
+
+// SetGameCursor sets what GameCursor reports; nil makes it unknown.
+func (h *HotkeyHost) SetGameCursor(cursor *[2]float64) {
+	h.mu.Lock()
+	h.cursor = cursor
+	h.mu.Unlock()
+}
+
+// GameCursor implements [platform.GameCursor] with the last SetGameCursor.
+func (h *HotkeyHost) GameCursor() (x, y float64, ok bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.cursor == nil {
+		return 0, 0, false
+	}
+	return h.cursor[0], h.cursor[1], true
+}
 
 // SuspendHotkeys implements [platform.HotkeySuspender]; Suspended reports the last call.
 func (h *HotkeyHost) SuspendHotkeys(suspend bool) {

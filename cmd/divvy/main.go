@@ -65,11 +65,17 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx, os.Args[1:])
 	stop()
+	if errors.Is(err, errRelaunch) {
+		err = relaunchSelf()
+	}
 	if err != nil {
 		slog.Error("divvy exited", "err", err)
 		os.Exit(1)
 	}
 }
+
+// errRelaunch ends run so that main starts Divvy afresh, in the mode the game runs in.
+var errRelaunch = errors.New("relaunch")
 
 func run(ctx context.Context, argv []string) error {
 	// Everything started in the background runs until ctx is done or the app shuts down.
@@ -98,11 +104,11 @@ func run(ctx context.Context, argv []string) error {
 		startErrs = append(startErrs, err)
 	}
 
-	var override platform.BackendKind
-	if o := settings.Platform.BackendOverride; o != nil {
-		override = *o
-	}
-	kind := platform.Detect(platform.EnvProbeFromEnv(), override)
+	awaitRelaunch()
+	override := backendOverride(settings)
+	probe := platform.EnvProbeFromEnv()
+	probe.GameBackend = loadGameMode(paths).kind
+	kind := platform.Detect(probe, override)
 	// Linux: GTK must use the X11 backend for X11/XWayland before Wails initialises it.
 	if err := preInit(kind); err != nil {
 		startErrs = append(startErrs, err)
@@ -197,14 +203,32 @@ func run(ctx context.Context, argv []string) error {
 	s.App.OnShutdown(cancel)
 	if plat != nil {
 		if c, ok := plat.Hotkeys.(io.Closer); ok {
-			// Keys Divvy bound in the compositor go with it.
+			// Stops taking hotkeys from the game.
 			s.App.OnShutdown(func() { _ = c.Close() })
 		}
 	}
+	var relaunch atomic.Bool
 	s.App.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		start(ctx, s, desktop, a, triggers, plat != nil && plat.Capabilities.GlobalHotkeys)
+		watchGame(ctx, gameFollower{
+			paths:    paths,
+			probe:    probe,
+			override: func() platform.BackendKind { return backendOverride(st.Settings()) },
+			kind:     kind,
+			whenIdle: f.WhenIdle,
+			restart: func() {
+				relaunch.Store(true)
+				s.App.Quit()
+			},
+		})
 	})
-	return s.App.Run()
+	if err := s.App.Run(); err != nil {
+		return err
+	}
+	if relaunch.Load() {
+		return errRelaunch
+	}
+	return nil
 }
 
 func start(ctx context.Context, s *shell.Shell, desktop *shell.Desktop, a *app.App, triggers <-chan platform.HotkeyEvent, hotkeysOK bool) {
@@ -227,7 +251,6 @@ func start(ctx context.Context, s *shell.Shell, desktop *shell.Desktop, a *app.A
 	if err := desktop.PrepareNotice(); err != nil && !errors.Is(err, platform.ErrUnsupported) {
 		st.RecordError("notice styling failed", err)
 	}
-	// Portal registration can block for seconds; keep the UI thread free.
 	go func() {
 		err := a.RegisterSettingsHotkeys()
 		if err != nil {
@@ -266,6 +289,13 @@ func start(ctx context.Context, s *shell.Shell, desktop *shell.Desktop, a *app.A
 			st.RecordError("league auto-detect failed", err)
 		}
 	}()
+}
+
+func backendOverride(settings config.Settings) platform.BackendKind {
+	if o := settings.Platform.BackendOverride; o != nil {
+		return *o
+	}
+	return ""
 }
 
 func loadSettings(paths *config.Paths) (config.Settings, error) {

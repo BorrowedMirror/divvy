@@ -304,7 +304,7 @@
   "guidance": {
     "accessibility": "macOS: open System Settings → Privacy & Security → Accessibility and enable Divvy. This is needed for hotkeys and copying items.",
     "screenRecording": "macOS: open System Settings → Privacy & Security → Screen Recording and enable Divvy so it can find the game window. Restart Divvy afterwards.",
-    "wayland": "Wayland-native mode: Divvy binds the hotkeys itself on Hyprland, sway and Wayfire, and KDE asks you to confirm them; on other compositors, bind divvy --trigger yourself. The overlay covers the game's monitor rather than following the game window, and keystroke injection may be unavailable. Use X11/XWayland if your compositor allows it.",
+    "wayland": "Wayland-native mode: Divvy's Vulkan layer passes the hotkeys, Esc and Ctrl+wheel on from Path of Exile 2 while it runs as a native Wayland window (PROTON_ENABLE_WAYLAND=1 %command%); otherwise bind divvy --trigger yourself. The overlay covers the game's monitor rather than following the game window. For a game on XWayland, use X11 mode.",
     "gnome": "GNOME does not support the Wayland features Divvy needs, so it runs through XWayland (X11) there. Run the game under XWayland too.",
     "generic": "Missing permission: {{permission}}"
   },
@@ -365,11 +365,11 @@
     "wayland": {
       "degradedTitle": "Wayland-native mode has limits",
       "degradedBody": "Wayland keeps apps isolated from each other, so some features work differently:",
-      "portal": "Divvy binds its hotkeys itself on Hyprland, sway and Wayfire (with its ipc plugin), only while the game has focus; KDE and GNOME ask you to confirm them through the GlobalShortcuts portal.",
+      "layer": "Divvy's Vulkan layer takes its hotkeys from Path of Exile 2 while it runs as a native Wayland window (PROTON_ENABLE_WAYLAND=1 %command% in Steam's launch options).",
       "layerShell": "The overlay covers the monitor the game is on, as Wayland doesn't let Divvy see where the game window is.",
-      "noTracking": "Divvy can't hear keys sent to the game, so Esc closes the overlay once it has focus (an unpinned overlay takes it straight away).",
+      "noTracking": "Without Divvy's Vulkan layer, Divvy can't hear keys sent to the game, so Esc closes the overlay once it has focus (an unpinned overlay takes it straight away). Divvy's Vulkan layer passes Esc on from the game, so with it Esc closes the overlay straight away.",
       "triggerTitle": "If the hotkeys don't work",
-      "triggerBody": "On other compositors, add a keyboard shortcut that runs divvy --trigger: it price-checks the item under the cursor in the running Divvy.",
+      "triggerBody": "If none of that works, add a keyboard shortcut that runs divvy --trigger: it price-checks the item under the cursor in the running Divvy.",
       "pinnedHint": "Add --pinned for a pinned price check; divvy --settings opens the settings.",
       "example": {
         "niri": "niri",

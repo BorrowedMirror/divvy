@@ -142,6 +142,8 @@ typedef struct divvy_ftl_window {
 	struct divvy_ftl *ftl;
 	uint32_t id;
 	char *title;
+	// Steam's own windows, such as the game's Properties dialog, carry the game's title too.
+	int steam;
 	int activated, pending_activated, fullscreen, pending_fullscreen;
 	// The output the window last entered; NULL before it enters one.
 	struct wl_proxy *output;
@@ -171,7 +173,7 @@ typedef struct divvy_ftl {
 static void divvy_ftl_update(divvy_ftl *ftl) {
 	divvy_ftl_window *game = NULL;
 	for (divvy_ftl_window *w = ftl->windows; w; w = w->next) {
-		if (!w->title || strcmp(w->title, ftl->game_title) != 0) continue;
+		if (!w->title || strcmp(w->title, ftl->game_title) != 0 || w->steam) continue;
 		if (!game || (w->activated && !game->activated)) game = w;
 	}
 	ftl->game_present = game != NULL;
@@ -242,7 +244,11 @@ static void divvy_ftl_title(void *data, struct wl_proxy *h, const char *title) {
 	w->title = strdup(title);
 }
 
-static void divvy_ftl_app_id(void *data, struct wl_proxy *h, const char *id) { (void)data, (void)h, (void)id; }
+static void divvy_ftl_app_id(void *data, struct wl_proxy *h, const char *id) {
+	divvy_ftl_window *w = data;
+	(void)h;
+	w->steam = strcmp(id, "steam") == 0;
+}
 
 static void divvy_ftl_output_enter(void *data, struct wl_proxy *h, struct wl_proxy *o) {
 	divvy_ftl_window *w = data;

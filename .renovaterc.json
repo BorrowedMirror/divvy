@@ -60,6 +60,15 @@
       "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
       "matchStrings": ["(?<depName>archlinux/archlinux):(?<currentValue>base)@(?<currentDigest>sha256:[a-f0-9]{64})"],
       "datasourceTemplate": "docker"
+    },
+    {
+      "description": "The Vulkan headers layer/build.sh fetches, pinned as a vulkan-sdk tag and its commit",
+      "customType": "regex",
+      "managerFilePatterns": ["/^layer/build\\.sh$/"],
+      "matchStrings": ["headers_tag=(?<currentValue>vulkan-sdk-[\\d.]+)\\nheaders_commit=(?<currentDigest>[a-f0-9]{40})"],
+      "depNameTemplate": "KhronosGroup/Vulkan-Headers",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^vulkan-sdk-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
     }
   ],
   "packageRules": [

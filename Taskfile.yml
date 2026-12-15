@@ -46,7 +46,7 @@ tasks:
 
   build:
     desc: Build a development binary (web inspector on, FRONTEND_DEVSERVER_URL honoured).
-    deps: [web]
+    deps: [web, layer]
     cmds:
       - go build -tags '{{.TAGS}}' -ldflags '{{.LDFLAGS}}' -o {{.OUT}}/divvy{{exeExt}} ./cmd/divvy
 
@@ -58,7 +58,7 @@ tasks:
 
   dev:
     desc: Vite with hot reload, plus a Go rebuild and restart on every Go change.
-    deps: [web]
+    deps: [web, layer]
     cmds:
       # cgo off is inherited by the `go tool ... wails3 task` calls in build/config.yml, so those
       # CLI builds need no GTK4 either; dev:build turns it back on for the app.
@@ -192,6 +192,9 @@ tasks:
           go test -tags '{{.TAGS}},testhook' -race -covermode=atomic
           -coverprofile={{.OUT}}/coverage/app-testhook.out ./internal/app/...
         platforms: [linux]
+      # cmd/ is outside Codecov, but its tests run here too.
+      - cmd: go test -tags '{{.TAGS}}' -race ./cmd/...
+        platforms: [linux]
 
   # Integration suites with coverage (Linux), each writing its profile next to the unit ones in
   # target/go/coverage/. They don't clear the directory, so run them after `coverage`.
@@ -206,7 +209,8 @@ tasks:
         -coverprofile={{.OUT}}/coverage/platform-x11.out ./internal/platform/x11/
 
   coverage:wayland:
-    desc: The waylandtest suite (headless sway) with coverage; needs sway, dbus-daemon and, for wailsproto, grim.
+    desc: The waylandtest suite (headless sway) with coverage; needs sway and, for wailsproto, grim (and vkcube for the Vulkan layer).
+    deps: [layer:test]
     cmds:
       - mkdir -p {{.OUT}}/coverage
       # The re-executed children write their counters into the parent's coverage directory, so
@@ -218,6 +222,18 @@ tasks:
         go test -tags '{{.TAGS}} waylandtest' -count=1 -covermode=atomic
         -coverpkg=./internal/platform/wayland
         -coverprofile={{.OUT}}/coverage/platform-wailsproto.out ./internal/platform/wayland/wailsproto/
+
+  layer:
+    desc: Build the Vulkan layer (layer/) into target/layer and layer/dist, which Divvy embeds (Linux).
+    platforms: [linux]
+    cmds:
+      - bash layer/build.sh
+
+  layer:test:
+    desc: Build the Vulkan layer and run its unit tests (Linux).
+    platforms: [linux]
+    cmds:
+      - bash layer/build.sh test
 
   coverage:e2e:
     desc: The X11 e2e suite against a coverage build of the test-hook app; profile in target/go/coverage/e2e-x11.out.

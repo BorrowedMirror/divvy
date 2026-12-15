@@ -57,7 +57,7 @@ func (f *Flow) registerHotkeys(s *config.Settings) error {
 	if err := p.Hotkeys.UnregisterAll(); err != nil {
 		return ipc.From(err)
 	}
-	// One call so the Wayland portal binds (and confirms) all shortcuts together.
+	// One call, so the hotkeys are bound together.
 	if err := p.Hotkeys.RegisterAll(hotkeyBindings(s)); err != nil {
 		return ipc.From(err)
 	}
@@ -102,9 +102,8 @@ func (f *Flow) recheckHotkeys() {
 
 // SyncHotkeysToFocus grabs the hotkeys while the game or a Divvy window has focus and releases
 // them otherwise, so the same keys still work in other apps. The shell also calls it when an
-// Divvy window gains or loses focus. Only once the game's focus is tracked (not on
-// Wayland, where every portal registration asks the user); until then the hotkeys stay
-// grabbed everywhere.
+// Divvy window gains or loses focus. Only once the game's focus is tracked; until then the
+// hotkeys stay grabbed everywhere.
 func (f *Flow) SyncHotkeysToFocus() {
 	st := f.st
 	p := st.platform

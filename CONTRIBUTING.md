@@ -84,8 +84,9 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make check` | go vet for the host, `GOOS=windows` and `GOOS=darwin` (`-tags purego`, since cgo needs the macOS SDK); `go test -race`; `bindgen -check`; `commitconfig -check`; golangci-lint for the same three targets (`.golangci.yml`, which also checks formatting and runs gosec); actionlint over the workflows; editorconfig-checker (`.editorconfig`) over every tracked file; shellcheck over the shell scripts |
 | `make vuln` | govulncheck for the same three targets |
 | `make licenses:check` | fails when a dependency's licence is outside the policy in `cmd/release/notices.go` |
-| `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` (one per Codecov flag), plus `internal/app` with `-tags testhook` on Linux |
-| `make coverage:x11` / `coverage:wayland` | the x11test (private Xvfb servers; needs Xvfb, openbox, xdotool, xclip) and waylandtest (headless sway; grim for the wailsproto check) suites with coverage, into the same directory; run after `make coverage`, which clears it |
+| `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` (one per Codecov flag), plus `internal/app` with `-tags testhook` and the `cmd/` tests (outside Codecov) on Linux |
+| `make coverage:x11` / `coverage:wayland` | the x11test (private Xvfb servers; needs Xvfb, openbox, xdotool, xclip) and waylandtest (headless sway; grim for the wailsproto check, vkcube and a GPU that can present for the Vulkan layer's tests) suites with coverage, into the same directory; run after `make coverage`, which clears it |
+| `make layer` / `layer:test` | builds the Vulkan layer (`layer/`, see [layer/README.md](layer/README.md)) into `target/layer` and `layer/dist`, which Divvy embeds; `layer:test` also runs its C unit tests. It needs a C compiler and the wayland-client headers, and downloads the pinned Vulkan headers on first use |
 | `make coverage:e2e` | the X11 e2e suite against a `-cover` build of the test-hook app, converted with `go tool covdata` to `target/go/coverage/e2e-x11.out` |
 | `make generate` | `go generate ./...` |
 | `make package:windows` | cross-compiles `divvy.exe` (no cgo) with its icon, manifest and version info, then builds the per-user NSIS installer `target/go/divvy-<version>-windows-x64-setup.exe` and the update exe |
@@ -154,7 +155,7 @@ game on its own (copy chords, clipboard, `--log-keys`).
 
 ```sh
 make e2e:x11            # Linux: Xvfb + openbox, real Ctrl+D presses (xdotool)
-make e2e:wayland        # Linux: headless sway + portal + virtual keyboard (E2E_XWAYLAND=1 for XWayland)
+make e2e:wayland        # Linux: headless sway + virtual keyboard (E2E_XWAYLAND=1 for XWayland)
 make e2e:stacking       # Linux: overlay stacking over a fullscreen game (needs the binaries above)
 make e2e:macos          # macOS desktop (bash e2e/scripts/run-macos.sh)
 make e2e:windows        # Windows desktop (pwsh e2e/scripts/run-windows.ps1)
@@ -169,7 +170,8 @@ running, `go test -tags e2e ./e2e/...` works on its own, and `-run TestMockTrade
 
 The Wayland-native backend also has its own end-to-end test against a private headless sway (needs `sway`; it skips
 without): `go test -tags 'waylandtest gtk3' ./internal/platform/wayland/`. It covers the virtual keyboard, the signal
-triggers, the layer-shell overlay (covering its output, the input region) and the game window's focus.
+triggers, the layer-shell overlay (covering its output, the input region), the game window's focus and, with `vkcube`
+and the layer built (`make layer`), the Vulkan layer in a Wayland and an XWayland game.
 
 ## Commits and pull requests
 

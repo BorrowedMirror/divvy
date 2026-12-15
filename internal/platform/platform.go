@@ -6,9 +6,9 @@ import (
 )
 
 // Parts is what an OS backend package provides. The shell completes it into a [Platform] with
-// what Wails already does on every OS: global hotkeys (Win32 RegisterHotKey, Carbon, X11 grabs,
-// the XDG GlobalShortcuts portal on Wayland) and the clipboard. So Parts sets every capability
-// except GlobalHotkeys and Clipboard, which the shell fills in.
+// what Wails already does on every OS: global hotkeys (Win32 RegisterHotKey, Carbon, X11 grabs)
+// and the clipboard. So Parts sets every capability except GlobalHotkeys and Clipboard, which
+// the shell fills in.
 type Parts struct {
 	Kind           BackendKind
 	Capabilities   Capabilities
@@ -28,8 +28,8 @@ type Parts struct {
 	// GTK only sees clipboard changes while Divvy has a focused window, so the backend reads it
 	// through data-control), else nil until the shell sets Wails'.
 	Clipboard Clipboard
-	// HotkeyHost is the backend's own hotkey host where Wails' cannot do (Wayland-native: Divvy
-	// needs the portal's key releases), else nil and the shell's.
+	// HotkeyHost is the backend's own hotkey host where Wails' cannot do (Wayland-native: from
+	// Divvy's Vulkan layer), else nil and the shell's.
 	HotkeyHost HotkeyHost
 }
 

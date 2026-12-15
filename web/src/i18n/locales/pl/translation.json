@@ -314,7 +314,7 @@
   "guidance": {
     "accessibility": "macOS: otwórz Ustawienia systemowe → Prywatność i ochrona → Dostępność i włącz aplikację Divvy. Jest to potrzebne do skrótów i kopiowania przedmiotów.",
     "screenRecording": "macOS: otwórz Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i włącz aplikację Divvy, aby mogła znaleźć okno gry. Następnie uruchom ponownie aplikację Divvy.",
-    "wayland": "Tryb natywny Wayland: w Hyprland, sway i Wayfire Divvy sam przypisuje skróty, a KDE prosi o ich potwierdzenie; w innych kompozytorach przypisz divvy --trigger samodzielnie. Nakładka zakrywa monitor gry zamiast podążać za oknem gry, a wstrzykiwanie klawiszy może być niedostępne. Użyj X11/XWayland, jeśli twój kompozytor na to pozwala.",
+    "wayland": "Tryb natywny Wayland: warstwa Vulkan Divvy przekazuje skróty, Esc i Ctrl+kółko z Path of Exile 2, gdy gra działa jako natywne okno Wayland (PROTON_ENABLE_WAYLAND=1 %command%); w przeciwnym razie przypisz divvy --trigger samodzielnie. Nakładka zakrywa monitor gry zamiast podążać za oknem gry. Dla gry działającej w XWayland użyj trybu X11.",
     "gnome": "GNOME nie obsługuje funkcji Waylanda, których potrzebuje Divvy, więc działa tam przez XWayland (X11). Uruchom grę również przez XWayland.",
     "generic": "Brak uprawnienia: {{permission}}"
   },
@@ -375,11 +375,11 @@
     "wayland": {
       "degradedTitle": "Tryb natywny Wayland ma ograniczenia",
       "degradedBody": "Wayland izoluje aplikacje od siebie, więc niektóre funkcje działają inaczej:",
-      "portal": "W Hyprland, sway i Wayfire (z jego wtyczką ipc) Divvy sam przypisuje swoje skróty, tylko gdy gra ma fokus; KDE i GNOME proszą o ich potwierdzenie przez portal GlobalShortcuts.",
+      "layer": "Warstwa Vulkan Divvy przejmuje skróty z Path of Exile 2, gdy gra działa jako natywne okno Wayland (PROTON_ENABLE_WAYLAND=1 %command% w opcjach uruchamiania Steam).",
       "layerShell": "Nakładka zakrywa monitor, na którym jest gra, ponieważ Wayland nie pozwala Divvy sprawdzić, gdzie jest okno gry.",
-      "noTracking": "Divvy nie słyszy klawiszy wysyłanych do gry, więc Esc zamyka nakładkę dopiero, gdy ma ona fokus (nieprzypięta nakładka przejmuje go od razu).",
+      "noTracking": "Bez warstwy Vulkan Divvy program nie słyszy klawiszy wysyłanych do gry, więc Esc zamyka nakładkę dopiero, gdy ma ona fokus (nieprzypięta nakładka przejmuje go od razu). Warstwa Vulkan Divvy przekazuje Esc z gry, więc z nią Esc od razu zamyka nakładkę.",
       "triggerTitle": "Jeśli skróty nie działają",
-      "triggerBody": "W innych kompozytorach dodaj skrót klawiszowy uruchamiający divvy --trigger: sprawdza on cenę przedmiotu pod kursorem w działającej aplikacji Divvy.",
+      "triggerBody": "Jeśli nic z tego nie działa, dodaj skrót klawiszowy uruchamiający divvy --trigger: sprawdza on cenę przedmiotu pod kursorem w działającej aplikacji Divvy.",
       "pinnedHint": "Dodaj --pinned, aby sprawdzić cenę w przypiętej nakładce; divvy --settings otwiera ustawienia.",
       "example": {
         "niri": "niri",

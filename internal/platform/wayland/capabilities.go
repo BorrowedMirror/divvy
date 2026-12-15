@@ -11,14 +11,10 @@ const (
 	noteTracking   = "Wayland-native: Divvy knows which monitor the game is on, not where on it, and covers that monitor"
 	noteNoTracking = "No foreign-toplevel protocol: Divvy covers the focused monitor, shows no ready notice, and " +
 		"does not close the price panel when the game takes focus back"
-	noteNoHook   = "Wayland-native: no passive input hook"
-	noteGNOME    = "GNOME has no layer-shell: the overlay cannot stay above the game; use X11/XWayland"
-	noteNoPortal = "No GlobalShortcuts portal: bind `divvy --trigger` (or `pkill -USR2 divvy`; `-USR1` to pin) in " +
-		"your compositor"
-	noteWayfireIPC = "Wayfire: enable its `ipc` plugin (add `ipc` to `plugins` in wayfire.ini) and restart Divvy, so " +
-		"Divvy can bind its hotkeys; meanwhile bind `divvy --trigger` in wayfire.ini"
-	noteHyprland = "Hyprland: Divvy cannot reach its IPC, so bind each hotkey to its shortcut in hyprland.lua, e.g. " +
-		"`hl.bind(\"CTRL + D\", hl.dsp.global(\"app.divvy:price-check\"))` (`hyprctl globalshortcuts` lists them)"
+	noteGNOME = "GNOME has no layer-shell: the overlay cannot stay above the game; use X11/XWayland"
+	noteLayer = "Hotkeys, Esc and Ctrl+wheel reach Divvy through its Vulkan layer while Path of Exile 2 runs as a " +
+		"native Wayland window (`PROTON_ENABLE_WAYLAND=1 %command%` in Steam's launch options); otherwise bind " +
+		"`divvy --trigger` in your compositor"
 )
 
 func capabilities(probe platform.EnvProbe) platform.Capabilities {
@@ -29,37 +25,11 @@ func capabilities(probe platform.EnvProbe) platform.Capabilities {
 		OverlayAlwaysOnTop:  !gnome,
 		OverlayClickThrough: true,
 		PassiveHook:         false,
-		Notes:               []string{noteNoHook},
 	}
 	if gnome {
 		caps.Notes = append(caps.Notes, noteGNOME)
 	}
 	return caps
-}
-
-func hotkeySupport(portal, compositorBinds bool, probe platform.EnvProbe) (bool, []string) {
-	switch {
-	case compositorBinds && !probe.HasDesktop("hyprland"):
-		// sway and Wayfire: no portal, Divvy binds the keys over their IPC.
-		return true, nil
-	case probe.HasDesktop("wayfire"):
-		return false, []string{noteWayfireIPC}
-	case !portal:
-		return false, []string{noteNoPortal}
-	case probe.HasDesktop("hyprland"):
-		// Its portal ignores the suggested keys: Divvy binds them over Hyprland's IPC, else each
-		// shortcut is bound in the Hyprland config.
-		if compositorBinds {
-			return true, nil
-		}
-		return true, []string{noteHyprland}
-	case probe.HasDesktop("kde"), probe.IsGNOME():
-		// They bind the suggested keys once the user confirms them.
-		return true, nil
-	}
-	// sway, Wayfire, COSMIC, niri and labwc list a portal (often Hyprland's, for every wlroots
-	// desktop) that cannot deliver shortcuts there.
-	return false, []string{noteNoPortal}
 }
 
 func virtualKeyboardPlausible(probe platform.EnvProbe) bool {

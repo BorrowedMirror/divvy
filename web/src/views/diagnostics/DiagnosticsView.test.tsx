@@ -7,7 +7,7 @@ import type { Diagnostics_Serialize } from "@src/bindings";
 import { diagnostics } from "@test/fixtures";
 import { fail, renderWithProviders, setupIpc } from "@test/ipc";
 import { DiagnosticsView } from "@views/diagnostics/DiagnosticsView";
-import { buildReport, guidanceFor, platformAdviceFor } from "@views/diagnostics/report";
+import { CAPABILITY_KEYS, buildReport, guidanceFor, platformAdviceFor } from "@views/diagnostics/report";
 
 describe("DiagnosticsView", () => {
   test("renders facts, capability checklist, guidance and errors", async () => {
@@ -84,9 +84,15 @@ describe("guidance + report", () => {
     ).toEqual(["permission:input"]);
   });
 
-  test("platform advice: wayland, and gnome only when detected", () => {
+  test("platform advice: wayland while something is missing, and gnome only when detected", () => {
+    const everything = Object.fromEntries(CAPABILITY_KEYS.map((k) => [k, true]));
     const testCases: { name: string; have: Partial<Diagnostics_Serialize>; expected: string[] }[] = [
       { name: "WaylandNative", have: { backend: "wayland" }, expected: ["guidance.wayland"] },
+      {
+        name: "WaylandNativeWithNothingMissing",
+        have: { backend: "wayland", capabilities: { ...diagnostics().capabilities, ...everything } },
+        expected: [],
+      },
       { name: "X11NotGNOME", have: { backend: "x11" }, expected: [] },
       { name: "X11GNOME", have: { backend: "x11", gnome: true }, expected: ["guidance.gnome"] },
     ];

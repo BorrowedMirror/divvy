@@ -14,7 +14,9 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/core"
 	"github.com/BorrowedMirror/divvy/internal/data"
+	"github.com/BorrowedMirror/divvy/internal/ipc"
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/platform/platformtest"
 	"github.com/BorrowedMirror/divvy/internal/trade"
 )
 
@@ -85,6 +87,33 @@ func TestStateDroppedPositionIsSaved(t *testing.T) {
 	p, ok := again.droppedPosition()
 	assert.True(t, ok)
 	assert.Equal(t, point{-5, 7}, p)
+}
+
+func TestStateWaylandCardSpotIsSavedWithTheScreenPositionWhenDropped(t *testing.T) {
+	paths := config.Under(t.TempDir())
+	st, err := NewState(StateOptions{Paths: &paths, Settings: config.DefaultSettings(), Backend: platform.BackendWayland})
+	require.NoError(t, err)
+	_, _, ok := st.cardSpot()
+	assert.False(t, ok)
+	st.setDroppedPosition(point{-5, 7})
+	a, _, _ := newTestAppOn(t, st, platformtest.Options{})
+	st.setLayout(ipc.OverlayLayout{Cover: true})
+	require.NoError(t, a.dragLayer(ipc.DragStart, 100, 100))
+	require.NoError(t, a.dragLayer(ipc.DragMove, 150, 120))
+	moved, err := NewState(StateOptions{Paths: &paths, Settings: config.DefaultSettings()})
+	require.NoError(t, err)
+	_, _, ok = moved.cardSpot()
+	assert.False(t, ok, "saved only when dropped")
+
+	require.NoError(t, a.dragLayer(ipc.DragEnd, 160, 130.5))
+	again, err := NewState(StateOptions{Paths: &paths, Settings: config.DefaultSettings()})
+	require.NoError(t, err)
+	x, y, ok := again.cardSpot()
+	require.True(t, ok)
+	assert.Equal(t, [2]float64{60, 30.5}, [2]float64{x, y})
+	p, ok := again.droppedPosition()
+	require.True(t, ok)
+	assert.Equal(t, point{-5, 7}, p, "both positions share the file")
 }
 
 // Concurrent searches remember their filters without racing on the shared maps or the file;

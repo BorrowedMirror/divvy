@@ -299,7 +299,7 @@
   "guidance": {
     "accessibility": "macOS: 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Divvy를 허용하세요. 단축키와 아이템 복사에 필요합니다.",
     "screenRecording": "macOS: 시스템 설정 → 개인정보 보호 및 보안 → 화면 기록에서 Divvy를 허용해야 게임 창을 찾을 수 있습니다. 그런 다음 Divvy를 재시작하세요.",
-    "wayland": "Wayland 네이티브 모드: Hyprland, sway, Wayfire에서는 Divvy가 단축키를 직접 지정하고, KDE에서는 확인을 요청합니다. 다른 컴포지터에서는 divvy --trigger를 직접 지정하세요. 오버레이는 게임 창을 따라가지 않고 게임이 있는 모니터를 덮으며, 키 입력 전송을 사용하지 못할 수 있습니다. 컴포지터가 지원하면 X11/XWayland를 사용하세요.",
+    "wayland": "Wayland 네이티브 모드: Path of Exile 2가 네이티브 Wayland 창으로 실행되는 동안(PROTON_ENABLE_WAYLAND=1 %command%) Divvy의 Vulkan 레이어가 단축키, Esc, Ctrl+휠을 게임에서 전달합니다. 그렇지 않으면 divvy --trigger를 직접 지정하세요. 오버레이는 게임 창을 따라가지 않고 게임이 있는 모니터를 덮습니다. XWayland에서 실행되는 게임에는 X11 모드를 사용하세요.",
     "gnome": "GNOME은 Divvy에 필요한 Wayland 기능을 지원하지 않으므로 XWayland(X11)로 실행됩니다. 게임도 XWayland에서 실행하세요.",
     "generic": "누락된 권한: {{permission}}"
   },
@@ -360,11 +360,11 @@
     "wayland": {
       "degradedTitle": "Wayland 네이티브 모드에는 제한이 있습니다",
       "degradedBody": "Wayland는 앱을 서로 격리하므로 일부 기능이 다르게 작동합니다:",
-      "portal": "Hyprland, sway, Wayfire(ipc 플러그인 사용 시)에서는 게임에 포커스가 있는 동안에만 Divvy가 단축키를 직접 지정합니다. KDE와 GNOME은 GlobalShortcuts 포털을 통해 단축키를 확인하라는 요청을 표시합니다.",
+      "layer": "Path of Exile 2가 네이티브 Wayland 창으로 실행되는 동안(Steam 실행 옵션에 PROTON_ENABLE_WAYLAND=1 %command%) Divvy의 Vulkan 레이어가 게임에서 단축키를 가져옵니다.",
       "layerShell": "Wayland에서는 Divvy가 게임 창의 위치를 알 수 없으므로, 오버레이가 게임이 있는 모니터를 덮습니다.",
-      "noTracking": "Divvy는 게임으로 전송된 키를 감지할 수 없으므로, Esc는 오버레이에 포커스가 있을 때만 오버레이를 닫습니다(고정되지 않은 오버레이는 바로 포커스를 가져옵니다).",
+      "noTracking": "Divvy의 Vulkan 레이어가 없으면 Divvy는 게임으로 전송된 키를 감지할 수 없으므로, Esc는 오버레이에 포커스가 있을 때만 오버레이를 닫습니다(고정되지 않은 오버레이는 바로 포커스를 가져옵니다). Divvy의 Vulkan 레이어가 게임의 Esc를 전달하므로, 레이어가 있으면 Esc로 오버레이가 바로 닫힙니다.",
       "triggerTitle": "단축키가 작동하지 않는 경우",
-      "triggerBody": "다른 컴포지터에서는 divvy --trigger를 실행하는 키보드 단축키를 추가하세요. 실행 중인 Divvy에서 커서 아래 아이템의 시세를 확인합니다.",
+      "triggerBody": "모두 안 되면 divvy --trigger를 실행하는 키보드 단축키를 추가하세요. 실행 중인 Divvy에서 커서 아래 아이템의 시세를 확인합니다.",
       "pinnedHint": "--pinned를 추가하면 고정된 상태로 시세를 확인하고, divvy --settings는 설정을 엽니다.",
       "example": {
         "niri": "niri",

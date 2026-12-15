@@ -309,7 +309,7 @@
   "guidance": {
     "accessibility": "macOS: abre Ajustes del Sistema → Privacidad y seguridad → Accesibilidad y activa Divvy. Es necesario para los atajos y para copiar objetos.",
     "screenRecording": "macOS: abre Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y activa Divvy para que encuentre la ventana del juego. Después, reinicia Divvy.",
-    "wayland": "Modo Wayland nativo: Divvy asigna los atajos él mismo en Hyprland, sway y Wayfire, y KDE te pide confirmarlos; en otros compositores, asigna tú divvy --trigger. El overlay cubre el monitor del juego en lugar de seguir la ventana del juego, y la inyección de teclas puede no estar disponible. Usa X11/XWayland si tu compositor lo permite.",
+    "wayland": "Modo Wayland nativo: la capa Vulkan de Divvy transmite los atajos, Esc y Ctrl+rueda desde Path of Exile 2 mientras se ejecuta como ventana Wayland nativa (PROTON_ENABLE_WAYLAND=1 %command%); si no, asigna tú divvy --trigger. El overlay cubre el monitor del juego en lugar de seguir la ventana del juego. Para un juego en XWayland, usa el modo X11.",
     "gnome": "GNOME no admite las funciones de Wayland que necesita Divvy, así que allí se ejecuta mediante XWayland (X11). Ejecuta también el juego con XWayland.",
     "generic": "Falta el permiso: {{permission}}"
   },
@@ -370,11 +370,11 @@
     "wayland": {
       "degradedTitle": "El modo Wayland nativo tiene limitaciones",
       "degradedBody": "Wayland aísla las aplicaciones entre sí, así que algunas funciones se comportan de otra manera:",
-      "portal": "Divvy asigna sus atajos por sí mismo en Hyprland, sway y Wayfire (con su plugin ipc), solo mientras el juego tiene el foco; KDE y GNOME te piden confirmarlos a través del portal GlobalShortcuts.",
+      "layer": "La capa Vulkan de Divvy toma sus atajos de Path of Exile 2 mientras se ejecuta como ventana Wayland nativa (PROTON_ENABLE_WAYLAND=1 %command% en las opciones de lanzamiento de Steam).",
       "layerShell": "El overlay cubre el monitor en el que está el juego, ya que Wayland no permite que Divvy vea dónde está la ventana del juego.",
-      "noTracking": "Divvy no puede oír las teclas enviadas al juego, así que Esc cierra el overlay cuando este tiene el foco (un overlay sin fijar lo toma de inmediato).",
+      "noTracking": "Sin la capa Vulkan de Divvy, Divvy no puede oír las teclas enviadas al juego, así que Esc cierra el overlay cuando este tiene el foco (un overlay sin fijar lo toma de inmediato). La capa Vulkan de Divvy transmite Esc desde el juego, así que con ella Esc cierra el overlay al instante.",
       "triggerTitle": "Si los atajos no funcionan",
-      "triggerBody": "En otros compositores, añade un atajo de teclado que ejecute divvy --trigger: consulta el precio del objeto bajo el cursor en la instancia de Divvy en ejecución.",
+      "triggerBody": "Si nada de eso funciona, añade un atajo de teclado que ejecute divvy --trigger: consulta el precio del objeto bajo el cursor en la instancia de Divvy en ejecución.",
       "pinnedHint": "Añade --pinned para una consulta de precio fijada; divvy --settings abre los ajustes.",
       "example": {
         "niri": "niri",

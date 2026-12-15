@@ -40,6 +40,10 @@ func (p packager) linux(ctx context.Context) error {
 	}
 	s := sh{dir: p.root}
 
+	// Into layer/dist, which the binary embeds and installs Wayland-native.
+	if err := s.run(ctx, "bash", "layer/build.sh"); err != nil {
+		return err
+	}
 	bin := filepath.Join(work, binaryName)
 	if err := s.with("CGO_ENABLED=1").run(ctx, "go", "build", "-tags", "gtk3,production", "-trimpath",
 		"-ldflags", ldflags(p.version), "-o", bin, "./cmd/divvy"); err != nil {

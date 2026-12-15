@@ -154,6 +154,19 @@ func gameFocusScenario(t *testing.T, parts platform.Parts) {
 	events, err := parts.WindowTracker.Subscribe(t.Context())
 	require.NoError(t, err)
 
+	// Steam's Properties dialog for the game carries the game's title.
+	steam := gtkTestWindow(platform.GameWindowTitle)
+	gtkTestShowAs(steam, "steam")
+	waitFor(t, "Steam's dialog in tree", func() bool {
+		gtkTestIterate()
+		return strings.Contains(swaymsg(t, "get_tree"), `"app_id": "steam"`)
+	})
+	listed, err := openToplevels("", platform.GameWindowTitle)
+	require.NoError(t, err)
+	assert.Nil(t, listed.game(), "Steam's dialog is not the game")
+	listed.close()
+	gtkTestDestroy(steam)
+
 	game := gtkTestWindow(platform.GameWindowTitle)
 	gtkTestShow(game)
 	// Found on its output, focused as it opened.

@@ -32,6 +32,8 @@ Hover an item in game, press **Ctrl+D**, and Divvy copies the item text, parses 
 shows a price panel beside your cursor. **Ctrl+Alt+D** opens a pinned panel that does not auto-hide; **Ctrl+Space**
 opens the settings. All three can be rebound.
 
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
 > Divvy only reads what the game puts on the clipboard after the single, user-triggered copy keystroke. It never reads
 > game memory, never automates gameplay and never uses OCR.
 
@@ -79,9 +81,7 @@ Every other view, including diagnostics and setup on Windows, macOS and Linux, i
 - Price sources: official trade2 API (default), poe.ninja, poe2scout.
 - Header-driven rate limiting that respects GGG's `X-Rate-Limit-*` and `Retry-After` headers.
 - Settings window, tray icon, hotkey rebinding, league auto-detect, diagnostics page.
-- Hotkeys are only taken while the game window has focus, so the same keys keep working in other apps. Wayland-native,
-  the compositor holds them all the time, so they don't reach other apps, but Divvy only acts on them while the game or
-  one of its windows has focus.
+- Hotkeys are only taken while the game window has focus, so the same keys keep working in other apps.
 
 ## Requirements
 
@@ -112,69 +112,52 @@ CrossOver/Wine set `DIVVY_MACOS_COPY_MODIFIER=ctrl`.
 
 ### Linux
 AppImages and tar.gz archives of the binary (`divvy`, its desktop entry and icon, and the licence) are provided for
-x86_64 and aarch64. The archived binary uses the system's GTK3, WebKitGTK 4.1 and gtk-layer-shell, so install
-your distribution's runtime packages for them first. Only the AppImage installs updates itself.
+x86_64 and aarch64. The archived binary uses the system's GTK3, WebKitGTK 4.1 and gtk-layer-shell, so install your
+distribution's runtime packages for them first. Only the AppImage installs updates itself.
 
-Divvy picks a backend at start-up: the **Settings → Platform** override, else `DIVVY_BACKEND`, else auto-detection.
-Auto-detection chooses X11 whenever `DISPLAY` is set (XWayland running, GNOME included), Wayland-native when only
-`WAYLAND_DISPLAY` / `XDG_SESSION_TYPE=wayland` is present, and X11 otherwise. `GDK_BACKEND` is set to match before GTK
-starts.
+Divvy follows the game: Wayland-native while Path of Exile 2 runs as a native Wayland window, X11 mode while it runs on
+X11 or XWayland. Its Vulkan layer tells Divvy which when the game starts, and Divvy restarts in the other mode if it
+needs to (once neither a price panel nor the settings are open) and starts in that mode from then on. Before it has seen
+the game, it runs in X11 mode whenever `DISPLAY` is set, and Wayland-native otherwise. On GNOME it stays in X11 mode. It
+keeps the game's mode in `game-backend` in its cache folder; delete that file to forget it. Set **Settings → Platform**
+or `DIVVY_BACKEND=x11|wayland` to choose a mode yourself.
 
-| Session | Support |
+| Mode | Support |
 | --- | --- |
-| **X11** | Full support. |
-| **Wayland + XWayland** (`DISPLAY` set; default on KDE, sway, Hyprland with XWayland enabled) | Full support: Divvy runs through XWayland (`GDK_BACKEND=x11`). PoE2 under Proton/Wine also runs through XWayland. |
-| **GNOME** (Wayland or X11) | **X11/XWayland by default.** GNOME does not implement `wlr-layer-shell`, so a forced Wayland-native overlay cannot stay above the game. |
-| **Wayland-native** (no XWayland, or `DIVVY_BACKEND=wayland`) | Degraded: overlay anchored to the output via layer-shell (no game-window tracking; the panel covers the whole output, dimmed unless pinned; where the compositor supports `wlr-foreign-toplevel-management`, the panel, settings and ready notice open on the game's monitor, and the panel closes when the game takes focus back); hotkeys bound by Divvy where the compositor allows it, else compositor shortcuts to `divvy --trigger` (see **Hotkeys by compositor** below); keystroke injection via the virtual-keyboard protocol (wlroots compositors) or `ydotool` (needs `ydotoold`); no passive input hook. |
+| **X11** (X11, or XWayland on KDE, sway, Hyprland and others) | Full support, for games on X11 or XWayland (Proton's default). |
+| **GNOME** | X11 mode only: GNOME has no `wlr-layer-shell`, so a Wayland-native overlay cannot stay above the game. |
+| **Wayland-native** | For games that run as native Wayland windows. The panel covers the game's monitor, as Wayland doesn't let Divvy see the game window. Hotkeys from Divvy's Vulkan layer, below; keystrokes through the virtual-keyboard protocol (wlroots compositors) or `ydotool`. |
 
-**Wayfire.** Wayfire lets a focused fullscreen game cover XWayland windows whatever they ask, so a pinned panel drops
-behind the game when you click back into it. Keep it on top with a rule in the `[window-rules]` section of
-`wayfire.ini` (the `window-rules` plugin must be enabled):
+**Vulkan layer.** Wayland-native, the hotkeys come from Divvy's Vulkan layer, on any compositor. Divvy installs
+`libdivvy_layer.so` and its manifest in `~/.local/share/vulkan/implicit_layer.d/` on start; it loads only into Path of
+Exile 2, and tells Divvy whether the game runs as a Wayland or an X11 window. It passes Divvy's hotkeys, Esc and
+Ctrl+wheel from the game to Divvy over a local socket, and tells it the game's size and where the pointer is. For
+Wayland-native, the game must run as a native Wayland window: under Proton, set `PROTON_ENABLE_WAYLAND=1 %command%` in
+Steam's launch options. `DIVVY_LAYER_DISABLE=1` keeps it out.
+
+**Wayfire.** A focused fullscreen game covers XWayland windows, so in X11 mode keep the pinned panel on top with a rule
+in `[window-rules]` (the `window-rules` plugin must be enabled):
 
 ```ini
 divvy_panel = on created if (app_id is "Divvy" | app_id is "divvy") & title is "Divvy price check" then set always_on_top
 ```
 
-Wayland-native on Wayfire, enable two more plugins in `[core]` `plugins`: `ipc`, so Divvy can bind its hotkeys, and
-`foreign-toplevel`, so it can follow the game window. The latter lists only windows opened after it loads, so restart
-the game after enabling it.
+Wayland-native, also enable the `foreign-toplevel` plugin, so Divvy can follow the game (restart the game after enabling
+it).
 
-**Hotkeys by compositor.** In X11 mode (XWayland), Divvy grabs its hotkeys through X11 on every compositor, and they
-work while the game, itself an XWayland window, has focus. Wayland-native, it depends on the compositor:
+**Compositor shortcuts.** If the layer isn't loaded into the game, bind shortcuts that run Divvy's command line. Each
+presses that hotkey in the running Divvy and exits.
 
-| Compositor | Wayland-native hotkeys |
+| Hotkey | Command |
 | --- | --- |
-| Hyprland 0.57 and later | Divvy binds them over Hyprland's IPC. |
-| sway | Divvy binds them over sway's IPC. |
-| Wayfire | Divvy binds them over Wayfire's IPC, once its `ipc` plugin is enabled. |
-| KDE Plasma | Through the GlobalShortcuts portal, which asks you to confirm them. Divvy installs `~/.local/share/applications/app.divvy.desktop`, which the portal identifies it by. |
-| GNOME | Not supported Wayland-native (no layer-shell): use X11 mode, the default. |
-| niri, COSMIC, labwc, river and others | Not bound by Divvy: add compositor shortcuts that run `divvy --trigger`, as below. |
+| Price check | `divvy --trigger` |
+| Pinned price check | `divvy --trigger --pinned` |
+| Settings | `divvy --settings` |
 
-Where Divvy binds the keys over IPC, they are held only while the game or a Divvy window has focus, so other
-applications get them otherwise, and they are removed when Divvy quits. There is nothing to add to the compositor's
-config, and changing a hotkey in Divvy's settings rebinds it. Diagnostics shows which applies.
-
-**Compositor shortcut fallback.** Where Divvy cannot bind the keys, bind compositor shortcuts to Divvy's command line.
-Each command presses that hotkey in the already running instance (Divvy allows only one instance per user), so pressing
-it again closes what it opened, and exits.
-
-| Hotkey | `divvy` on `PATH` | AppImage by path |
-| --- | --- | --- |
-| Price check | `divvy --trigger` | `/home/you/Applications/divvy.AppImage --trigger` |
-| Pinned price check | `divvy --trigger --pinned` | `/home/you/Applications/divvy.AppImage --trigger --pinned` |
-| Settings | `divvy --settings` | `/home/you/Applications/divvy.AppImage --settings` |
-
-A package (the AUR's `divvy`, `divvy-bin` or `divvy-git`) puts `divvy` on `PATH`, and so does copying the binary from
-the release's tar.gz into a directory on it. The AppImage takes the same arguments, so it can go on `PATH` too: move it
-to, say, `~/.local/bin/divvy` and make it executable. The updater replaces the AppImage in place, so either name keeps
-working after updates. Otherwise give its absolute path, since some compositors neither expand `~` nor search
-`~/.local/bin`, and rename the download once to a name without the version so your shortcuts don't name an old one.
-
-Each run of the AppImage mounts it before it hands the hotkey over, even while Divvy is already running from it: on one
-desktop a press took about 80 ms through the AppImage and about 20 ms through the binary from a package or the tar.gz.
-`pkill -USR2 divvy` (price check) and `pkill -USR1 divvy` (pinned) signal the running instance without starting
-another, however Divvy was installed.
+Packages (the AUR's `divvy`, `divvy-bin` or `divvy-git`) and the tar.gz put `divvy` on `PATH`. For the AppImage, give
+its absolute path, or move it to `~/.local/bin/divvy`; it updates in place, so either keeps working. Binding the
+binary is quicker than the AppImage, which mounts itself on every run. `pkill -USR2 divvy` (price check) and
+`pkill -USR1 divvy` (pinned) signal the running Divvy without starting another.
 
 ## Configuration
 
@@ -198,6 +181,7 @@ appended to the User-Agent.
 | `DIVVY_CONFIG_DIR` | Put everything under one root (portable mode, tests): `<root>/config/settings.toml`, `<root>/cache`, `<root>/logs`. |
 | `DIVVY_BACKEND` | Force the platform backend: `x11` (or `xwayland`), `wayland`; also `windows`, `macos`, `fake`. Case-insensitive; unknown values are ignored; the Settings → Platform override wins. |
 | `DIVVY_LOG` | Log level: `debug`, `info` (default), `warn` or `error` (`trace` counts as `debug`). |
+| `DIVVY_LAYER_DISABLE` | Linux, in the game's environment (Steam launch options): `1` keeps Divvy's Vulkan layer out of the game. |
 | `DIVVY_MACOS_COPY_MODIFIER` | macOS only. Copy-chord modifier: `cmd` (default, native client) or `ctrl` (CrossOver/Wine). |
 
 Development and test-only variables:
@@ -209,6 +193,7 @@ Development and test-only variables:
 | `DIVVY_TEST_HOOK_TOKEN` | test-hook builds | When set, every hook connection must send `auth <token>` first. |
 | `DIVVY_TRADE_BASE_URL` | test-hook builds | Trade API base URL, no trailing slash (default `https://www.pathofexile.com`); its host is also allowed for *open on trade*. Release builds ignore it. |
 | `DIVVY_NINJA_BASE_URL`, `DIVVY_SCOUT_BASE_URL` | test-hook builds | poe.ninja and poe2scout base URLs (defaults `https://poe.ninja`, `https://poe2scout.com`). Release builds ignore them. |
+| `DIVVY_LAYER_SOCKET` | Divvy's Vulkan layer | Abstract socket name the layer dials instead of `divvy-layer-<uid>` (its end-to-end tests). |
 | `DIVVY_CORPUS_DIR` | `e2e/cmd/fake-game` | Corpus directory for `--corpus-id` (same as `--corpus-dir`). |
 | `DIVVY_E2E_*` | e2e tests | Binary paths, how the price check is triggered, where logs are kept; listed in `e2e/doc.go`. |
 | `SKIP_BUILD`, `E2E_DISPLAY`, `E2E_XWAYLAND` | `e2e/scripts` | Reuse the built binaries; the Xvfb display (default `:99`); run the clients on XWayland under sway. |

@@ -81,6 +81,7 @@ type State struct {
 	errors       []string
 	filters      filterMemory
 	lastPosition *point // where the user last dropped the card, for `Position: Last`
+	positionsMu  sync.Mutex
 	drag         *dragOrigin
 	box          cardBox
 	// spot is where the card was last dragged to in a Wayland-native covering window (CSS px);
@@ -128,8 +129,10 @@ func NewState(opts StateOptions) (*State, error) {
 		gate:         &flowGate{debounce: flowGateDebounce},
 	}
 	if p := opts.Paths; p != nil {
-		if pos, ok := loadPosition(filepath.Join(p.CacheDir, positionFile)); ok {
-			st.lastPosition = &pos
+		saved := loadPositions(filepath.Join(p.CacheDir, positionFile))
+		st.lastPosition = saved.screen
+		if saved.wayland != nil {
+			st.spot, st.spotMoved = *saved.wayland, true
 		}
 		st.filters = loadFilterMemory(filepath.Join(p.CacheDir, filterMemoryFile))
 	}
@@ -175,6 +178,9 @@ func (s *State) capabilitiesWithNotes() platform.Capabilities {
 	// Problems the hotkey host found after registration.
 	if s.platform != nil && s.platform.Hotkeys != nil {
 		caps.Notes = append(caps.Notes, s.platform.Hotkeys.Notes()...)
+		if l, ok := s.platform.Hotkeys.(platform.LiveCapabilities); ok {
+			caps = l.LiveCapabilities(caps)
+		}
 	}
 	return caps
 }
@@ -402,10 +408,23 @@ func (s *State) setDroppedPosition(p point) {
 	s.mu.Lock()
 	s.lastPosition = &p
 	s.mu.Unlock()
+	s.savePositions()
+}
+
+func (s *State) savePositions() {
 	if s.paths == nil {
 		return
 	}
-	if err := savePosition(filepath.Join(s.paths.CacheDir, positionFile), p); err != nil {
+	// Held from the snapshot to the write, so an older snapshot is never written last.
+	s.positionsMu.Lock()
+	defer s.positionsMu.Unlock()
+	s.mu.Lock()
+	p := panelPositions{screen: s.lastPosition}
+	if s.spotMoved {
+		p.wayland = &[2]float64{s.spot[0], s.spot[1]}
+	}
+	s.mu.Unlock()
+	if err := savePositions(filepath.Join(s.paths.CacheDir, positionFile), p); err != nil {
 		s.RecordError("save panel position", err)
 	}
 }

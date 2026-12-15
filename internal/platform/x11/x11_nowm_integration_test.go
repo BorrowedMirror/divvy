@@ -356,3 +356,31 @@ func TestX11WithoutExtensions(t *testing.T) {
 	assert.False(t, hookStarted.Load())
 	require.ErrorContains(t, newSimulator(display).ensureReady(), "lacks the XTEST extension")
 }
+
+func TestX11SteamsDialogTitledLikeTheGameIsNotTheGame(t *testing.T) {
+	requirePrivateServer(t)
+	display, _ := privateXserver(t, false)
+	x, err := connect(display, nil)
+	require.NoError(t, err)
+	t.Cleanup(x.close)
+
+	steam := createWindow(t, x, x.root, 0, 0, 400, 300)
+	setProperty8(t, x, steam, x.atoms.netWMName, x.atoms.utf8String, platform.GameWindowTitle)
+	setProperty8(t, x, steam, xproto.AtomWmClass, xproto.AtomString, "steamwebhelper\x00steam\x00")
+	mapWindow(t, x, steam)
+	_, ok := x.findGame()
+	assert.False(t, ok)
+	setProperty8(t, x, steam, xproto.AtomWmClass, xproto.AtomString, "steam\x00")
+	_, ok = x.findGame()
+	assert.True(t, ok, "WM_CLASS without its class half names no class")
+	assert.Empty(t, x.windowClass(xproto.Window(0x7fffffff)), "a window that is gone has no class")
+	setProperty8(t, x, steam, xproto.AtomWmClass, xproto.AtomString, "steamwebhelper\x00steam\x00")
+
+	game := createWindow(t, x, x.root, 0, 0, 640, 480)
+	setProperty8(t, x, game, x.atoms.netWMName, x.atoms.utf8String, platform.GameWindowTitle)
+	setProperty8(t, x, game, xproto.AtomWmClass, xproto.AtomString, "steam_app_2694490\x00steam_app_2694490\x00")
+	mapWindow(t, x, game)
+	found, ok := x.findGame()
+	assert.True(t, ok)
+	assert.Equal(t, game, found)
+}

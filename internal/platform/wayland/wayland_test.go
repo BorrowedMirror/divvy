@@ -118,20 +118,18 @@ func TestNewWiresShortcutsYdotoolAndWLClipboard(t *testing.T) {
 	bin := fakeCommands(t, "ydotool", "wl-paste", "wl-copy")
 	data := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", data)
-	t.Setenv("APPIMAGE", "/opt/Divvy.AppImage")
-	t.Setenv("SWAYSOCK", "")
 
-	opts := Options{Probe: platform.EnvProbe{OS: "linux", WaylandDisplay: "x", Desktop: "sway"}, AppID: "app.divvy", AppName: "Divvy", display: "divvy-no-such-display"}
+	opts := Options{Probe: platform.EnvProbe{OS: "linux", WaylandDisplay: "x", Desktop: "sway"}, LayerHotkeys: true, display: "divvy-no-such-display"}
 	parts, err := New(opts)
 	require.NoError(t, err)
 
 	shortcuts, ok := parts.HotkeyHost.(*Shortcuts)
 	require.True(t, ok, "%T", parts.HotkeyHost)
-	assert.Equal(t, "app.divvy", shortcuts.appID)
-	assert.Nil(t, shortcuts.keys, "no sway socket to bind keys through")
-	entry, err := os.ReadFile(filepath.Join(data, "applications", "app.divvy.desktop"))
-	require.NoError(t, err)
-	assert.Contains(t, string(entry), "Exec=\"/opt/Divvy.AppImage\"")
+	keys, ok := shortcuts.keys.(*layerKeys)
+	require.True(t, ok, "%T", shortcuts.keys)
+	assert.Same(t, keys, parts.InputListener, "the layer is the passive hook too")
+	assert.True(t, parts.Capabilities.PassiveHook)
+	assert.Contains(t, parts.Capabilities.Notes, noteLayer)
 
 	clip, ok := parts.Clipboard.(*wlClipboard)
 	require.True(t, ok, "%T", parts.Clipboard)
@@ -145,11 +143,20 @@ func TestNewWiresShortcutsYdotoolAndWLClipboard(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "key 29:1 46:1 46:0 29:0\n", string(args))
 
-	// A desktop entry that cannot be written leaves the portal to fail later, not New.
+	// A layer that cannot be installed does not fail New.
 	file := filepath.Join(t.TempDir(), "file")
 	require.NoError(t, os.WriteFile(file, nil, 0o600))
 	t.Setenv("XDG_DATA_HOME", file)
 	parts, err = New(opts)
 	require.NoError(t, err)
 	assert.IsType(t, &Shortcuts{}, parts.HotkeyHost)
+}
+
+func TestNewNotesAMissingWLClipboard(t *testing.T) {
+	fakeCommands(t, "ydotool")
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	parts, err := New(Options{Probe: platform.EnvProbe{OS: "linux", WaylandDisplay: "x", Desktop: "sway"}, LayerHotkeys: true, display: "divvy-no-such-display"})
+	require.NoError(t, err)
+	assert.Nil(t, parts.Clipboard)
+	assert.True(t, slices.ContainsFunc(parts.Capabilities.Notes, func(n string) bool { return strings.Contains(n, "wl-clipboard") }))
 }

@@ -28,6 +28,17 @@ static void divvy_test_show(GtkWindow *w) {
 	gtk_widget_show_all(GTK_WIDGET(w));
 }
 
+// GTK names a window's Wayland app_id after the program when it creates the toplevel.
+static void divvy_test_show_as(GtkWindow *w, const char *app_id) {
+	char *prgname = g_strdup(g_get_prgname());
+	g_set_prgname(app_id);
+	divvy_test_show(w);
+	g_set_prgname(prgname);
+	g_free(prgname);
+}
+
+static void divvy_test_destroy(GtkWindow *w) { gtk_widget_destroy(GTK_WIDGET(w)); }
+
 static guint divvy_test_last_keyval;
 static guint divvy_test_last_state;
 
@@ -67,6 +78,15 @@ func gtkTestWindow(title string) unsafe.Pointer {
 }
 
 func gtkTestIterate() { C.divvy_test_iterate() }
+
+// gtkTestShowAs shows a window with the Wayland app_id appID.
+func gtkTestShowAs(w unsafe.Pointer, appID string) {
+	a := C.CString(appID)
+	defer C.free(unsafe.Pointer(a))
+	C.divvy_test_show_as((*C.GtkWindow)(w), a)
+}
+
+func gtkTestDestroy(w unsafe.Pointer) { C.divvy_test_destroy((*C.GtkWindow)(w)) }
 
 // gtkTestShow realises and shows a window the way Wails' show does.
 func gtkTestShow(w unsafe.Pointer) { C.divvy_test_show((*C.GtkWindow)(w)) }

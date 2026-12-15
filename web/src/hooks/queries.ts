@@ -34,8 +34,17 @@ export function useLeagues() {
   });
 }
 
+/** Diagnostics, re-read when the window shows and every 2 s while it is shown: Wayland-native,
+ * what Divvy's Vulkan layer provides comes and goes with the game. */
 export function useDiagnostics() {
-  return useQuery({ queryKey: keys.diagnostics, queryFn: () => commands.getDiagnostics() });
+  return useQuery({
+    queryKey: keys.diagnostics,
+    queryFn: () => commands.getDiagnostics(),
+    refetchInterval: permissionPollInterval,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: "always",
+    staleTime: 0,
+  });
 }
 
 export function useQueryPrice() {

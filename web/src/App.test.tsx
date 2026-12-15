@@ -166,3 +166,21 @@ describe("settings as a game overlay", () => {
     expect(callsOf(calls, "close_settings")).toHaveLength(0);
   });
 });
+
+test("passes a window hotkey pressed in a Divvy window on to the backend", async () => {
+  const calls = setupIpc();
+  render(<App />);
+  await waitFor(() => expect(callsOf(calls, "get_settings").length).toBeGreaterThan(0));
+  await flush();
+  const press = (init: KeyboardEventInit) => {
+    const e = new KeyboardEvent("keydown", { code: "KeyD", ctrlKey: true, cancelable: true, ...init });
+    window.dispatchEvent(e);
+    return e;
+  };
+  await waitFor(() => expect(press({}).defaultPrevented).toBe(true));
+  expect(callsOf(calls, "press_window_hotkey").at(-1)?.args).toEqual({ action: "price_check" });
+  const before = callsOf(calls, "press_window_hotkey").length;
+  expect(press({ repeat: true }).defaultPrevented).toBe(false);
+  expect(press({ code: "KeyQ" }).defaultPrevented).toBe(false);
+  expect(callsOf(calls, "press_window_hotkey")).toHaveLength(before);
+});
