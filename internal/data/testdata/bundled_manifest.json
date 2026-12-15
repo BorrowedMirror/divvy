@@ -8,7 +8,7 @@
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
     "sha256": "[sha256]",
-    "records": 9210
+    "records": 9256
   },
   "bases": {
     "file": "bases.json.zst",
@@ -18,7 +18,7 @@
       "https://repoe-fork.github.io/poe2/item_classes.min.json"
     ],
     "sha256": "[sha256]",
-    "records": 3513
+    "records": 3528
   },
   "uniques": {
     "file": "uniques.json.zst",
@@ -26,7 +26,7 @@
       "https://www.pathofexile.com/api/trade2/data/items"
     ],
     "sha256": "[sha256]",
-    "records": 825
+    "records": 826
   },
   "statics": {
     "file": "statics.json.zst",
