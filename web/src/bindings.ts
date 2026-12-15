@@ -226,8 +226,8 @@ export type Capabilities_Deserialize = Capabilities;
 
 /**
  * ChatCommand is a chat command sent with one hotkey: Enter, the text, and (with Send)
- * Enter again. `&&` chains several lines in one key press; `@last` and `@area` are filled
- * from the game log. A document that has a chat command must set all its fields.
+ * Enter again. `@last` and `@area` are filled from the game log. A document that has a chat
+ * command must set all its fields.
  */
 export type ChatCommand = ChatCommand_Serialize | ChatCommand_Deserialize;
 export type ChatCommand_Serialize = {

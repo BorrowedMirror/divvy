@@ -22,18 +22,16 @@ func assertSteps(t *testing.T, got []macroStep, err error, want ...macroStep) {
 	}
 }
 
-func TestChatPlaceholdersAndChaining(t *testing.T) {
+func TestChatPlaceholders(t *testing.T) {
 	enter, ctrlA := key("Enter"), key("KeyA", platform.Ctrl)
 	known := chatContext{last: "Buyer", area: "Felled Hideout"}
-	assert.Equal(t, []string{"@last ty", "/kick @last"}, chatLines(" @last ty&& /kick @last &&"))
 	last, area := chatPlaceholders("/hideout @last")
 	assert.True(t, last)
 	assert.False(t, area)
 
-	// Known whisper: a leading @last whispers, elsewhere it is the bare name. All but the last
-	// line are sent even without send.
+	// Known whisper: a leading @last whispers, elsewhere it is the bare name. && is plain text.
 	steps, err := chatSteps("@last ty @last&&/kick @last", false, known)
-	assertSteps(t, steps, err, enter, ctrlA, pasteStep("@Buyer ty Buyer"), enter, enter, ctrlA, pasteStep("/kick Buyer"))
+	assertSteps(t, steps, err, enter, ctrlA, pasteStep("@Buyer ty Buyer&&/kick Buyer"))
 	steps, err = chatSteps("Now in @area", true, known)
 	assertSteps(t, steps, err, enter, ctrlA, pasteStep("Now in Felled Hideout"), enter)
 
@@ -56,7 +54,7 @@ func TestChatStashAndWheelSteps(t *testing.T) {
 	assertSteps(t, steps, err, enter, ctrlA, pasteStep("/hideout"), enter)
 	steps, err = chatSteps("hi", false, none)
 	assertSteps(t, steps, err, enter, ctrlA, pasteStep("hi"))
-	steps, err = chatSteps(" && ", true, none)
+	steps, err = chatSteps("  ", true, none)
 	assertSteps(t, steps, err)
 	assertSteps(t, stashSteps(`"Rarity: Rare"`), nil,
 		key("KeyF", platform.Ctrl), key("KeyA", platform.Ctrl), pasteStep(`"Rarity: Rare"`), enter)

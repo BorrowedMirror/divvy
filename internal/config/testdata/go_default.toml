@@ -29,7 +29,15 @@ modifiers = []
 
 [[chat.commands]]
 send = true
-text = '@last ty&&/kick @last'
+text = '@last ty'
+
+[chat.commands.chord]
+key = ''
+modifiers = []
+
+[[chat.commands]]
+send = true
+text = '/kick @last'
 
 [chat.commands.chord]
 key = ''

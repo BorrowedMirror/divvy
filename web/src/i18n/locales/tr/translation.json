@@ -456,7 +456,6 @@
     "placeholders": "Yer tutucular",
     "placeholderLast": "En son fısıldadığınız veya size fısıldayan oyuncu.",
     "placeholderArea": "Bulunduğunuz bölge.",
-    "placeholderChain": "Tek tuşla birden fazla satır gönderir, ör. {{example}}",
     "gameLog": "Oyun günlük dosyası (Client.txt)",
     "gameLogAuto": "Otomatik bul",
     "gameLogFound": "{{path}} okunuyor",

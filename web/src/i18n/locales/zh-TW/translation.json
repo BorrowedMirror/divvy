@@ -445,7 +445,6 @@
     "placeholders": "預留位置",
     "placeholderLast": "你最後密語的玩家，或最後密語你的玩家。",
     "placeholderArea": "你目前所在的區域。",
-    "placeholderChain": "按一次鍵送出多行，例如 {{example}}",
     "gameLog": "遊戲記錄檔 (Client.txt)",
     "gameLogAuto": "自動尋找",
     "gameLogFound": "正在讀取 {{path}}",

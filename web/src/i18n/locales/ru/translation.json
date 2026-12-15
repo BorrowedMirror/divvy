@@ -478,7 +478,6 @@
     "placeholders": "Подстановки",
     "placeholderLast": "Последний игрок, которому вы шептали или который шептал вам.",
     "placeholderArea": "Ваша текущая локация.",
-    "placeholderChain": "Отправляет несколько строк одним нажатием, например {{example}}",
     "gameLog": "Файл журнала игры (Client.txt)",
     "gameLogAuto": "Найти автоматически",
     "gameLogFound": "Чтение {{path}}",
