@@ -456,7 +456,6 @@
     "placeholders": "Platzhalter",
     "placeholderLast": "Der letzte Spieler, dem du geflüstert hast oder der dir geflüstert hat.",
     "placeholderArea": "Dein aktuelles Gebiet.",
-    "placeholderChain": "Sendet mehrere Zeilen mit einem Tastendruck, z. B. {{example}}",
     "gameLog": "Spiel-Logdatei (Client.txt)",
     "gameLogAuto": "Automatisch finden",
     "gameLogFound": "Liest {{path}}",

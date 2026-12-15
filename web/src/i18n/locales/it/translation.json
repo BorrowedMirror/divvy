@@ -467,7 +467,6 @@
     "placeholders": "Segnaposto",
     "placeholderLast": "L'ultimo giocatore a cui hai sussurrato o che ti ha sussurrato.",
     "placeholderArea": "La tua area attuale.",
-    "placeholderChain": "Invia più righe con un solo tasto, ad es. {{example}}",
     "gameLog": "File di log del gioco (Client.txt)",
     "gameLogAuto": "Trova automaticamente",
     "gameLogFound": "Lettura di {{path}}",

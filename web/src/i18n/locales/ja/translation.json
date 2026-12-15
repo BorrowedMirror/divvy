@@ -445,7 +445,6 @@
     "placeholders": "プレースホルダー",
     "placeholderLast": "最後にウィスパーした、またはウィスパーしてきたプレイヤー。",
     "placeholderArea": "現在のエリア。",
-    "placeholderChain": "1 回のキー操作で複数行を送信します。例: {{example}}",
     "gameLog": "ゲームのログファイル (Client.txt)",
     "gameLogAuto": "自動で検出",
     "gameLogFound": "{{path}} を読み込み中",

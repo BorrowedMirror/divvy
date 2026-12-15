@@ -478,7 +478,6 @@
     "placeholders": "Підстановки",
     "placeholderLast": "Останній гравець, якому ви шепотіли або який шепотів вам.",
     "placeholderArea": "Ваша поточна локація.",
-    "placeholderChain": "Надсилає кілька рядків одним натисканням, наприклад {{example}}",
     "gameLog": "Файл журналу гри (Client.txt)",
     "gameLogAuto": "Знайти автоматично",
     "gameLogFound": "Читання {{path}}",

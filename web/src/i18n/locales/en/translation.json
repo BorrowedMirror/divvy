@@ -456,7 +456,6 @@
     "placeholders": "Placeholders",
     "placeholderLast": "The last player you whispered or who whispered you.",
     "placeholderArea": "Your current area.",
-    "placeholderChain": "Sends several lines with one key press, e.g. {{example}}",
     "gameLog": "Game log file (Client.txt)",
     "gameLogAuto": "Find automatically",
     "gameLogFound": "Reading {{path}}",

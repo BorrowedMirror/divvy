@@ -445,7 +445,6 @@
     "placeholders": "ตัวแทนข้อความ",
     "placeholderLast": "ผู้เล่นล่าสุดที่คุณกระซิบหรือที่กระซิบหาคุณ",
     "placeholderArea": "พื้นที่ปัจจุบันของคุณ",
-    "placeholderChain": "ส่งหลายบรรทัดด้วยการกดปุ่มเดียว เช่น {{example}}",
     "gameLog": "ไฟล์บันทึกของเกม (Client.txt)",
     "gameLogAuto": "ค้นหาอัตโนมัติ",
     "gameLogFound": "กำลังอ่าน {{path}}",

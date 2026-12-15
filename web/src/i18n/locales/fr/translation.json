@@ -467,7 +467,6 @@
     "placeholders": "Variables",
     "placeholderLast": "Le dernier joueur à qui vous avez chuchoté ou qui vous a chuchoté.",
     "placeholderArea": "Votre zone actuelle.",
-    "placeholderChain": "Envoie plusieurs lignes en une seule touche, par ex. {{example}}",
     "gameLog": "Fichier journal du jeu (Client.txt)",
     "gameLogAuto": "Trouver automatiquement",
     "gameLogFound": "Lecture de {{path}}",

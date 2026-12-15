@@ -445,7 +445,6 @@
     "placeholders": "자리 표시자",
     "placeholderLast": "마지막으로 귓속말한 상대 또는 귓속말을 보낸 플레이어.",
     "placeholderArea": "현재 지역.",
-    "placeholderChain": "한 번의 키 입력으로 여러 줄을 보냅니다. 예: {{example}}",
     "gameLog": "게임 로그 파일 (Client.txt)",
     "gameLogAuto": "자동으로 찾기",
     "gameLogFound": "{{path}} 읽는 중",

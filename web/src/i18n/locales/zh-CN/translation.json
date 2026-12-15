@@ -445,7 +445,6 @@
     "placeholders": "占位符",
     "placeholderLast": "你最后私聊的玩家，或最后私聊你的玩家。",
     "placeholderArea": "你当前所在的区域。",
-    "placeholderChain": "按一次键发送多行，例如 {{example}}",
     "gameLog": "游戏日志文件 (Client.txt)",
     "gameLogAuto": "自动查找",
     "gameLogFound": "正在读取 {{path}}",

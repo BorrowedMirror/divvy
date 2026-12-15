@@ -478,7 +478,6 @@
     "placeholders": "Symbole zastępcze",
     "placeholderLast": "Ostatni gracz, do którego szeptałeś lub który szeptał do ciebie.",
     "placeholderArea": "Twój obecny obszar.",
-    "placeholderChain": "Wysyła kilka wierszy jednym naciśnięciem, np. {{example}}",
     "gameLog": "Plik dziennika gry (Client.txt)",
     "gameLogAuto": "Znajdź automatycznie",
     "gameLogFound": "Odczyt {{path}}",

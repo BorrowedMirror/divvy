@@ -548,8 +548,6 @@ function InGameTab({ s, update, errors }: TabProps) {
           <dd className="text-muted">{t("ingame.placeholderLast")}</dd>
           <dt className="font-mono text-accent">@area</dt>
           <dd className="text-muted">{t("ingame.placeholderArea")}</dd>
-          <dt className="font-mono text-accent">&amp;&amp;</dt>
-          <dd className="text-muted">{t("ingame.placeholderChain", { example: "@last ty&&/kick @last" })}</dd>
         </dl>
         <div className="divide-y divide-line rounded-lg border border-line bg-surface">
           {s.chat.commands.map((c, i) => (

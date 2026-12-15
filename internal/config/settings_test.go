@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -232,6 +233,10 @@ func TestEarlierDefaultFileLoadsAsDefaults(t *testing.T) {
 	want := DefaultSettings()
 	// Files keep the placement they were written with; only new files get the newer default.
 	want.Overlay.Results = ResultsBelow
+	// Chat commands too, so the old chained default is now one line of plain text.
+	want.Chat.Commands = slices.Concat(want.Chat.Commands[:3],
+		[]ChatCommand{{Chord: platform.UnboundChord(), Text: "@last ty&&/kick @last", Send: true}},
+		want.Chat.Commands[5:])
 	assertSettings(t, s, want)
 }
 
@@ -320,7 +325,8 @@ const defaultSettingsJSON = `{"version":2,` +
 	`{"chord":{"modifiers":[],"key":"F5"},"text":"/hideout","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/kingsmarch","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/exit","send":true},` +
-	`{"chord":{"modifiers":[],"key":""},"text":"@last ty&&/kick @last","send":true},` +
+	`{"chord":{"modifiers":[],"key":""},"text":"@last ty","send":true},` +
+	`{"chord":{"modifiers":[],"key":""},"text":"/kick @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/invite @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/tradewith @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/hideout @last","send":true}],"game_log":""},` +

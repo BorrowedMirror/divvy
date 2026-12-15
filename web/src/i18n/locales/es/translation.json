@@ -467,7 +467,6 @@
     "placeholders": "Marcadores",
     "placeholderLast": "El último jugador al que susurraste o que te susurró.",
     "placeholderArea": "Tu zona actual.",
-    "placeholderChain": "Envía varias líneas con una sola pulsación, p. ej. {{example}}",
     "gameLog": "Archivo de registro del juego (Client.txt)",
     "gameLogAuto": "Buscar automáticamente",
     "gameLogFound": "Leyendo {{path}}",

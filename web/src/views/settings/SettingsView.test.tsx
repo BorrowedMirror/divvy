@@ -374,7 +374,6 @@ describe("SettingsView", () => {
     const { calls } = await mount({ find_game_log: (a) => (a?.configured === "" ? found : null) });
     await user.click(screen.getByRole("tab", { name: "In game" }));
     expect(screen.getByText("Your current area.")).toBeInTheDocument();
-    expect(screen.getByText(/@last ty&&\/kick @last/)).toBeInTheDocument();
     expect(await screen.findByText(`Reading ${found}`)).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "Game log file (Client.txt)" }), "/nope");
     expect(await screen.findByText(/No game log found/)).toBeInTheDocument();

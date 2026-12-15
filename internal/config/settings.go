@@ -187,8 +187,8 @@ const (
 )
 
 // ChatCommand is a chat command sent with one hotkey: Enter, the text, and (with Send)
-// Enter again. `&&` chains several lines in one key press; `@last` and `@area` are filled
-// from the game log. A document that has a chat command must set all its fields.
+// Enter again. `@last` and `@area` are filled from the game log. A document that has a chat
+// command must set all its fields.
 type ChatCommand struct {
 	Chord platform.Chord `json:"chord" koanf:"chord"`
 	Text  string         `json:"text" koanf:"text"`
@@ -333,7 +333,8 @@ func DefaultSettings() Settings {
 				cmd(platform.NewChord("F5"), "/hideout"),
 				cmd(platform.UnboundChord(), "/kingsmarch"),
 				cmd(platform.UnboundChord(), "/exit"),
-				cmd(platform.UnboundChord(), "@last ty&&/kick @last"),
+				cmd(platform.UnboundChord(), "@last ty"),
+				cmd(platform.UnboundChord(), "/kick @last"),
 				cmd(platform.UnboundChord(), "/invite @last"),
 				cmd(platform.UnboundChord(), "/tradewith @last"),
 				cmd(platform.UnboundChord(), "/hideout @last"),
