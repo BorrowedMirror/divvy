@@ -6,8 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Renovate updates the tag and its commit together; the archive is the commit's.
-headers_tag=vulkan-sdk-1.4.363.0
-headers_commit=6802bb4733b63ed5efd3adb308a6c885ef180ea1
+headers_tag=vulkan-sdk-1.4.370.0
+headers_commit=ca4ece43971296ea761ab4d80425b2bdc142db71
 out=target/layer
 headers=target/vulkan-headers/$headers_tag-${headers_commit:0:12}
 
