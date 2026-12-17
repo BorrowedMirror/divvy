@@ -42,6 +42,9 @@ linters:
     - gochecknoinits
     - gosec
   settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
     gosec:
       excludes:
         - G104 # duplicate of errcheck
