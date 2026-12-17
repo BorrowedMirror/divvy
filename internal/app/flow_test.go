@@ -594,6 +594,32 @@ func TestSettingsCoverTheGameWhenTracked(t *testing.T) {
 
 // A window covering a fullscreen game is fullscreen too: the window manager keeps an ordinary
 // window out of the space panels reserve (an exclusive waybar), which the game covers.
+func TestSettingsLeaveTheDimToThePanel(t *testing.T) {
+	item := corpusText(t, "gloves/rare-stocky-mitts")
+	for _, backend := range []platform.BackendKind{platform.BackendX11, platform.BackendWayland} {
+		t.Run(string(backend), func(t *testing.T) {
+			st := newTestState(t)
+			st.backend = backend
+			synctest.Test(t, func(t *testing.T) {
+				a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: game(), ItemText: item, AdvancedText: item})
+				lastJS := func() string { js := d.settings.scripts(); return js[len(js)-1] }
+				_, _, err := a.handleItemText(item, false)
+				require.NoError(t, err)
+
+				a.ShowSettings("settings")
+				assert.Contains(t, lastJS(), "dataset.dimmed = '1'")
+
+				a.hideOverlay()
+				assert.Contains(t, lastJS(), "dataset.dimmed = '0'", "the panel closed under the settings")
+				a.hideSettings()
+
+				a.ShowSettings("settings")
+				assert.Contains(t, lastJS(), "dataset.dimmed = '0'", "no panel")
+			})
+		})
+	}
+}
+
 func TestSettingsOverTheGameFollowItsFullscreenState(t *testing.T) {
 	fullscreen := game()
 	fullscreen.Fullscreen = true

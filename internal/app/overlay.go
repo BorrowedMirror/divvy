@@ -174,6 +174,26 @@ func (f *Flow) cardRegion(x, y, width, height float64) {
 func (f *Flow) setLayout(layout ipc.OverlayLayout) {
 	f.st.setLayout(layout)
 	f.emit(ipc.EventOverlayLayout, layout)
+	f.updatePanelDimmed()
+}
+
+func (f *Flow) updatePanelDimmed() {
+	l := f.st.layout()
+	on := f.st.overlayVisible.Load() && l.Cover && !l.Clear
+	// Settings over the game leave out their own dim while the panel's backdrop dims it, or the
+	// two would stack.
+	if f.st.panelDimmed.Swap(on) == on || !f.d.Settings().IsVisible() {
+		return
+	}
+	f.d.Settings().ExecJS(settingsDimmedJS(on))
+}
+
+func settingsDimmedJS(dimmed bool) string {
+	flag := "0"
+	if dimmed {
+		flag = "1"
+	}
+	return "document.documentElement.dataset.dimmed = '" + flag + "'"
 }
 
 func (f *Flow) layoutOverlay(w Window, card point) {
@@ -261,6 +281,7 @@ func (f *Flow) showOverlay() {
 		st.RecordError("overlay raise", err)
 	}
 	st.overlayVisible.Store(true)
+	f.updatePanelDimmed()
 	seq := st.showSeq.Add(1)
 	f.startFocusGuard(seq, gameID)
 	f.reassertCardPosition(seq)
@@ -273,6 +294,7 @@ func (f *Flow) hideOverlay() {
 	hadFocus := w.IsFocused()
 	// Hidden before the game gets focus back, or the focus guard re-shows the panel.
 	f.st.overlayVisible.Store(false)
+	f.updatePanelDimmed()
 	w.Hide()
 	if hadFocus {
 		f.d.RefocusGame(f.gameID())
