@@ -25,6 +25,7 @@ func preInit(kind platform.BackendKind) error {
 	// WebKitGTK would otherwise take over SIGUSR1 for its garbage collector, crashing the app on
 	// the first `pkill -USR1 divvy`.
 	platform.MoveJSCSignal()
+	platform.KeepWebKitCompositing()
 	// X11 for X11/XWayland (window positions are global there), Wayland for Wayland-native.
 	if err := platform.SetGDKBackend(kind); err != nil {
 		return fmt.Errorf("GDK backend: %w", err)
