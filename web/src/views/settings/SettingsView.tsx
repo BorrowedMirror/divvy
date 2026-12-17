@@ -1018,7 +1018,7 @@ function OverlayTab({ s, update, errors }: TabProps) {
             onValueChange={(v) => setOverlay({ opacity: (v as number) / 100 })}
             className="flex items-center gap-3"
           >
-            <Slider.Control className="flex h-5 flex-1 cursor-pointer touch-none items-center select-none">
+            <Slider.Control className="flex h-5 flex-1 cursor-pointer touch-none items-center">
               <Slider.Track className="h-1 w-full rounded-full bg-surface-3">
                 <Slider.Indicator className="rounded-full bg-accent-fill" />
                 <Slider.Thumb

@@ -189,7 +189,7 @@ export function OverlayView() {
       >
         <div ref={contentRef} className="flex flex-col gap-3">
           <header
-            className="flex cursor-grab items-start gap-2 select-none active:cursor-grabbing"
+            className="flex cursor-grab items-start gap-2 active:cursor-grabbing"
             title={t("overlay.dragHint")}
             data-testid="drag-handle"
             {...dragHandlers}
