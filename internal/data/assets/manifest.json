@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T04:43:26.198165544Z",
-  "game_version": "1.0.0.4.3",
+  "generated_at": "2026-12-17T07:57:53.979132584Z",
+  "game_version": "1.0.0.5",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
@@ -17,7 +17,7 @@
       "https://repoe-fork.github.io/poe2/base_items.min.json",
       "https://repoe-fork.github.io/poe2/item_classes.min.json"
     ],
-    "sha256": "9fde66fd91a990984ac7ee89430f701227cd80c9dcccc82ed1f832705685c2a4",
+    "sha256": "28bf5c7e208bca54e0c33f8f82cb331e705708c0ee76b6f4061842548a3e0fb0",
     "records": 3534
   },
   "uniques": {
