@@ -9,10 +9,9 @@ import (
 //go:generate go run golang.org/x/sys/windows/mkwinsyscall -output zsyscall_windows.go user32_windows.go
 
 // user32 calls that golang.org/x/sys/windows does not wrap. Window handles, hooks and timers
-// are plain values here; hook and timer callbacks are windows.NewCallback pointers. The //sys
-// lines are mkwinsyscall's input, not prose (hence the nolint).
+// are plain values here; hook and timer callbacks are windows.NewCallback pointers.
 //
-//nolint:gocritic
+//nolint:gocritic // the //sys lines are mkwinsyscall's input, not prose
 //sys	findWindow(className *uint16, windowName *uint16) (hwnd windows.HWND) = user32.FindWindowW
 //sys	getWindowText(hwnd windows.HWND, buf *uint16, size int32) (n int32) = user32.GetWindowTextW
 //sys	getWindowRect(hwnd windows.HWND, rect *windows.Rect) (err error) = user32.GetWindowRect
