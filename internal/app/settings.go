@@ -56,7 +56,8 @@ func (f *Flow) ShowSettings(route string) {
 	if overlay {
 		overlayFlag = "1"
 	}
-	w.ExecJS(fmt.Sprintf("document.documentElement.dataset.overlay = '%s'; window.location.hash = '#/%s'", overlayFlag, route))
+	w.ExecJS(fmt.Sprintf("document.documentElement.dataset.overlay = '%s'; %s; window.location.hash = '#/%s'",
+		overlayFlag, settingsDimmedJS(overlay && st.panelDimmed.Load()), route))
 	w.Show()
 	if !overlay {
 		w.Focus()

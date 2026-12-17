@@ -96,6 +96,7 @@ type State struct {
 	pinned          atomic.Bool
 	overlayVisible  atomic.Bool
 	settingsOverlay atomic.Bool // settings shown as an overlay covering the game window
+	panelDimmed     atomic.Bool // the panel's backdrop dims the game
 	cardMoved       atomic.Bool // the user dragged the card since it was last shown
 	resizingCard    atomic.Bool // the user is resizing the card by its grip
 	showSeq         atomic.Uint64

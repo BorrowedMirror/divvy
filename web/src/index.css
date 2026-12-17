@@ -320,6 +320,10 @@ html[data-overlay="0"] .k-shell {
   inset: 0;
   display: flex;
 }
+/* Over the price panel's dimmed backdrop, which already dims the game. */
+html[data-overlay="1"][data-dimmed="1"] .k-shell {
+  background: transparent;
+}
 html[data-overlay="0"] .k-card {
   position: relative;
   display: flex;
