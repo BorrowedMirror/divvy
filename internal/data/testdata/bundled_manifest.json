@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "generated_at": "[generated_at]",
-  "game_version": "1.0.0.5",
+  "game_version": "1.0.0.5.2",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
     "sha256": "[sha256]",
-    "records": 9367
+    "records": 9381
   },
   "bases": {
     "file": "bases.json.zst",
@@ -18,7 +18,7 @@
       "https://repoe-fork.github.io/poe2/item_classes.min.json"
     ],
     "sha256": "[sha256]",
-    "records": 3534
+    "records": 3535
   },
   "uniques": {
     "file": "uniques.json.zst",
