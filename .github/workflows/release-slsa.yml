@@ -145,6 +145,8 @@ jobs:
     environment: Release
     permissions:
       contents: write
+      issues: read
+      pull-requests: read
     outputs:
       checksums: ${{ steps.checksums.outputs.checksums }}
     steps:
@@ -195,20 +197,24 @@ jobs:
           echo "checksums=$(base64 -w0 SHA256SUMS.txt)" >> "$GITHUB_OUTPUT"
           mv SHA256SUMS.txt dist/
       # GitHub writes the notes from the merged pull requests since the previous release,
-      # grouped by their labels (.github/release.yml). cmd/release notes keeps the categories
-      # players read for in view, folds the rest into "Everything else", and appends the install
-      # and verify footer (.github/release-notes-footer.md).
+      # grouped by their labels (.github/release.yml). cmd/release notes adds each one's commit and
+      # closed issues, keeps the categories players read for in view, folds the rest into "Everything
+      # else", and appends the install and verify footer (.github/release-notes-footer.md).
       - name: Release notes
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
           VERSION: ${{ inputs.version }}
-        # bash with pipefail: a failed gh api prints the error's body, which would become the notes.
+        # bash with pipefail: a failed gh pr view would otherwise leave its pull request out.
         shell: bash
         run: |
-          gh api "repos/$REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body |
-            go run ./cmd/release notes -version "$VERSION" -tag "$TAG" -repository "$REPOSITORY" > "$RUNNER_TEMP/notes.md"
+          gh api "repos/$REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body > "$RUNNER_TEMP/generated.md"
+          sed -nE 's|^\* .* in https://.*/pull/([0-9]+)$|\1|p' "$RUNNER_TEMP/generated.md" | sort -un |
+            xargs -I{} gh pr view {} --repo "$REPOSITORY" --json number,mergeCommit,closingIssuesReferences |
+            jq -s . > "$RUNNER_TEMP/pulls.json"
+          go run ./cmd/release notes -version "$VERSION" -tag "$TAG" -repository "$REPOSITORY" \
+            -pulls "$RUNNER_TEMP/pulls.json" < "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
       # The BorrowedMirror Bot creates the release, so it is the release's author.
       - name: Mint a BorrowedMirror Bot token
