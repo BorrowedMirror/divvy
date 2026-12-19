@@ -142,7 +142,9 @@ before publishing the draft. Commits pushed straight to `master` without a pull 
 Revert through a pull request titled `revert: <the reverted title>`, not GitHub's `Revert "..."` title, which commitlint
 rejects; name the reverted commit in the body.
 
-The **Draft release** job runs GitHub's generated notes through `go run ./cmd/release notes`. It keeps the categories
+The **Draft release** job runs GitHub's generated notes through `go run ./cmd/release notes`. It rewrites each entry as
+`**scope:** subject (#PR) (commit), closes #issue by @author`, where the issues are those GitHub links to the pull
+request: a closing keyword such as `Fixes #123` in its description, or the Development sidebar. It keeps the categories
 players read for in view (Breaking changes, Features, Bug fixes, Performance, Translations and Reverts, the
 `highlightCategories` in `cmd/release/notes.go`) and folds the rest (documentation, refactoring, tests, build and CI,
 dependencies, other changes) into a collapsed **Everything else** section beneath them. New Contributors and the Full
@@ -153,7 +155,12 @@ release:
 
 ```sh
 gh api repos/BorrowedMirror/divvy/releases/generate-notes -f tag_name=v0.2.0 -f target_commitish=master \
-  --jq .body | go run ./cmd/release notes -version 0.2.0 -tag v0.2.0 -repository BorrowedMirror/divvy
+  --jq .body > /tmp/generated.md
+sed -nE 's|^\* .* in https://.*/pull/([0-9]+)$|\1|p' /tmp/generated.md | sort -un |
+  xargs -I{} gh pr view {} --repo BorrowedMirror/divvy --json number,mergeCommit,closingIssuesReferences |
+  jq -s . > /tmp/pulls.json
+go run ./cmd/release notes -version 0.2.0 -tag v0.2.0 -repository BorrowedMirror/divvy \
+  -pulls /tmp/pulls.json < /tmp/generated.md
 ```
 
 ## Secrets and variables

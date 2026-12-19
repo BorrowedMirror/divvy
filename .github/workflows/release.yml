@@ -67,6 +67,8 @@ jobs:
       attestations: write
       contents: write
       id-token: write
+      issues: read
+      pull-requests: read
     uses: $/.github/workflows/release-slsa.yml
     with:
       version: ${{ needs.version.outputs.version }}
