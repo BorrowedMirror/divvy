@@ -3,7 +3,7 @@ name: Data refresh
 # Regenerates the bundled game data (internal/data/assets) and opens a PR only when it changed.
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
