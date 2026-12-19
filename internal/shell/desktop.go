@@ -1,9 +1,16 @@
 package shell
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"os"
+	"os/exec"
+	"runtime"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 	"unsafe"
@@ -257,7 +264,52 @@ func (d *Desktop) MonitorAt(x, y float64) (app.Area, bool) {
 func (d *Desktop) Emit(event string, payload any) { d.shell.App.Event.Emit(event, payload) }
 
 // OpenURL opens url in the default browser.
-func (d *Desktop) OpenURL(url string) error { return d.shell.App.Browser.OpenURL(url) }
+func (d *Desktop) OpenURL(url string) error {
+	appDir := os.Getenv("APPDIR")
+	if runtime.GOOS != "linux" || appDir == "" {
+		return d.shell.App.Browser.OpenURL(url)
+	}
+	// Wails would pass on the AppImage's environment, whose LD_LIBRARY_PATH makes the system
+	// programs xdg-open runs load the bundled libraries and crash.
+	cmd := exec.CommandContext(context.Background(), "xdg-open", url) //nolint:gosec // url is a trade or lookup page internal/app has checked or built
+	cmd.Env = withoutAppDir(os.Environ(), appDir)
+	// A file, not a pipe: the browser inherits it and can outlive Divvy, and writing to a closed
+	// pipe would kill it.
+	stderr, tmpErr := os.CreateTemp("", "divvy-xdg-open-*")
+	if tmpErr == nil {
+		_ = os.Remove(stderr.Name())
+		cmd.Stderr = stderr
+	}
+	if err := cmd.Start(); err != nil {
+		_ = stderr.Close()
+		return err
+	}
+	go func() {
+		defer stderr.Close()
+		if err := cmd.Wait(); err != nil {
+			text, _ := io.ReadAll(io.NewSectionReader(stderr, 0, 4096))
+			if msg := strings.TrimSpace(string(text)); msg != "" {
+				err = fmt.Errorf("%w: %s", err, msg)
+			}
+			slog.Warn("open link", "err", err)
+		}
+	}()
+	return nil
+}
+
+// withoutAppDir drops the entries inside appDir from env's path lists, and the variables that
+// leaves empty.
+func withoutAppDir(env []string, appDir string) []string {
+	var out []string
+	for _, kv := range env {
+		name, value, _ := strings.Cut(kv, "=")
+		kept := slices.DeleteFunc(strings.Split(value, ":"), func(e string) bool { return strings.HasPrefix(e, appDir+"/") })
+		if len(kept) > 0 {
+			out = append(out, name+"="+strings.Join(kept, ":"))
+		}
+	}
+	return out
+}
 
 // ShowInactive shows w without taking keyboard focus. On Windows Wails' Show activates the
 // window even with WS_EX_NOACTIVATE, so it goes through the backend's no-activate ShowAt at
