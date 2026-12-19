@@ -35,7 +35,14 @@ func TestQueueStopsWhenItsContextEnds(t *testing.T) {
 		assert.Equal(t, 1, <-q.out)
 		cancel() // nobody reads 2: the forwarding goroutine must not stay blocked on it
 		synctest.Wait()
+		select {
+		case v, ok := <-q.out:
+			t.Fatalf("got %v, %v before the pushing side closed the queue", v, ok)
+		default:
+		}
+		q.push(3)
+		q.close()
 		_, ok := <-q.out
-		assert.False(t, ok, "out closed, pending value dropped")
+		assert.False(t, ok, "out closed, pending values dropped")
 	})
 }

@@ -19,8 +19,9 @@ type queue[T any] struct {
 
 func newQueue[T any](ctx context.Context) *queue[T] {
 	q := &queue[T]{ctx: ctx, wake: make(chan struct{}, 1), out: make(chan T)}
-	// run ends, and closes out, after [queue.close] once everything pushed was delivered, or as
-	// soon as ctx is done (the consumer is gone; what is pending is dropped).
+	// run ends, and closes out, after [queue.close] once everything pushed was delivered. When ctx
+	// is done the consumer is gone, so what is pending is dropped, but out still closes only after
+	// [queue.close]: by then the pushing thread has cleaned up.
 	go q.run()
 	return q
 }
@@ -60,6 +61,7 @@ func (q *queue[T]) run() {
 		select {
 		case <-q.wake:
 		case <-q.ctx.Done():
+			q.discard()
 			return
 		}
 		for {
@@ -74,9 +76,19 @@ func (q *queue[T]) run() {
 				select {
 				case q.out <- v:
 				case <-q.ctx.Done():
+					q.discard()
 					return
 				}
 			}
 		}
+	}
+}
+
+func (q *queue[T]) discard() {
+	for {
+		if _, closed := q.take(); closed {
+			return
+		}
+		<-q.wake
 	}
 }

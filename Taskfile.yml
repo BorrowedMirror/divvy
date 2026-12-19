@@ -231,7 +231,7 @@ tasks:
       # but it does not always report them on a pull request.
       - |
         status=0
-        for floor in app:98 autostart:90 bindgen:97 config:94 core:99 data:96 enum:95 gamelog:96 ipc:98 platform:91 shell:96 trade:99; do
+        for floor in app:98 autostart:90 bindgen:97 config:94 core:99 data:96 enum:95 gamelog:96 ipc:98 platform:95 shell:96 trade:99; do
           pkg=${floor%:*}
           cat {{.OUT}}/coverage/$pkg.out $(ls {{.OUT}}/coverage/$pkg-*.out 2>/dev/null) |
             awk -v pkg=$pkg -v min=${floor#*:} '

@@ -103,7 +103,7 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `pnpm --dir web test` / `coverage` / `lint` / `typecheck` | Vitest, biome, tsc |
 
 Coverage targets (Codecov status checks, `.codecov.yml`): core, trade >= 99% lines; app, ipc >= 98%; bindgen >= 97%;
-data, shell, gamelog >= 96%; enum >= 95%; config, web >= 94%; platform >= 85%; autostart >= 70%; patch coverage >= 80%.
+data, shell, gamelog >= 96%; enum, web >= 95%; config >= 94%; platform >= 93%; autostart >= 90%; patch coverage >= 80%.
 CI itself also fails below the per-package floors of `make coverage:check` (Linux) and the Vitest thresholds (`web/vite.config.ts`).
 Linux CI adds the test-hook, x11test and waylandtest runs to the unit profiles, and Windows and
 macOS CI the wintest and mactest runs; the e2e runs are reported under their own `e2e` flag.

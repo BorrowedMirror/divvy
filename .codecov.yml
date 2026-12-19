@@ -36,7 +36,7 @@ coverage:
         target: 94%
       platform:
         flags: [platform]
-        target: 85%
+        target: 93%
       app:
         flags: [app]
         target: 98%
@@ -57,10 +57,10 @@ coverage:
         target: 95%
       autostart:
         flags: [autostart]
-        target: 70%
+        target: 90%
       web:
         flags: [web]
-        target: 94%
+        target: 95%
 
 flag_management:
   default_rules:

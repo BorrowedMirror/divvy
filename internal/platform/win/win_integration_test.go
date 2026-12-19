@@ -260,13 +260,14 @@ func TestOverlayWindow(t *testing.T) {
 	}
 
 	require.NoError(t, o.Prepare())
-	prepared := wsExNoActivate | wsExToolWindow | wsExTopmost
+	prepared := wsExNoActivate | wsExToolWindow
 	assert.Equal(t, prepared, exStyle(hwnd)&prepared)
 
 	foreground := windows.GetForegroundWindow()
 	want := platform.Rect{X: 50, Y: 60, Width: 320, Height: 240}
 	require.NoError(t, o.ShowAt(want))
 	assert.True(t, visible())
+	assert.NotZero(t, exStyle(hwnd)&wsExTopmost)
 	var r windows.Rect
 	require.NoError(t, getWindowRect(hwnd, &r))
 	assert.Equal(t, want, rectFromLTRB(r.Left, r.Top, r.Right, r.Bottom))
