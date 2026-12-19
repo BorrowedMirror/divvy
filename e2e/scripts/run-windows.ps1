@@ -1,8 +1,8 @@
 # e2e on Windows: builds the web UI, the test-hook app and the fake game, then runs
 # `go test -tags e2e ./e2e/...` on the current desktop.
 #   pwsh e2e/scripts/run-windows.ps1 [-SkipBuild] [go test args...]      e.g. -run TestPriceCheck
-# The price check is triggered over the test hook (`trigger 0`); the app's SendInput Ctrl+C
-# then has to reach the focused fake game window. Knobs: the DIVVY_E2E_* variables in e2e/doc.go.
+# The price check is a real key press of the global hotkey (DIVVY_E2E_TRIGGER=native); the app's
+# SendInput Ctrl+C then has to reach the focused fake game window. Knobs: the DIVVY_E2E_* variables in e2e/doc.go.
 # Needs: go, pnpm.
 param(
   [switch]$SkipBuild,
@@ -24,7 +24,7 @@ try {
     }
   }
   $env:DIVVY_BACKEND = "windows"
-  if (-not $env:DIVVY_E2E_TRIGGER) { $env:DIVVY_E2E_TRIGGER = "hook" }
+  if (-not $env:DIVVY_E2E_TRIGGER) { $env:DIVVY_E2E_TRIGGER = "native" }
   go test -tags e2e -count=1 -v ./e2e/... @GoTestArgs
   exit $LASTEXITCODE
 } finally {

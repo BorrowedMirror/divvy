@@ -101,9 +101,9 @@ tasks:
       - go vet -tags '{{.TAGS}}' ./...
       - go vet -tags '{{.E2E_TAGS}}' ./...
       - 'GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...'
-      - 'GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet -tags testhook,e2e ./...'
+      - 'GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet -tags testhook,e2e,wintest ./...'
       - 'GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet -tags purego ./...'
-      - 'GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet -tags purego,testhook,e2e ./...'
+      - 'GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet -tags purego,testhook,e2e,mactest ./...'
 
   lint:
     desc: golangci-lint for this OS, Windows and macOS (purego).
@@ -116,7 +116,7 @@ tasks:
     cmds:
       - '{{.LINT}} run'
       - 'GOOS=windows GOARCH=amd64 CGO_ENABLED=0 {{.LINT}} run'
-      - 'GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 {{.LINT}} run --build-tags purego'
+      - 'GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 {{.LINT}} run --build-tags purego,mactest'
 
   actionlint:
     desc: actionlint (kjanat's fork, pinned in tools/go.mod) over the GitHub workflows.
@@ -223,6 +223,28 @@ tasks:
         -coverpkg=./internal/platform/wayland
         -coverprofile={{.OUT}}/coverage/platform-wailsproto.out ./internal/platform/wayland/wailsproto/
 
+  coverage:check:
+    desc: Fail if a package's merged Linux coverage is below its floor; run after coverage, coverage:x11 and coverage:wayland.
+    platforms: [linux]
+    cmds:
+      # What the Linux runs reach less a small margin. Codecov's targets (.codecov.yml) cover every OS,
+      # but it does not always report them on a pull request.
+      - |
+        status=0
+        for floor in app:98 autostart:90 bindgen:97 config:94 core:99 data:96 enum:95 gamelog:96 ipc:98 platform:91 shell:96 trade:99; do
+          pkg=${floor%:*}
+          cat {{.OUT}}/coverage/$pkg.out $(ls {{.OUT}}/coverage/$pkg-*.out 2>/dev/null) |
+            awk -v pkg=$pkg -v min=${floor#*:} '
+              $1 != "mode:" { n[$1] = $2; if ($3 > 0) hit[$1] = 1 }
+              END {
+                for (b in n) { total += n[b]; if (b in hit) covered += n[b] }
+                pct = total ? 100 * covered / total : 0
+                printf "%-10s %6.2f%% (floor %d%%)\n", pkg, pct, min
+                exit pct < min
+              }' || status=1
+        done
+        exit $status
+
   layer:
     desc: Build the Vulkan layer (layer/) into target/layer and layer/dist, which Divvy embeds (Linux).
     platforms: [linux]
@@ -234,6 +256,17 @@ tasks:
     platforms: [linux]
     cmds:
       - bash layer/build.sh test
+
+  coverage:native:
+    desc: The wintest or mactest suite (the native backend on the current desktop) with coverage; Windows and macOS.
+    platforms: [windows, darwin]
+    cmds:
+      - mkdir -p {{.OUT}}/coverage
+      - go build -o target/e2e/fake-game{{exeExt}} ./e2e/cmd/fake-game
+      - >-
+        go test -tags {{if eq OS "windows"}}wintest{{else}}mactest{{end}} -race -count=1 -covermode=atomic
+        -coverprofile={{.OUT}}/coverage/platform-native.out
+        ./internal/platform/{{if eq OS "windows"}}win{{else}}mac{{end}}/
 
   coverage:e2e:
     desc: This OS's e2e suite (X11 on Linux) against a coverage build of the test-hook app; profile in target/go/coverage/e2e-<x11|macos|windows>.out.

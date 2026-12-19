@@ -25,7 +25,8 @@ const (
 	nsEventModifierFlagCommand = 1 << 20
 
 	// kVK_ANSI_C / kVK_ANSI_V: the physical C and V keys.
-	kVKC, kVKV = 8, 9
+	kVKC, kVKV                  = 8, 9
+	kVKLeftArrow, kVKRightArrow = 0x7B, 0x7C
 
 	nsWindowStyleMask                    = 1 | 2 | 4 | 8 // titled, closable, miniaturizable, resizable
 	nsBackingStoreBuffered               = 2
@@ -148,6 +149,12 @@ func run(g *game, w, h uint32) error {
 					break
 				}
 				name := charCode(r)
+				switch code {
+				case kVKLeftArrow:
+					name = "ArrowLeft"
+				case kVKRightArrow:
+					name = "ArrowRight"
+				}
 				if name == "" {
 					name = fmt.Sprintf("Unidentified(NativeKeyCode(MacOS(%d)))", code)
 				}

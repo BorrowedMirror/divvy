@@ -281,6 +281,8 @@ func TestExchangeEntriesRejectMalformedJSON(t *testing.T) {
 		`{"a":1}`,
 		`{"a":{}`,
 		`{"a":{},`,
+		`[{}`,
+		`{1:{}}`,
 	} {
 		var e exchangeEntries
 		require.Error(t, json.Unmarshal([]byte(in), &e), in)

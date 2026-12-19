@@ -86,6 +86,8 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make licenses:check` | fails when a dependency's licence is outside the policy in `cmd/release/notices.go` |
 | `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` (one per Codecov flag), plus `internal/app` with `-tags testhook` and the `cmd/` tests (outside Codecov) on Linux |
 | `make coverage:x11` / `coverage:wayland` | the x11test (private Xvfb servers; needs Xvfb, openbox, xdotool, xclip) and waylandtest (headless sway; grim for the wailsproto check, vkcube and a GPU that can present for the Vulkan layer's tests) suites with coverage, into the same directory; run after `make coverage`, which clears it |
+| `make coverage:check` | fails if a package's Linux coverage is below its floor; run after `make coverage coverage:x11 coverage:wayland` |
+| `make coverage:native` | on Windows and macOS, the native backend's wintest or mactest suite with coverage: it opens the fake game, takes the focus and injects keys on the current desktop (macOS needs the Accessibility permission for the terminal); run after `make coverage` |
 | `make layer` / `layer:test` | builds the Vulkan layer (`layer/`, see [layer/README.md](layer/README.md)) into `target/layer` and `layer/dist`, which Divvy embeds; `layer:test` also runs its C unit tests. It needs a C compiler and the wayland-client headers, and downloads the pinned Vulkan headers on first use |
 | `make coverage:e2e` | the e2e suite of this OS (X11 on Linux) against a `-cover` build of the test-hook app, converted with `go tool covdata` to `target/go/coverage/e2e-<x11\|macos\|windows>.out` |
 | `make generate` | `go generate ./...` |
@@ -100,10 +102,11 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make fixtures:record` | `go run ./cmd/datarefresh fixtures`: re-records the trade fixtures in `internal/trade/testdata/fixtures` from the live API, 2 s between requests (`LEAGUE=`, `BASE_TYPE=`) |
 | `pnpm --dir web test` / `coverage` / `lint` / `typecheck` | Vitest, biome, tsc |
 
-Coverage targets (Codecov status checks, `.codecov.yml`): core, ipc >= 98% lines; trade >= 97%; bindgen >= 96%; data,
-app, enum >= 95%; shell, gamelog >= 94%; config >= 93%; platform >= 85%; autostart >= 70%; web >= 80%; patch coverage
->= 80%. Linux CI adds the test-hook, x11test and waylandtest runs to the unit profiles; the e2e runs are
-reported under their own `e2e` flag.
+Coverage targets (Codecov status checks, `.codecov.yml`): core, trade >= 99% lines; app, ipc >= 98%; bindgen >= 97%;
+data, shell, gamelog >= 96%; enum >= 95%; config, web >= 94%; platform >= 85%; autostart >= 70%; patch coverage >= 80%.
+CI itself also fails below the per-package floors of `make coverage:check` (Linux) and the Vitest thresholds (`web/vite.config.ts`).
+Linux CI adds the test-hook, x11test and waylandtest runs to the unit profiles, and Windows and
+macOS CI the wintest and mactest runs; the e2e runs are reported under their own `e2e` flag.
 
 Development builds (`go build`, `make run`, `make dev`) are Wails dev builds: the web inspector is available and
 `FRONTEND_DEVSERVER_URL` is honoured. Packages are built with the `production` tag. Packaging steps the `go` command

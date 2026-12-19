@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/BorrowedMirror/divvy/internal/app"
 )
@@ -76,6 +77,14 @@ func TestTrayMenu(t *testing.T) {
 	}
 	assert.Equal(t, []string{"Prix", "Réglages", "Diagnostic", "---", "Quitter"}, labels)
 	assert.Nil(t, menu.ItemAt(5))
+}
+
+func TestClosingTheSettingsWindowIsCancelled(t *testing.T) {
+	s := newTestShell(t)
+	reached := false
+	s.Settings.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { reached = true })
+	s.Settings.HandleWindowEvent(uint(events.Common.WindowClosing))
+	assert.False(t, reached, "a cancelled close runs no later hook, so Wails keeps the window")
 }
 
 func TestSetTrayLabelsWithoutATrayIsANoOp(t *testing.T) {

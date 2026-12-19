@@ -7,7 +7,7 @@
 version: "2"
 
 run:
-  build-tags: [gtk3, testhook, e2e]
+  build-tags: [gtk3, testhook, e2e, wintest]
 
 linters:
   default: standard

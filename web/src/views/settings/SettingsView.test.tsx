@@ -124,6 +124,23 @@ describe("SettingsView", () => {
     expect(screen.queryByText(/unsaved change/)).not.toBeInTheDocument();
   });
 
+  test("language select changes ui.language", async () => {
+    const user = userEvent.setup();
+    await mount();
+    await user.click(screen.getByRole("combobox", { name: "Language" }));
+    await user.click(await screen.findByRole("option", { name: "Deutsch" }));
+    expect(draft().ui.language).toBe("de");
+  });
+
+  test("ready notice switch toggles overlay.ready_notice", async () => {
+    const user = userEvent.setup();
+    await mount();
+    const before = draft().overlay.ready_notice;
+    await user.click(screen.getByRole("tab", { name: "Overlay" }));
+    await user.click(screen.getByRole("switch", { name: "Show a notice over the game when Divvy finds it" }));
+    expect(draft().overlay.ready_notice).toBe(!before);
+  });
+
   test("check for updates switch toggles ui.check_updates", async () => {
     const user = userEvent.setup();
     await mount();
@@ -319,6 +336,26 @@ describe("SettingsView", () => {
     expect(draft().waystone.flags).toEqual({});
   });
 
+  test("the dangers preset adds the usual dangers and keeps the player's own flags", async () => {
+    const user = userEvent.setup();
+    await mount({
+      waystone_mods: () => [],
+      get_settings: () =>
+        settings({
+          waystone: { flags: { "Area is haunted": "good", "Monsters fire # additional Projectiles": "good" } },
+        }),
+    });
+    await user.click(screen.getByRole("tab", { name: "Waystones" }));
+    await user.click(screen.getByRole("combobox", { name: "Preset" }));
+    await user.click(await screen.findByRole("option", { name: "Common dangers" }));
+    expect(draft().waystone.flags).toEqual({
+      "Area is haunted": "good",
+      "Players have -#% to all maximum Resistances": "danger",
+      "Players have #% less Recovery Rate of Life and Energy Shield": "danger",
+      "Monsters fire # additional Projectiles": "danger",
+    });
+  });
+
   test("results placement shows the overflow choice only when stacked", async () => {
     const user = userEvent.setup();
     await mount();
@@ -366,6 +403,26 @@ describe("SettingsView", () => {
     expect(draft().stash.ctrl_scroll_tabs).toBe(true);
     await user.click(screen.getByRole("button", { name: "Remove /kingsmarch" }));
     expect(draft().chat.commands).toHaveLength(1);
+  });
+
+  test("editing, binding and removing a stash search leaves the others alone", async () => {
+    const user = userEvent.setup();
+    const search = (text: string) => ({ chord: { modifiers: [], key: "" }, text });
+    await mount({
+      get_settings: () =>
+        settings({ stash: { ...settings().stash, searches: [search("rarity: rare"), search("ilvl: 82")] } }),
+    });
+    await user.click(screen.getByRole("tab", { name: "In game" }));
+    await user.type(screen.getByRole("textbox", { name: "Search 2" }), "!");
+    const hotkey = screen.getByRole("button", { name: /^Search 2 hotkey/ });
+    await user.click(hotkey);
+    fireEvent.keyDown(hotkey, { code: "F6" });
+    expect(draft().stash.searches).toEqual([
+      search("rarity: rare"),
+      { chord: { modifiers: [], key: "F6" }, text: "ilvl: 82!" },
+    ]);
+    await user.click(screen.getByRole("button", { name: "Remove rarity: rare" }));
+    expect(draft().stash.searches.map((s) => s.text)).toEqual(["ilvl: 82!"]);
   });
 
   test("in game tab explains placeholders and finds the game log", async () => {

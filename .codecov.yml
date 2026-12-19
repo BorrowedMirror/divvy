@@ -24,34 +24,34 @@ coverage:
       # autostart also hold Windows- and macOS-only files, measured only on those runners.
       core:
         flags: [core]
-        target: 98%
+        target: 99%
       data:
         flags: [data]
-        target: 95%
+        target: 96%
       trade:
         flags: [trade]
-        target: 97%
+        target: 99%
       config:
         flags: [config]
-        target: 93%
+        target: 94%
       platform:
         flags: [platform]
         target: 85%
       app:
         flags: [app]
-        target: 95%
+        target: 98%
       ipc:
         flags: [ipc]
         target: 98%
       shell:
         flags: [shell]
-        target: 94%
+        target: 96%
       gamelog:
         flags: [gamelog]
-        target: 94%
+        target: 96%
       bindgen:
         flags: [bindgen]
-        target: 96%
+        target: 97%
       enum:
         flags: [enum]
         target: 95%
@@ -60,7 +60,7 @@ coverage:
         target: 70%
       web:
         flags: [web]
-        target: 80%
+        target: 94%
 
 flag_management:
   default_rules:

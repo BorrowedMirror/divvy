@@ -506,13 +506,13 @@ type gameProcess struct {
 }
 
 // startGame starts the fake game serving the item text file and waits for READY.
-func startGame(t *testing.T, item string) *gameProcess {
+func startGame(t *testing.T, item string, args ...string) *gameProcess {
 	t.Helper()
 	bin := fakeGameBinary(t)
 	logPath := filepath.Join(artifacts, safeName(t.Name())+"-game.log")
 	logFile, err := os.Create(logPath)
 	require.NoError(t, err)
-	cmd := exec.CommandContext(t.Context(), bin, "--exit-after", "300", "--item", item)
+	cmd := exec.CommandContext(t.Context(), bin, append([]string{"--exit-after", "300", "--item", item}, args...)...)
 	cmd.WaitDelay = waitDelay
 	cmd.Stderr = logFile
 	out, err := cmd.StdoutPipe()
@@ -591,10 +591,10 @@ func (g *gameProcess) Stop() {
 // Triggering a price check
 // ---------------------------------------------------------------------------------------------
 
-// triggerMode is DIVVY_E2E_TRIGGER resolved: hook, xdotool or signal.
+// triggerMode is DIVVY_E2E_TRIGGER resolved: hook, xdotool, native or signal.
 func triggerMode() string {
 	switch m := os.Getenv("DIVVY_E2E_TRIGGER"); m {
-	case "hook", "xdotool", "signal":
+	case "hook", "xdotool", "native", "signal":
 		return m
 	}
 	if isX11() {
@@ -667,6 +667,10 @@ func triggerPriceCheck(t *testing.T, a *appProcess, pinned bool) {
 			chord = envOr("DIVVY_E2E_HOTKEY_PINNED", "ctrl+alt+d")
 		}
 		run(t, "xdotool key --clearmodifiers "+chord)
+	case "native":
+		// As for xdotool: the app takes its hotkeys once it sees the game focused.
+		time.Sleep(time.Second)
+		require.NoError(t, pressHotkey(pinned))
 	case "signal":
 		require.NoError(t, signalTrigger(a.Pid(), pinned))
 	default:

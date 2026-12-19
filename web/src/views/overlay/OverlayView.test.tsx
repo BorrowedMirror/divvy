@@ -119,6 +119,39 @@ describe("OverlayView", () => {
     expect(callsOf(calls, "open_settings_tab")[0]?.args).toEqual({ tab: "waystones" });
   });
 
+  test.each([
+    ["warn", { "Monsters have #% increased Life": "warn", "#% increased Pack Size in Map": "good" }],
+    ["good", { "#% increased Pack Size in Map": "good" }],
+    ["clear", {}],
+  ] as const)("a waystone without dangers gets a %s verdict", async (kind, flags) => {
+    const [mod] = parsedItem().modifiers;
+    if (!mod) throw new Error("fixture has mods");
+    const item = parsedItem({
+      class: { type: "waystone" },
+      category: "waystone",
+      modifiers: ["#% increased Pack Size in Map", "Monsters have #% increased Life"].map((template) => ({
+        ...mod,
+        text: template,
+        template,
+      })),
+    });
+    setupIpc({
+      get_overlay_snapshot: () => itemCopied({ item }),
+      get_settings: () => settings({ waystone: { flags } }),
+    });
+    renderWithProviders(<OverlayView />);
+    expect(await screen.findByTestId("waystone-verdict")).toHaveAttribute("data-kind", kind);
+  });
+
+  test("a unique is looked up by its own name", async () => {
+    const user = userEvent.setup();
+    const item = parsedItem({ rarity: "unique", name: "Headhunter" });
+    const calls = setupIpc({ get_overlay_snapshot: () => itemCopied({ item }), open_lookup: () => null });
+    renderWithProviders(<OverlayView />);
+    await user.click(within(await screen.findByTestId("item-links")).getByRole("button", { name: "Wiki" }));
+    expect(callsOf(calls, "open_lookup")[0]?.args).toEqual({ site: "wiki", name: "Headhunter" });
+  });
+
   test("dragging the header reports start, moves and end; the backend moves the card", async () => {
     const calls = setupIpc({
       get_overlay_snapshot: () => null,
@@ -384,6 +417,26 @@ describe("OverlayView", () => {
     expect(sent.stats[1]?.enabled).toBe(true);
     expect(sent.stats[0]?.min).toBe(80);
     expect(sent.status).toBe("any");
+  });
+
+  test("maximums and misc minimums typed in the panel reach the search", async () => {
+    const user = userEvent.setup();
+    const calls = await mountWithItem();
+    await screen.findByTestId("price-median");
+    const type = (name: string, value: string) => {
+      const box = screen.getByRole("textbox", { name });
+      fireEvent.change(box, { target: { value } });
+      fireEvent.blur(box);
+    };
+    type("Maximum for +85 to maximum Life", "120");
+    type("Minimum for Item level", "75");
+    type("Maximum for Item level", "82");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    await waitFor(() => expect(callsOf(calls, "query_price")).toHaveLength(2));
+    const sent = callsOf(calls, "query_price")[1]?.args?.filters as ReturnType<typeof filterSet>;
+    expect(sent.stats[0]?.max).toBe(120);
+    expect(sent.misc.item_level).toMatchObject({ min: 75, max: 82 });
   });
 
   test("widen control re-applies local rewiden to all stats", async () => {
