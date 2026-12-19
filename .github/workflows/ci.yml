@@ -205,6 +205,17 @@ jobs:
         run: |
           wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
           for t in coverage:x11 coverage:wayland; do "$wails" task "$t"; done
+      - name: Coverage floors
+        if: runner.os == 'Linux'
+        run: |
+          wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
+          "$wails" task coverage:check
+      # The native backends against the fake game on the runner's desktop.
+      - name: wintest or mactest + coverage
+        if: runner.os != 'Linux'
+        run: |
+          wails=$(CGO_ENABLED=0 go tool -modfile=tools/go.mod -n wails3)
+          "$wails" task coverage:native
       - name: Upload coverage (core)
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -343,6 +354,16 @@ jobs:
           files: target/go/coverage/platform-x11.out,target/go/coverage/platform-wayland.out,target/go/coverage/platform-wailsproto.out
           flags: platform
           name: platform-integration-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
+      - name: Upload coverage (platform, wintest or mactest)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/platform-native.out
+          flags: platform
+          name: platform-native-${{ matrix.os }}
           disable_search: true
           fail_ci_if_error: false
       # Only master saves, and only what it didn't restore exactly, so there is one cache per key.

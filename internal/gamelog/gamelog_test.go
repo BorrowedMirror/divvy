@@ -73,6 +73,15 @@ func TestFindsSteamLibraries(t *testing.T) {
 	assert.False(t, ok, "a missing configured log does not resolve")
 }
 
+func TestWindowsCandidates(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("the fixed install paths are Windows-only")
+	}
+	logs := candidates("")
+	assert.Contains(t, logs, `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt`)
+	assert.Contains(t, logs, `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`)
+}
+
 func TestResolvePrefersConfiguredAndNewestCandidate(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

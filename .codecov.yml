@@ -1,5 +1,6 @@
 # Codecov: one flag per internal Go package (target/go/coverage/<pkg>.out, uploaded by ci.yml; the
-# Linux integration suites and e2e.yml's X11 run add to them) plus web (web/coverage/lcov.info).
+# Linux integration suites add to platform's), web (web/coverage/lcov.info), and e2e for e2e.yml's
+# X11, Windows and macOS runs, whose profiles span every package the app links.
 codecov:
   require_ci_to_pass: true
   notify:
@@ -19,47 +20,47 @@ coverage:
       default:
         target: auto
         threshold: 1%
-      # Per flag: what the Linux unit, integration and e2e runs reach, less a small margin. platform
-      # and autostart also hold Windows- and macOS-only files, measured only on those runners.
+      # Per flag: what the Linux unit and integration runs reach, less a small margin. platform and
+      # autostart also hold Windows- and macOS-only files, measured only on those runners.
       core:
         flags: [core]
-        target: 98%
+        target: 99%
       data:
         flags: [data]
-        target: 95%
+        target: 96%
       trade:
         flags: [trade]
-        target: 97%
+        target: 99%
       config:
         flags: [config]
-        target: 93%
+        target: 94%
       platform:
         flags: [platform]
-        target: 85%
+        target: 93%
       app:
         flags: [app]
-        target: 95%
+        target: 98%
       ipc:
         flags: [ipc]
         target: 98%
       shell:
         flags: [shell]
-        target: 94%
+        target: 96%
       gamelog:
         flags: [gamelog]
-        target: 94%
+        target: 96%
       bindgen:
         flags: [bindgen]
-        target: 96%
+        target: 97%
       enum:
         flags: [enum]
         target: 95%
       autostart:
         flags: [autostart]
-        target: 70%
+        target: 90%
       web:
         flags: [web]
-        target: 80%
+        target: 95%
 
 flag_management:
   default_rules:

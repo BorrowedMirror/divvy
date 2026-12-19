@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
       reporter: ["text", "lcov", "json-summary"],
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/bindings.ts", "src/main.tsx", "src/test/**", "src/**/*.d.ts"],
-      thresholds: { lines: 80, statements: 80, functions: 80, branches: 70 },
+      thresholds: { lines: 97, statements: 97, functions: 96, branches: 93 },
     },
   },
 }));

@@ -5,8 +5,11 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
+	"runtime/coverage"
 	"strconv"
 	"time"
 
@@ -53,6 +56,15 @@ func startTestHook(ctx context.Context, s *shell.Shell, flow *app.Flow) {
 	if err != nil {
 		st.RecordError("test hook", err)
 		return
+	}
+	// Quitting on macOS ends in [NSApp terminate:], which exits the process without returning to
+	// main, so the Go runtime never writes a coverage build's counters.
+	if dir := os.Getenv("GOCOVERDIR"); dir != "" && runtime.GOOS == "darwin" {
+		s.App.OnShutdown(func() {
+			if err := coverage.WriteCountersDir(dir); err != nil {
+				slog.Warn("coverage counters not written", "error", err)
+			}
+		})
 	}
 	// So a harness can start the app on port 0 without racing for a free port.
 	if path := os.Getenv("DIVVY_TEST_HOOK_PORT_FILE"); path != "" {

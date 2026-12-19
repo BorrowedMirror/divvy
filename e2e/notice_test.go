@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 // TestReadyNotice checks the notice Divvy shows over the game window when it finds it: it
@@ -40,12 +39,7 @@ func TestReadyNotice(t *testing.T) {
 		step{
 			"LeavesKeyboardFocusWithGame",
 			func(t *testing.T) {
-				if !isX11() {
-					t.Skip("checked with xdotool on X11")
-				}
-				out, err := shell(t, "xdotool getactivewindow getwindowname").CombinedOutput()
-				require.NoError(t, err, "%s", out)
-				assert.Equal(t, "Path of Exile 2", strings.TrimSpace(string(out)))
+				assert.True(t, gameIsFrontApp(t, app, game))
 			},
 		},
 		step{

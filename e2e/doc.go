@@ -15,8 +15,9 @@
 //	DIVVY_E2E_APP          test-hook app binary (default target/go/divvy-e2e)
 //	DIVVY_E2E_FAKE_GAME    fake game binary (default target/e2e/fake-game)
 //	DIVVY_E2E_TRIGGER      how a price check is started: hook (`trigger` over the hook), xdotool
-//	                     (a real XTest key press of the global hotkey), signal (SIGUSR2/SIGUSR1),
-//	                     or auto (default: xdotool on X11, hook elsewhere)
+//	                     (a real XTest key press of the global hotkey), native (the same with
+//	                     the OS's own input injection on Windows and macOS), signal
+//	                     (SIGUSR2/SIGUSR1), or auto (default: xdotool on X11, hook elsewhere)
 //	DIVVY_E2E_FOCUS_CMD    `sh -c` command that focuses the fake game window before a trigger
 //	                     (default on X11: xdotool windowactivate)
 //	DIVVY_E2E_HOTKEY, DIVVY_E2E_HOTKEY_PINNED

@@ -35,6 +35,13 @@ test("overlay route marks the document transparent", async () => {
   await waitFor(() => expect(document.documentElement.dataset.route).toBe("overlay"));
 });
 
+test("notice route renders the ready notice", async () => {
+  setupIpc();
+  window.location.hash = "#/notice";
+  render(<App />);
+  expect(await screen.findByTestId("ready-notice")).toBeInTheDocument();
+});
+
 test("hashchange switches routes", async () => {
   setupIpc();
   render(<App />);

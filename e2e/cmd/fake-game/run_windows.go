@@ -239,6 +239,10 @@ func vkName(vk uintptr) string {
 		return "Tab"
 	case 0x08:
 		return "Backspace"
+	case 0x25:
+		return "ArrowLeft"
+	case 0x27:
+		return "ArrowRight"
 	}
 	return fmt.Sprintf("Unidentified(NativeKeyCode(Windows(%d)))", vk)
 }

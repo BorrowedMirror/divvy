@@ -330,11 +330,11 @@ func (s *appSession) Start(t *testing.T) *appProcess {
 	// The app lives until the session's test ends, not just the calling subtest.
 	cmd := exec.CommandContext(s.t.Context(), bin)
 	cmd.WaitDelay = waitDelay
+	a := &appProcess{port: port, token: token, cmd: cmd, exited: make(chan struct{}), log: logPath}
 	// Ask the app to quit when the test ends, so it exits through its shutdown path (and a
-	// coverage build writes its counters); WaitDelay kills it if it does not. Windows has no
-	// SIGINT, so it is killed at once there.
+	// coverage build writes its counters); WaitDelay kills it if it does not.
 	cmd.Cancel = func() error {
-		if cmd.Process.Signal(os.Interrupt) != nil {
+		if a.requestExit() != nil {
 			return cmd.Process.Kill()
 		}
 		return nil
@@ -353,14 +353,14 @@ func (s *appSession) Start(t *testing.T) *appProcess {
 	cmd.Stdout = logFile
 	cmd.Stderr = logFile
 	require.NoError(t, cmd.Start(), "starting %s", bin)
-	a := &appProcess{port: port, token: token, cmd: cmd, exited: make(chan struct{}), log: logPath}
 	go func() {
 		_ = cmd.Wait()
 		_ = logFile.Close()
 		close(a.exited)
 	}()
 	s.t.Cleanup(func() {
-		a.Kill()
+		// The session's context is done by now, so cmd.Cancel and WaitDelay end the app.
+		<-a.exited
 		if s.t.Failed() {
 			dumpLog(s.t, "app", logPath)
 		}
@@ -415,21 +415,13 @@ func (a *appProcess) Quit(t *testing.T) {
 	a.WaitExit(t, 10*time.Second)
 }
 
-// Kill stops the process if it is still running: SIGINT first, so it shuts down cleanly, then
-// SIGKILL after waitDelay.
-func (a *appProcess) Kill() {
-	if a.Exited() {
-		return
+func (a *appProcess) requestExit() error {
+	// Windows has no SIGINT to send.
+	if runtime.GOOS == "windows" {
+		_, err := a.command("quit", 2*time.Second)
+		return err
 	}
-	if a.cmd.Process.Signal(os.Interrupt) == nil {
-		select {
-		case <-a.exited:
-			return
-		case <-time.After(waitDelay):
-		}
-	}
-	_ = a.cmd.Process.Kill()
-	<-a.exited
+	return a.cmd.Process.Signal(os.Interrupt)
 }
 
 // Pid is the app's process id.
@@ -514,13 +506,13 @@ type gameProcess struct {
 }
 
 // startGame starts the fake game serving the item text file and waits for READY.
-func startGame(t *testing.T, item string) *gameProcess {
+func startGame(t *testing.T, item string, args ...string) *gameProcess {
 	t.Helper()
 	bin := fakeGameBinary(t)
 	logPath := filepath.Join(artifacts, safeName(t.Name())+"-game.log")
 	logFile, err := os.Create(logPath)
 	require.NoError(t, err)
-	cmd := exec.CommandContext(t.Context(), bin, "--exit-after", "300", "--item", item)
+	cmd := exec.CommandContext(t.Context(), bin, append([]string{"--exit-after", "300", "--item", item}, args...)...)
 	cmd.WaitDelay = waitDelay
 	cmd.Stderr = logFile
 	out, err := cmd.StdoutPipe()
@@ -599,10 +591,10 @@ func (g *gameProcess) Stop() {
 // Triggering a price check
 // ---------------------------------------------------------------------------------------------
 
-// triggerMode is DIVVY_E2E_TRIGGER resolved: hook, xdotool or signal.
+// triggerMode is DIVVY_E2E_TRIGGER resolved: hook, xdotool, native or signal.
 func triggerMode() string {
 	switch m := os.Getenv("DIVVY_E2E_TRIGGER"); m {
-	case "hook", "xdotool", "signal":
+	case "hook", "xdotool", "native", "signal":
 		return m
 	}
 	if isX11() {
@@ -675,6 +667,10 @@ func triggerPriceCheck(t *testing.T, a *appProcess, pinned bool) {
 			chord = envOr("DIVVY_E2E_HOTKEY_PINNED", "ctrl+alt+d")
 		}
 		run(t, "xdotool key --clearmodifiers "+chord)
+	case "native":
+		// As for xdotool: the app takes its hotkeys once it sees the game focused.
+		time.Sleep(time.Second)
+		require.NoError(t, pressHotkey(pinned))
 	case "signal":
 		require.NoError(t, signalTrigger(a.Pid(), pinned))
 	default:

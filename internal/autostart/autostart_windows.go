@@ -6,7 +6,8 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
+// A variable so the tests can use a key of their own.
+var runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 
 func set(enabled bool, path string) error {
 	if enabled {

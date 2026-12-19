@@ -239,6 +239,10 @@ func keysymName(ks, code uint32) string {
 		return "Tab"
 	case 0xff08:
 		return "Backspace"
+	case 0xff51:
+		return "ArrowLeft"
+	case 0xff53:
+		return "ArrowRight"
 	case 0xffe3:
 		return "ControlLeft"
 	case 0xffe4:
