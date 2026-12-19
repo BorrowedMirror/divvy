@@ -219,6 +219,12 @@ impl GameFiles {
         Ok(Self { dir, bundles, files, paths })
     }
 
+    /// The name of the bundle holding the file at `path`.
+    pub fn bundle_of(&self, path: &str) -> anyhow::Result<&str> {
+        let rec = self.files.get(&path_hash(path)).with_context(|| format!("{path} is not in the game index"))?;
+        Ok(self.bundles.get(rec.bundle).context("file points at a missing bundle")?)
+    }
+
     /// Every file path in the index.
     pub fn paths(&self) -> &[String] {
         &self.paths

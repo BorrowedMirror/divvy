@@ -39,6 +39,40 @@ jobs:
       - name: Refresh the game data
         # The next step runs the corpus tests and fails the job on errors.
         run: go run ./cmd/datarefresh refresh -check=false
+      # A failed translation refresh must not hold back the trade data, so these steps may fail
+      # and the last step reports it.
+      - name: Find the live game client version
+        id: client
+        continue-on-error: true
+        run: |
+          version="$(go run ./cmd/datarefresh client -version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # An exact hit needs no download or Rust build. A new version starts from the previous
+      # one's files and fetches only those whose ETag changed.
+      - name: Restore the game client files
+        id: client-cache
+        if: steps.client.outcome == 'success'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: target/data-cache/client
+          key: poe2-client-${{ steps.client.outputs.version }}-${{ hashFiles('tools/game-extract/**') }}
+          restore-keys: poe2-client-
+      - name: Download and extract the game client files
+        id: extract
+        if: steps.client.outcome == 'success' && steps.client-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: go run ./cmd/datarefresh client
+      - name: Save the game client files
+        if: steps.extract.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: target/data-cache/client
+          key: ${{ steps.client-cache.outputs.cache-primary-key }}
+      - name: Refresh the game translations
+        id: l10n
+        if: steps.extract.outcome == 'success' || steps.client-cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: go run ./cmd/datarefresh l10n target/data-cache/client/l10n-raw.json
       - name: Update the manifest golden
         # The golden pins record counts, so it moves with the data; the PR diff shows the change.
         run: go test ./internal/data -run TestBundledManifestGolden -update
@@ -66,9 +100,14 @@ jobs:
             build(data): refresh game data
 
             Scheduled `go run ./cmd/datarefresh refresh` picked up upstream changes to the
-            trade2 data endpoints or the game exports.
+            trade2 data endpoints, the game exports or the game client.
           title: "build(data): refresh game data"
           body: |
             Automated run of `go run ./cmd/datarefresh refresh` (workflow `${{ github.workflow }}`, run ${{ github.run_id }}).
 
             Review the manifest diff (`internal/data/assets/manifest.json`, and its golden `internal/data/testdata/bundled_manifest.json`) for unexpected schema or count changes before merging.
+      - name: Fail if the translations could not be refreshed
+        if: steps.client.outcome == 'failure' || steps.extract.outcome == 'failure' || steps.l10n.outcome == 'failure'
+        run: |
+          echo "::error::The game translations were not refreshed; see the failed step above."
+          exit 1
