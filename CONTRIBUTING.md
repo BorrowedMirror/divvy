@@ -87,7 +87,7 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make coverage` | `go test -race` with one coverage profile per internal package in `target/go/coverage/` (one per Codecov flag), plus `internal/app` with `-tags testhook` and the `cmd/` tests (outside Codecov) on Linux |
 | `make coverage:x11` / `coverage:wayland` | the x11test (private Xvfb servers; needs Xvfb, openbox, xdotool, xclip) and waylandtest (headless sway; grim for the wailsproto check, vkcube and a GPU that can present for the Vulkan layer's tests) suites with coverage, into the same directory; run after `make coverage`, which clears it |
 | `make layer` / `layer:test` | builds the Vulkan layer (`layer/`, see [layer/README.md](layer/README.md)) into `target/layer` and `layer/dist`, which Divvy embeds; `layer:test` also runs its C unit tests. It needs a C compiler and the wayland-client headers, and downloads the pinned Vulkan headers on first use |
-| `make coverage:e2e` | the X11 e2e suite against a `-cover` build of the test-hook app, converted with `go tool covdata` to `target/go/coverage/e2e-x11.out` |
+| `make coverage:e2e` | the e2e suite of this OS (X11 on Linux) against a `-cover` build of the test-hook app, converted with `go tool covdata` to `target/go/coverage/e2e-<x11\|macos\|windows>.out` |
 | `make generate` | `go generate ./...` |
 | `make package:windows` | cross-compiles `divvy.exe` (no cgo) with its icon, manifest and version info, then builds the per-user NSIS installer `target/go/divvy-<version>-windows-x64-setup.exe` and the update exe |
 | `make package:linux` | builds `target/go/divvy-<version>-linux-x86_64.AppImage` with `wails3 generate appimage` (downloads linuxdeploy on first use), and `divvy-<version>-linux-x86_64.tar.gz` of the binary |
@@ -102,7 +102,8 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 
 Coverage targets (Codecov status checks, `.codecov.yml`): core, ipc >= 98% lines; trade >= 97%; bindgen >= 96%; data,
 app, enum >= 95%; shell, gamelog >= 94%; config >= 93%; platform >= 85%; autostart >= 70%; web >= 80%; patch coverage
->= 80%. Linux CI adds the test-hook, x11test, waylandtest and X11 e2e runs to the unit profiles.
+>= 80%. Linux CI adds the test-hook, x11test and waylandtest runs to the unit profiles; the e2e runs are
+reported under their own `e2e` flag.
 
 Development builds (`go build`, `make run`, `make dev`) are Wails dev builds: the web inspector is available and
 `FRONTEND_DEVSERVER_URL` is honoured. Packages are built with the `production` tag. Packaging steps the `go` command

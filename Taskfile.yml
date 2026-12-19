@@ -236,21 +236,27 @@ tasks:
       - bash layer/build.sh test
 
   coverage:e2e:
-    desc: The X11 e2e suite against a coverage build of the test-hook app; profile in target/go/coverage/e2e-x11.out.
+    desc: This OS's e2e suite (X11 on Linux) against a coverage build of the test-hook app; profile in target/go/coverage/e2e-<x11|macos|windows>.out.
     deps: [web]
     vars:
-      COVDIR: '{{.OUT}}/coverage/e2e-x11'
+      SUITE: '{{if eq OS "linux"}}x11{{else if eq OS "darwin"}}macos{{else}}windows{{end}}'
+      COVDIR: '{{.OUT}}/coverage/e2e-{{.SUITE}}'
     cmds:
       - rm -rf {{.COVDIR}} && mkdir -p {{.COVDIR}}
-      # Without the main package in -coverpkg the binary writes no coverage data at all.
+      # Without the main package in -coverpkg the binary writes no coverage data at all. On macOS
+      # the app writes its own counters (cmd/divvy/testhook_on.go), which needs atomic mode.
       - >-
-        go build -tags '{{.TAGS}},testhook' -cover
+        go build -tags '{{if eq OS "linux"}}gtk3,{{end}}testhook' -cover -covermode=atomic
         -coverpkg=github.com/BorrowedMirror/divvy/cmd/divvy,github.com/BorrowedMirror/divvy/internal/...
-        -o {{.OUT}}/divvy-e2e ./cmd/divvy
-      - go build -o target/e2e/wl-keyboard ./e2e/cmd/wl-keyboard
-      - go build -o target/e2e/fake-game ./e2e/cmd/fake-game
-      - SKIP_BUILD=1 GOCOVERDIR="$PWD/{{.COVDIR}}" bash e2e/scripts/run-x11.sh {{if .RUN}}-run '{{.RUN}}'{{end}} {{.CLI_ARGS}}
-      - go tool covdata textfmt -i={{.COVDIR}} -o {{.OUT}}/coverage/e2e-x11.out
+        -o {{.OUT}}/divvy-e2e{{exeExt}} ./cmd/divvy
+      - cmd: go build -o target/e2e/wl-keyboard ./e2e/cmd/wl-keyboard
+        platforms: [linux]
+      - go build -o target/e2e/fake-game{{exeExt}} ./e2e/cmd/fake-game
+      - cmd: SKIP_BUILD=1 GOCOVERDIR="$PWD/{{.COVDIR}}" bash e2e/scripts/run-{{.SUITE}}.sh {{if .RUN}}-run '{{.RUN}}'{{end}} {{.CLI_ARGS}}
+        platforms: [linux, darwin]
+      - cmd: GOCOVERDIR="$PWD/{{.COVDIR}}" pwsh e2e/scripts/run-windows.ps1 -SkipBuild {{if .RUN}}-run '{{.RUN}}'{{end}} {{.CLI_ARGS}}
+        platforms: [windows]
+      - go tool covdata textfmt -i={{.COVDIR}} -o {{.OUT}}/coverage/e2e-{{.SUITE}}.out
 
   package:linux:
     desc: AppImage and tar.gz of the binary under target/go/ (production build).
