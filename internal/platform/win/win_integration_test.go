@@ -219,6 +219,8 @@ func TestCursorIsOnTheScreen(t *testing.T) {
 
 func testWindow(t *testing.T) (hwnd windows.HWND, destroy func()) {
 	t.Helper()
+	// Topmost from the start, as Wails creates the overlay: on the CI runner a later SetWindowPos
+	// with HWND_TOPMOST succeeds without making a plain window topmost.
 	class, err := windows.UTF16PtrFromString("STATIC")
 	require.NoError(t, err)
 	type created struct {
@@ -232,7 +234,7 @@ func testWindow(t *testing.T) (hwnd windows.HWND, destroy func()) {
 		defer close(done)
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
-		h, _, err := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(class)), 0, wsPopup, 0, 0, 100, 100, 0, 0, 0, 0)
+		h, _, err := procCreateWindowExW.Call(uintptr(wsExTopmost), uintptr(unsafe.Pointer(class)), 0, wsPopup, 0, 0, 100, 100, 0, 0, 0, 0)
 		ready <- created{h, windows.GetCurrentThreadId(), err}
 		if h == 0 {
 			return
@@ -260,7 +262,7 @@ func TestOverlayWindow(t *testing.T) {
 	}
 
 	require.NoError(t, o.Prepare())
-	prepared := wsExNoActivate | wsExToolWindow
+	prepared := wsExNoActivate | wsExToolWindow | wsExTopmost
 	assert.Equal(t, prepared, exStyle(hwnd)&prepared)
 
 	foreground := windows.GetForegroundWindow()
@@ -282,6 +284,7 @@ func TestOverlayWindow(t *testing.T) {
 	}
 	require.NoError(t, o.SetClickThrough(false))
 	assert.Zero(t, exStyle(hwnd)&through)
+	assert.Equal(t, prepared, exStyle(hwnd)&prepared, "click-through leaves the rest alone")
 
 	require.NoError(t, o.Hide())
 	assert.False(t, visible())
