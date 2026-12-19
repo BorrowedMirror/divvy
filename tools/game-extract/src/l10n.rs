@@ -6,7 +6,7 @@
 //! the others are `data/balance/<folder>/<table>.datc64`. Each row lists the string columns
 //! of [`TABLES`] in order, `null` where a column points nowhere. The stat description files
 //! are decoded to text (UTF-16 or UTF-8). Everything else happens in Go.
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use anyhow::Context as _;
 use serde_json::{Map, Value, json};
@@ -57,6 +57,20 @@ pub fn decode_text(raw: &[u8]) -> String {
     } else {
         String::from_utf8_lossy(raw).into_owned()
     }
+}
+
+/// The bundles [`run`] reads for every language. Only needs the index.
+pub fn bundles(files: &GameFiles) -> anyhow::Result<BTreeSet<&str>> {
+    let mut out = BTreeSet::new();
+    for folder in std::iter::once("").chain(FOLDERS) {
+        for (name, _) in TABLES {
+            out.insert(files.bundle_of(&table_path(folder, name))?);
+        }
+    }
+    for path in STAT_FILES {
+        out.insert(files.bundle_of(path)?);
+    }
+    Ok(out)
 }
 
 /// Read every table of `folders` (plus English) and the stat descriptions.

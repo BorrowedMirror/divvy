@@ -7,6 +7,7 @@
 //! game-extract file <game_dir> list:<text> <out>   write the paths containing <text>, one per line
 //! game-extract l10n <game_dir> <out.json> [folder...]
 //!                                                  the tables `datarefresh l10n` builds translations from
+//! game-extract bundles <game_dir>                  the bundles `l10n` reads, one per line (needs only the index)
 //! ```
 //!
 //! `<game_dir>` is the game's install directory (the one holding `Bundles2/`).
@@ -22,7 +23,8 @@ const USAGE: &str = "usage:
   game-extract file <game_dir> <path> <out>         copy one file out of the game's bundles
   game-extract file <game_dir> list:<text> <out>    write the paths containing <text>
   game-extract l10n <game_dir> <out.json> [folder...]
-                                                    write the tables for `go run ./cmd/datarefresh l10n`";
+                                                    write the tables for `go run ./cmd/datarefresh l10n`
+  game-extract bundles <game_dir>                   list the bundles `l10n` reads";
 // editorconfig-checker-enable
 
 /// Copy one file out of an installed client's bundles, or list the paths containing a text.
@@ -51,6 +53,13 @@ fn main() -> anyhow::Result<()> {
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["file", game_dir, path, out] => file(Path::new(game_dir), path, Path::new(out)),
         ["l10n", game_dir, out, ..] => l10n::run(Path::new(game_dir), Path::new(out), &args[3..]),
+        ["bundles", game_dir] => {
+            let files = bundle::GameFiles::open(Path::new(game_dir))?;
+            for name in l10n::bundles(&files)? {
+                println!("{name}");
+            }
+            Ok(())
+        }
         ["-h" | "--help" | "help"] => {
             println!("{USAGE}");
             Ok(())

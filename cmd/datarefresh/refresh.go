@@ -187,7 +187,7 @@ func refresh(ctx context.Context, cacheDir, assetsDir string, fetch fetcher, now
 	}
 	sources := assetSources()
 	var before *data.Manifest
-	// Translations come from an installed client (`l10n`), not from the network: keep them.
+	// Translations come from the game client (`client` and `l10n`), not from these sources: keep them.
 	if previous, err := data.LoadDir(assetsDir); err == nil {
 		before = &previous.Manifest
 		bundle.Languages = previous.Bundle().Languages

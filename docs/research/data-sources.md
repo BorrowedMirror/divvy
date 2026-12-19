@@ -11,7 +11,7 @@ Research for the data refresh, `go run ./cmd/datarefresh refresh` (workstream C)
 | `bases.json.zst` | trade2 `data/items` (non-unique) | RePoE `base_items` + `item_classes` | 3129 |
 | `uniques.json.zst` | trade2 `data/items` (unique flag) | - | 765 |
 | `statics.json.zst` | trade2 `data/static` | - | 771 |
-| `l10n.json.zst` | an installed PoE2 client (`tools/game-extract` + `datarefresh l10n`) | - | 8 languages |
+| `l10n.json.zst` | the PoE2 client's files, from the patch CDN or an install (`datarefresh client`, `tools/game-extract`, `datarefresh l10n`) | - | 8 languages |
 
 The trade site is authoritative for anything we send back to it (stat ids, category ids, exchange ids), so it is always
 the primary source. Exports are only used to fill fields the trade API does not expose.
@@ -135,6 +135,12 @@ of each lower-cased path) and writes the tables below as plain JSON:
 cargo run --release --manifest-path tools/game-extract/Cargo.toml -- l10n <install dir> target/l10n-raw.json
 go run ./cmd/datarefresh l10n target/l10n-raw.json
 ```
+
+`go run ./cmd/datarefresh client` does the first step without an installed game. It asks the patch server
+(`patch.pathofexile2.com:13060`) for the live version, as the game does, and downloads the index and the bundles holding
+these tables (about 50 files, 170 MB) from `https://patch-poe2.poecdn.com/<version>/Bundles2/`. A file's ETag stays the
+same across versions that did not change it, so later runs download only what changed. The CDN ignores `If-None-Match`,
+so the tool compares the ETag with a HEAD request first.
 
 The second step builds `l10n.json.zst` from that file, for each language whose client searches the main trade site
 (German, French, Spanish, Portuguese, Russian, Thai, Japanese, Korean):

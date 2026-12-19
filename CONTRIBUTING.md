@@ -131,9 +131,16 @@ bundle is signed ad hoc only.
 
 ### Game translations
 
-The translations for non-English game clients come from an installed copy of the game. Its files are Oodle-compressed,
-which only the small Rust tool in `tools/game-extract` reads. It is the one Rust program left in the repository and
-needs only a Rust toolchain:
+The translations for non-English game clients come from the game's own files. The **Data refresh** workflow keeps them
+current; this is how to rebuild them by hand. The files are Oodle-compressed, which only the small Rust tool in
+`tools/game-extract` reads. It is the one Rust program left in the repository and needs only a Rust toolchain:
+
+```sh
+go run ./cmd/datarefresh client   # downloads about 170 MB the first time, then only changed files
+go run ./cmd/datarefresh l10n target/data-cache/client/l10n-raw.json
+```
+
+To read an installed copy of the game instead:
 
 ```sh
 cargo run --release --manifest-path tools/game-extract/Cargo.toml -- l10n <game dir> target/l10n-raw.json
