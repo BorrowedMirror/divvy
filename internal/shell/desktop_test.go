@@ -497,7 +497,7 @@ func TestOpenURLReportsALauncherFailure(t *testing.T) {
 }
 
 func TestShowInactive(t *testing.T) {
-	t.Run("windows shows without activating", func(t *testing.T) {
+	t.Run("windows shows without activating, then shows the web view", func(t *testing.T) {
 		d := newTestDesktop(t, platform.Parts{Kind: platform.BackendWindows})
 		s := &bareStyler{}
 		w, fw := styled(d, s)
@@ -505,7 +505,7 @@ func TestShowInactive(t *testing.T) {
 
 		d.ShowInactive(w)
 		assert.Equal(t, []string{"show at 5,6 70x80"}, s.recorded())
-		assert.Empty(t, fw.calls)
+		assert.Equal(t, []string{"show"}, fw.calls)
 	})
 	t.Run("windows falls back when ShowAt fails", func(t *testing.T) {
 		d := newTestDesktop(t, platform.Parts{Kind: platform.BackendWindows})
