@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--sky:light-dark(#4fb3e8,#123a5c);--mute:light-dark(#4b5d73,#9fb2c8);--line:light-dark(#dbe4ee,#1e3350);--card:light-dark(#f3f7fb,#10223a);--acc:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--sky)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0}
+header a{color:inherit;font-weight:600}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:20px}
+.figs b{display:block;font-size:clamp(26px,4vw,38px);line-height:1}
+.figs span{font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+nav button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,figure:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section{border-top:1px solid var(--line);padding-block:20px}
+h2{font-size:21px;line-height:1.2;margin:0}
+h2 small{font-size:14px;font-weight:500;color:var(--mute);margin-left:8px}
+code{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+figure{margin:0;background:var(--card);border-radius:10px;overflow:hidden;cursor:zoom-in}
+figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#000}
+figcaption{padding:8px 12px;font-size:14px;font-weight:600}
+.miss{cursor:default;background:none}
+.none{display:grid;place-items:center;aspect-ratio:4/3;color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:10px}
+.miss figcaption{color:var(--mute)}
+dialog{border:0;padding:0;background:#000e;color:#fff;max-width:none;max-height:none;width:100vw;height:100vh}
+.lb{display:grid;grid-template-rows:auto 1fr;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}
+.bar p{margin:0;flex:1 1 240px}
+.bar button{min-height:44px;min-width:44px;border-radius:22px;border:1px solid #fff5;background:#fff1;color:#fff;font:inherit;padding:0 14px;cursor:pointer}
+.lb img{width:100%;height:100%;min-height:0;object-fit:contain;padding:0 8px 8px}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>{{.Title}}</h1>
+<p>A screenshot after each e2e step, side by side per platform.{{if .Run}} <a href="{{.Run}}">Back to the run</a>.{{end}}</p>
+<div class="figs">
+<div><b>{{.Count}}</b><span>screenshots</span></div>
+<div><b>{{.Steps}}</b><span>steps</span></div>
+<div><b>{{.Plats}}</b><span>platforms</span></div>
+</div>
+</div></header>
+<main class="band"><div class="in">
+<nav id="filter"></nav>
+<div id="list"></div>
+</div></main>
+<dialog id="dlg"><div class="lb"><div class="bar"><p id="cap"></p><button id="prev" aria-label="Previous">&larr;</button><button id="next" aria-label="Next">&rarr;</button><button id="close">Close</button></div><img id="big" alt=""></div></dialog>
+<script>
+{
+const D={{.Data}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const name=Object.fromEntries(D.plats);
+const $=id=>document.getElementById(id);
+const filter=$('filter'),list=$('list'),dlg=$('dlg'),big=$('big'),cap=$('cap');
+const flat=[];
+let only=null,cur=0;
+function render(){
+  flat.length=0;
+  const ps=only?[only]:D.plats.map(p=>p[0]);
+  list.innerHTML=D.rows.map(r=>`<section><h2>${esc(r.test)}<small>${esc(r.area)} · ${esc(r.shot)}</small></h2><code>${esc(r.name)}</code><div class="row">${ps.map(p=>{
+    if(!r.img[p])return `<figure class="miss"><div class="none">No screenshot</div><figcaption>${esc(name[p])}</figcaption></figure>`;
+    const i=flat.push({src:r.img[p],cap:`${r.test} · ${r.shot} · ${name[p]}`})-1;
+    return `<figure tabindex="0" data-i="${i}"><img src="${r.img[p]}" alt="${esc(r.test)} on ${esc(name[p])}" loading="lazy"><figcaption>${esc(name[p])}</figcaption></figure>`}).join('')}</div></section>`).join('');
+  filter.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.p||null)===only)));
+}
+filter.innerHTML=[['','All platforms'],...D.plats].map(([p,l])=>`<button type="button" data-p="${esc(p)}">${esc(l)}</button>`).join('');
+filter.addEventListener('click',e=>{const b=e.target.closest('button');if(b){only=b.dataset.p||null;render()}});
+function show(i){cur=(i+flat.length)%flat.length;big.src=flat[cur].src;big.alt=cap.textContent=flat[cur].cap}
+function open(el){const f=el.closest('figure[data-i]');if(f){show(+f.dataset.i);dlg.showModal()}}
+list.addEventListener('click',e=>open(e.target));
+list.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e.target)}});
+$('prev').onclick=()=>show(cur-1);
+$('next').onclick=()=>show(cur+1);
+$('close').onclick=()=>dlg.close();
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+big.addEventListener('click',()=>dlg.close());
+render();
+}
+</script>
+</body>
+</html>
