@@ -57,12 +57,13 @@ func screenshot(t testing.TB, name string) {
 
 func capture(ctx context.Context, path string) error {
 	switch {
+	// On Linux a window can be moved or reshaped before its web view draws the next frame, and
+	// headless sway presents a frame some time after it is drawn, so the screen is captured until
+	// it stops changing.
 	case runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "":
-		// Headless sway presents a web view's frame some time after the web view has drawn it,
-		// so the screen is captured until it stops changing.
 		return untilSettled(ctx, path, func() error { return command(ctx, "grim", path) })
 	case runtime.GOOS == "linux" && os.Getenv("DISPLAY") != "":
-		return captureX11(path)
+		return untilSettled(ctx, path, func() error { return captureX11(path) })
 	case runtime.GOOS == "darwin":
 		return command(ctx, "screencapture", "-x", path)
 	case runtime.GOOS == "windows":
