@@ -64,6 +64,8 @@ pre-commit:
           # Secrets in what is about to be committed; CI scans the whole tree.
           - name: trufflehog
             run: trufflehog --fail --log-level=-1 filesystem {staged_files}
+            env:
+              TERM: dumb
 
           - name: tsc (web)
             root: "web/"
