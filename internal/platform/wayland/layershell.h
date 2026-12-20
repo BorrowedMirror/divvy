@@ -62,9 +62,10 @@ static int divvy_ls_anchor(GtkWindow *w, int right, int top, int side) {
 }
 
 // divvy_ls_cover_now applies the covering state divvy_ls_cover last asked for, unless it is
-// already applied. Only while the window is mapped: gtk-layer-shell works the surface's size out
-// when anchors change only while the surface exists, so a change made while hidden would leave
-// a stale size (0x0 without opposite anchors, which the compositor kills the connection for).
+// already applied. Uncovering waits until the window is mapped: gtk-layer-shell works the
+// surface's size out when anchors change only while the surface exists, so a change made while
+// hidden would leave a stale size (0x0 without opposite anchors, which the compositor kills the
+// connection for). Covering needs no size, as the surface is anchored to opposite edges.
 static void divvy_ls_cover_now(GtkWindow *w) {
 	GObject *o = G_OBJECT(w);
 	int on = GPOINTER_TO_INT(g_object_get_data(o, "divvy-cover"));
@@ -150,7 +151,9 @@ static gboolean divvy_ls_on_map(GtkWidget *widget, GdkEvent *event, gpointer dat
 
 // divvy_ls_cover stretches the layer surface over its whole output, taking the keyboard or
 // taking it only when clicked (on), or puts it back against the right (or left) output edge
-// with the keyboard on demand. A hidden window changes when it is next shown.
+// with the keyboard on demand. A hidden window covers at once, so it is mapped at the output's
+// size: mapped at the card's size and then stretched, the web view went on presenting the
+// card-sized frame it had drawn. It goes back against the edge when it is next shown.
 static int divvy_ls_cover(GtkWindow *w, int on, int keyboard, int right, int top, int side) {
 	if (!gtk_layer_is_layer_window(w)) return DIVVY_LS_NOT_LAYER;
 	GObject *o = G_OBJECT(w);
@@ -163,7 +166,7 @@ static int divvy_ls_cover(GtkWindow *w, int on, int keyboard, int right, int top
 		g_signal_connect(w, "map-event", G_CALLBACK(divvy_ls_on_map), NULL);
 		g_object_set_data(o, "divvy-cover-hooked", GINT_TO_POINTER(1));
 	}
-	if (gtk_widget_get_mapped(GTK_WIDGET(w))) divvy_ls_cover_now(w);
+	if (on || gtk_widget_get_mapped(GTK_WIDGET(w))) divvy_ls_cover_now(w);
 	return DIVVY_LS_OK;
 }
 
