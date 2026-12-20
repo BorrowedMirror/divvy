@@ -3,7 +3,6 @@
 package e2e
 
 import (
-	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -14,9 +13,6 @@ import (
 // TestReadyNotice checks the notice Divvy shows over the game window when it finds it: it
 // appears without taking the game's focus, then goes away by itself.
 func TestReadyNotice(t *testing.T) {
-	if runtime.GOOS == "linux" && !isX11() {
-		t.Skip("Wayland-native cannot track the game window, so there is no ready notice")
-	}
 	session := newSession(t)
 	app := session.Start(t)
 	app.WaitOverlayLoaded(t)

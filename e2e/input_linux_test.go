@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os/exec"
 	"strings"
@@ -26,7 +27,39 @@ func ctrlWheelUp(t *testing.T) {
 
 func gameIsFrontApp(t *testing.T, _ *appProcess, _ *gameProcess) bool {
 	t.Helper()
+	if !isX11() {
+		return swayFocused(t) == "Path of Exile 2"
+	}
 	out, err := shell(t, "xdotool getactivewindow getwindowname").CombinedOutput()
 	require.NoError(t, err, "%s", out)
 	return strings.TrimSpace(string(out)) == "Path of Exile 2"
+}
+
+type swayNode struct {
+	Name          string     `json:"name"`
+	Focused       bool       `json:"focused"`
+	Nodes         []swayNode `json:"nodes"`
+	FloatingNodes []swayNode `json:"floating_nodes"`
+}
+
+func swayFocused(t *testing.T) string {
+	t.Helper()
+	out, err := exec.CommandContext(t.Context(), "swaymsg", "-t", "get_tree", "-r").Output()
+	require.NoError(t, err)
+	var root swayNode
+	require.NoError(t, json.Unmarshal(out, &root))
+	var find func(n swayNode) (string, bool)
+	find = func(n swayNode) (string, bool) {
+		if n.Focused {
+			return n.Name, true
+		}
+		for _, c := range append(n.Nodes, n.FloatingNodes...) {
+			if name, ok := find(c); ok {
+				return name, true
+			}
+		}
+		return "", false
+	}
+	name, _ := find(root)
+	return name
 }
