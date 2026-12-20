@@ -61,58 +61,7 @@ func capture(ctx context.Context, path string) error {
 	case runtime.GOOS == "darwin":
 		return command(ctx, "screencapture", "-x", path)
 	case runtime.GOOS == "windows":
-		// The screen copy leaves out layered windows, such as the click-through ready notice
-		// (copying them too, with CaptureBlt, turns the runner's whole screen white), so the
-		// notice is drawn onto it from its own rendering.
-		cmd := exec.CommandContext(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", `
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
-using System;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
-using System.Text;
-public static class DivvyShot {
-	delegate bool EnumProc(IntPtr h, IntPtr l);
-	[DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-	[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-	[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
-	[DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
-	[DllImport("user32.dll")] static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
-	public static StringBuilder Log = new StringBuilder();
-	struct Rect { public int Left, Top, Right, Bottom; }
-	const uint RenderFullContent = 2;
-	public static void Draw(Bitmap screen, int left, int top, string title) {
-		EnumWindows((h, l) => {
-			var s = new StringBuilder(256);
-			GetWindowText(h, s, s.Capacity);
-			Rect r;
-			if (s.ToString().StartsWith("Divvy")) { Rect q; GetWindowRect(h, out q); Log.AppendFormat("{0} visible={1} rect={2},{3},{4},{5} ex=0x{6:x}\n", s, IsWindowVisible(h), q.Left, q.Top, q.Right, q.Bottom, GetWindowLongPtr(h, -20).ToInt64()); }
-			if (s.ToString() != title || !IsWindowVisible(h) || !GetWindowRect(h, out r) || r.Right <= r.Left || r.Bottom <= r.Top) return true;
-			using (var b = new Bitmap(r.Right - r.Left, r.Bottom - r.Top, PixelFormat.Format24bppRgb)) {
-				bool ok;
-				using (var g = Graphics.FromImage(b)) {
-					var dc = g.GetHdc();
-					ok = PrintWindow(h, dc, RenderFullContent);
-					Log.AppendFormat("printwindow {0}\n", ok);
-					g.ReleaseHdc(dc);
-				}
-				if (ok) using (var sg = Graphics.FromImage(screen)) sg.DrawImage(b, r.Left - left, r.Top - top);
-			}
-			return true;
-		}, IntPtr.Zero);
-	}
-}
-'@
-$b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-$bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-[System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
-[DivvyShot]::Draw($bmp, $b.Left, $b.Top, 'Divvy notice')
-[IO.File]::WriteAllText($env:DIVVY_E2E_SHOT + '.txt', [DivvyShot]::Log.ToString())
-$bmp.Save($env:DIVVY_E2E_SHOT, [System.Drawing.Imaging.ImageFormat]::Png)`)
-		cmd.Env = append(os.Environ(), "DIVVY_E2E_SHOT="+path)
-		return runTool(cmd)
+		return captureWindows(path)
 	}
 	return errors.New("no display to capture")
 }
