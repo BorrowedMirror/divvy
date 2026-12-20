@@ -290,6 +290,31 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
+      # Harden Runner approves its network extension itself, but macOS still shows the approval
+      # alert, which would sit on top of every screenshot.
+      - name: Dismiss the network extension alert
+        run: |
+          for _ in $(seq 15); do
+            found=$(osascript <<'OSA' || true
+          tell application "System Events"
+            repeat with p in (every process whose visible is true or name is "UserNotificationCenter")
+              try
+                repeat with w in (every window of p)
+                  if exists button "Open System Settings" of w then
+                    click button "OK" of w
+                    return name of p
+                  end if
+                end repeat
+              end try
+            end repeat
+          end tell
+          return ""
+          OSA
+            )
+            if [ -n "$found" ]; then echo "dismissed the alert of $found"; exit 0; fi
+            sleep 1
+          done
+          echo "::warning::no network extension alert found to dismiss"
       # WKWebView has no WebDriver; the Go tests drive the app over its test hook.
       - name: Run e2e + coverage
         run: |
@@ -319,3 +344,4 @@ jobs:
           name: e2e-screenshots-macos
           path: target/e2e/logs/screenshots
           if-no-files-found: warn
+
