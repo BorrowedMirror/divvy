@@ -13,6 +13,7 @@ import (
 	"flag"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"log"
 	"maps"
 	"os"
@@ -32,9 +33,6 @@ var labels = map[string]string{
 }
 
 var order = []string{"linux-x11", "linux-wayland", "windows", "macos"}
-
-// A file is <TestName>_<Step>-<shot>.png (e2e/screenshot_test.go).
-var shotName = regexp.MustCompile(`^(Test[^_]+)_(.+)-([^-]+)$`)
 
 type row struct {
 	Area string            `json:"area"`
@@ -81,16 +79,19 @@ func collect(dir string) (gallery, error) {
 	seen := map[string]bool{}
 	for _, d := range dirs {
 		plat := strings.TrimPrefix(filepath.Base(d), prefix)
-		files, err := filepath.Glob(filepath.Join(d, "*.png"))
-		if err != nil {
-			return g, err
-		}
-		for _, f := range files {
+		err := filepath.WalkDir(d, func(f string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() || filepath.Ext(f) != ".png" {
+				return err
+			}
 			b, err := os.ReadFile(f)
 			if err != nil {
-				return g, err
+				return err
 			}
-			stem := strings.TrimSuffix(filepath.Base(f), ".png")
+			rel, err := filepath.Rel(d, f)
+			if err != nil {
+				return err
+			}
+			stem := strings.TrimSuffix(filepath.ToSlash(rel), ".png")
 			r := byName[stem]
 			if r == nil {
 				r = newRow(stem)
@@ -99,6 +100,10 @@ func collect(dir string) (gallery, error) {
 			r.Img[plat] = "data:image/png;base64," + base64.StdEncoding.EncodeToString(b)
 			seen[plat] = true
 			g.Count++
+			return nil
+		})
+		if err != nil {
+			return g, err
 		}
 	}
 	for _, p := range order {
@@ -118,12 +123,20 @@ func collect(dir string) (gallery, error) {
 
 func newRow(stem string) *row {
 	r := &row{Test: stem, Name: stem, Img: map[string]string{}}
-	if m := shotName.FindStringSubmatch(stem); m != nil {
-		r.Area = strings.TrimPrefix(m[1], "Test")
-		r.Test = words(m[2])
-		r.Shot = m[3]
-		r.Name = m[1] + "_" + m[2]
+	name, shot, ok := strings.Cut(stem[strings.LastIndex(stem, "/")+1:], "-")
+	if !ok || !strings.Contains(stem, "/") {
+		return r
 	}
+	path := stem[:strings.LastIndex(stem, "/")+1] + name
+	parts := strings.Split(path, "/")
+	steps := make([]string, len(parts)-1)
+	for i, p := range parts[1:] {
+		steps[i] = words(p)
+	}
+	r.Area = strings.TrimPrefix(parts[0], "Test")
+	r.Test = strings.Join(steps, " / ")
+	r.Shot = shot
+	r.Name = path
 	return r
 }
 

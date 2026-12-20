@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -32,14 +33,18 @@ func (a *appProcess) Screenshot(t *testing.T, name string, windows ...string) {
 	screenshot(t, t.Name()+"-"+name)
 }
 
-// screenshot saves the whole screen to artifacts/screenshots/<name>.png. It only logs a
-// failure: a screenshot is for people reading the run, not something a test depends on.
+// screenshot saves the whole screen to artifacts/screenshots/<name>.png, each subtest of name a
+// directory. It only logs a failure: a screenshot is for people reading the run, not something
+// a test depends on.
 func screenshot(t testing.TB, name string) {
-	dir := filepath.Join(artifacts, "screenshots")
-	path := filepath.Join(dir, safeName(name)+".png")
+	parts := strings.Split(name, "/")
+	for i, p := range parts {
+		parts[i] = safeName(p)
+	}
+	path := filepath.Join(append([]string{artifacts, "screenshots"}, parts...)...) + ".png"
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 30*time.Second)
 	defer cancel()
-	err := os.MkdirAll(dir, 0o755)
+	err := os.MkdirAll(filepath.Dir(path), 0o755)
 	if err == nil {
 		err = capture(ctx, path)
 	}
