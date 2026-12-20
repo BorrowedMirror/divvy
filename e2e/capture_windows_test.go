@@ -89,6 +89,5 @@ func captureWindows(path string) error {
 		_ = f.Close()
 		return err
 	}
-	logDivvyWindows(path + ".txt")
 	return f.Close()
 }
