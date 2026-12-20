@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -52,7 +53,9 @@ func screenshot(t testing.TB, name string) {
 func capture(ctx context.Context, path string) error {
 	switch {
 	case runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "":
-		return command(ctx, "grim", path)
+		// Headless sway presents a web view's frame some time after the web view has drawn it,
+		// so the screen is captured until it stops changing.
+		return untilSettled(ctx, path, func() error { return command(ctx, "grim", path) })
 	case runtime.GOOS == "linux" && os.Getenv("DISPLAY") != "":
 		return captureX11(path)
 	case runtime.GOOS == "darwin":
@@ -62,12 +65,32 @@ func capture(ctx context.Context, path string) error {
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-[System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+$op = [System.Drawing.CopyPixelOperation]::SourceCopy -bor [System.Drawing.CopyPixelOperation]::CaptureBlt
+[System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size, $op)
 $bmp.Save($env:DIVVY_E2E_SHOT, [System.Drawing.Imaging.ImageFormat]::Png)`)
 		cmd.Env = append(os.Environ(), "DIVVY_E2E_SHOT="+path)
 		return runTool(cmd)
 	}
 	return errors.New("no display to capture")
+}
+
+func untilSettled(ctx context.Context, path string, grab func() error) error {
+	var last []byte
+	for deadline := time.Now().Add(5 * time.Second); ; {
+		if err := grab(); err != nil {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil || bytes.Equal(b, last) || time.Now().After(deadline) {
+			return err
+		}
+		last = b
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 func command(ctx context.Context, name string, args ...string) error {
