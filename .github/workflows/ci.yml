@@ -417,6 +417,7 @@ jobs:
       - if: matrix.name == 'windows'
         name: apt install nsis
         run: |
+          sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} \; -delete
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends nsis
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
