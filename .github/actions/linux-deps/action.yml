@@ -27,6 +27,9 @@ runs:
         Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
         EOF
         fi
+        # The runner image's packages.microsoft.com source sometimes answers 403, which fails
+        # apt-get update, and nothing here installs from it.
+        sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} \; -delete
         sudo apt-get update -q
         # The cgo pkg-config packages of the gtk3 build:
         #   Wails: gtk+-3.0, webkit2gtk-4.1, libsoup-3.0, gio-unix-2.0 and x11 (its X11 global
