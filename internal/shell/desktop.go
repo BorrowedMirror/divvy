@@ -311,17 +311,16 @@ func withoutAppDir(env []string, appDir string) []string {
 	return out
 }
 
-// ShowInactive shows w without taking keyboard focus. On Windows Wails' Show activates the
-// window even with WS_EX_NOACTIVATE, so it goes through the backend's no-activate ShowAt at
-// w's current bounds; elsewhere Show leaves focus alone (X11 refuses it natively, macOS uses a
-// non-activating panel).
+// ShowInactive shows w without taking keyboard focus. On Windows Wails' Show activates a hidden
+// window even with WS_EX_NOACTIVATE, so the backend's no-activate ShowAt shows it first, at w's
+// current bounds; Show then only makes the web view visible, as WebView2 draws nothing in a
+// window created hidden until then. Elsewhere Show leaves focus alone (X11 refuses it
+// natively, macOS uses a non-activating panel).
 func (d *Desktop) ShowInactive(w app.Window) {
 	if d.parts.Kind == platform.BackendWindows {
 		if s, err := d.styler(w); err == nil {
 			x, y, width, height := w.Bounds()
-			if err := s.ShowAt(platform.Rect{X: x, Y: y, Width: uint32(width), Height: uint32(height)}); err == nil {
-				return
-			}
+			_ = s.ShowAt(platform.Rect{X: x, Y: y, Width: uint32(width), Height: uint32(height)})
 		}
 	}
 	w.Show()

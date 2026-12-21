@@ -3,20 +3,17 @@
 package e2e
 
 import (
-	"runtime"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // TestReadyNotice checks the notice Divvy shows over the game window when it finds it: it
 // appears without taking the game's focus, then goes away by itself.
 func TestReadyNotice(t *testing.T) {
-	if runtime.GOOS == "linux" && !isX11() {
-		t.Skip("Wayland-native cannot track the game window, so there is no ready notice")
-	}
 	session := newSession(t)
 	app := session.Start(t)
 	app.WaitOverlayLoaded(t)
@@ -33,6 +30,9 @@ func TestReadyNotice(t *testing.T) {
 					return d.Visible && strings.Contains(d.Text, "Divvy")
 				})
 				assert.Contains(t, d.Text, "Ready and running in the background")
+				r, err := app.command("painted notice", 5*time.Second)
+				require.NoError(t, err)
+				require.Equal(t, "ok", r, "the notice's web view drew no frame")
 				app.Screenshot(t, "notice", "notice")
 			},
 		},

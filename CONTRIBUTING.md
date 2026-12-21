@@ -176,8 +176,9 @@ make e2e:windows        # Windows desktop (pwsh e2e/scripts/run-windows.ps1)
 reuses the binaries. Each script lists the tools it needs in its header comment. The `DIVVY_E2E_*` variables (binary
 paths, how the price check is triggered, where logs are kept) are listed in `e2e/doc.go`. Each step of a test ends with
 a screenshot of the whole screen (also when it fails), kept in `$DIVVY_E2E_ARTIFACTS/screenshots/`, so set
-`DIVVY_E2E_ARTIFACTS=target/e2e/logs` to look at them; CI uploads them as `e2e-screenshots-<job>`. With a display already
-running, `go test -tags e2e ./e2e/...` works on its own, and `-run TestMockTrade` needs no display.
+`DIVVY_E2E_ARTIFACTS=target/e2e/logs` to look at them; CI uploads them as `e2e-screenshots-<job>`, and all of them
+on one page, `e2e-screenshots.html`, linked from the run's summary. With a display already running,
+`go test -tags e2e ./e2e/...` works on its own, and `-run TestMockTrade` needs no display.
 
 The Wayland-native backend also has its own end-to-end test against a private headless sway (needs `sway`; it skips
 without): `go test -tags 'waylandtest gtk3' ./internal/platform/wayland/`. It covers the virtual keyboard, the signal

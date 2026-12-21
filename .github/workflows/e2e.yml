@@ -290,6 +290,31 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
+      # Harden Runner approves its network extension itself, but macOS still shows the approval
+      # alert, which would sit on top of every screenshot.
+      - name: Dismiss the network extension alert
+        run: |
+          for _ in $(seq 15); do
+            found=$(osascript <<'OSA' || true
+          tell application "System Events"
+            repeat with p in (every process whose visible is true or name is "UserNotificationCenter")
+              try
+                repeat with w in (every window of p)
+                  if exists button "Open System Settings" of w then
+                    click button "OK" of w
+                    return name of p
+                  end if
+                end repeat
+              end try
+            end repeat
+          end tell
+          return ""
+          OSA
+            )
+            if [ -n "$found" ]; then echo "dismissed the alert of $found"; exit 0; fi
+            sleep 1
+          done
+          echo "::warning::no network extension alert found to dismiss"
       # WKWebView has no WebDriver; the Go tests drive the app over its test hook.
       - name: Run e2e + coverage
         run: |
@@ -319,3 +344,47 @@ jobs:
           name: e2e-screenshots-macos
           path: target/e2e/logs/screenshots
           if-no-files-found: warn
+
+  # One page of every job's screenshots, uploaded unzipped so it opens in the browser, and linked
+  # from the run's summary.
+  screenshots:
+    name: Screenshot gallery
+    needs: [linux-x11, linux-wayland, windows, macos]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: e2e-screenshots-*
+          path: target/e2e/shots
+      - name: Build the gallery
+        env:
+          REF: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          go run ./e2e/cmd/shot-gallery -in target/e2e/shots -out target/e2e/e2e-screenshots.html
+          -title "E2E screenshots: $REF ${SHA::7}" -run "$RUN_URL"
+      - name: Upload the gallery
+        id: gallery
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: target/e2e/e2e-screenshots.html
+          archive: false
+          overwrite: true
+      - name: Link the gallery from the summary
+        env:
+          URL: ${{ steps.gallery.outputs.artifact-url }}
+        run: echo "### [Open the E2E screenshot gallery]($URL)" >> "$GITHUB_STEP_SUMMARY"

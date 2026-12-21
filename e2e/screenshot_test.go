@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -31,14 +33,18 @@ func (a *appProcess) Screenshot(t *testing.T, name string, windows ...string) {
 	screenshot(t, t.Name()+"-"+name)
 }
 
-// screenshot saves the whole screen to artifacts/screenshots/<name>.png. It only logs a
-// failure: a screenshot is for people reading the run, not something a test depends on.
+// screenshot saves the whole screen to artifacts/screenshots/<name>.png, each subtest of name a
+// directory. It only logs a failure: a screenshot is for people reading the run, not something
+// a test depends on.
 func screenshot(t testing.TB, name string) {
-	dir := filepath.Join(artifacts, "screenshots")
-	path := filepath.Join(dir, safeName(name)+".png")
+	parts := strings.Split(name, "/")
+	for i, p := range parts {
+		parts[i] = safeName(p)
+	}
+	path := filepath.Join(append([]string{artifacts, "screenshots"}, parts...)...) + ".png"
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 30*time.Second)
 	defer cancel()
-	err := os.MkdirAll(dir, 0o755)
+	err := os.MkdirAll(filepath.Dir(path), 0o755)
 	if err == nil {
 		err = capture(ctx, path)
 	}
@@ -51,23 +57,38 @@ func screenshot(t testing.TB, name string) {
 
 func capture(ctx context.Context, path string) error {
 	switch {
+	// On Linux a window can be moved or reshaped before its web view draws the next frame, and
+	// headless sway presents a frame some time after it is drawn, so the screen is captured until
+	// it stops changing.
 	case runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "":
-		return command(ctx, "grim", path)
+		return untilSettled(ctx, path, func() error { return command(ctx, "grim", path) })
 	case runtime.GOOS == "linux" && os.Getenv("DISPLAY") != "":
-		return captureX11(path)
+		return untilSettled(ctx, path, func() error { return captureX11(path) })
 	case runtime.GOOS == "darwin":
 		return command(ctx, "screencapture", "-x", path)
 	case runtime.GOOS == "windows":
-		cmd := exec.CommandContext(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", `
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-$bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-[System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
-$bmp.Save($env:DIVVY_E2E_SHOT, [System.Drawing.Imaging.ImageFormat]::Png)`)
-		cmd.Env = append(os.Environ(), "DIVVY_E2E_SHOT="+path)
-		return runTool(cmd)
+		return captureWindows(path)
 	}
 	return errors.New("no display to capture")
+}
+
+func untilSettled(ctx context.Context, path string, grab func() error) error {
+	var last []byte
+	for deadline := time.Now().Add(5 * time.Second); ; {
+		if err := grab(); err != nil {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil || bytes.Equal(b, last) || time.Now().After(deadline) {
+			return err
+		}
+		last = b
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 func command(ctx context.Context, name string, args ...string) error {
