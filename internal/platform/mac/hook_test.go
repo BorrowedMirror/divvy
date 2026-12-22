@@ -133,6 +133,23 @@ func TestMapsEvents(t *testing.T) {
 		ev(cgEvent{Type: cgEventFlagsChanged, Keycode: 0x37, Flags: flagShift | 0x100}))
 }
 
+func TestSkipsDivvysOwnEvents(t *testing.T) {
+	var st hookState
+	_, ok := st.mapEvent(cgEvent{Type: cgEventFlagsChanged, Keycode: 0x3B, Flags: flagControl | 0x100})
+	assert.True(t, ok)
+	for _, e := range []cgEvent{
+		{Type: cgEventFlagsChanged, Keycode: 0x3B, Flags: flagControl | 0x100, SourceUser: injectedEventMarker},
+		{Type: cgEventKeyDown, Keycode: 0x7B, Flags: flagControl, SourceUser: injectedEventMarker},
+		{Type: cgEventFlagsChanged, Keycode: 0x3B, Flags: 0x100, SourceUser: injectedEventMarker},
+	} {
+		_, ok := st.mapEvent(e)
+		assert.False(t, ok, "%+v", e)
+	}
+	got, ok := st.mapEvent(cgEvent{Type: cgEventFlagsChanged, Keycode: 0x3B, Flags: 0x100})
+	assert.True(t, ok)
+	assert.Equal(t, platform.InputEvent{Type: platform.KeyUp, Key: "ControlLeft"}, got)
+}
+
 func TestEventMaskIsKeyboardOnlyUnlessWheel(t *testing.T) {
 	keys := hookEventMask(false)
 	assert.Equal(t, uint64(1<<10|1<<11|1<<12), keys)

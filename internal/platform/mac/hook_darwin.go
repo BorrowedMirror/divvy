@@ -54,7 +54,7 @@ var hookCallback = sync.OnceValue(func() uintptr {
 			slog.Error("macOS event tap disabled by user input; capture through this tap has stopped")
 			return event
 		}
-		e := cgEvent{Type: typ}
+		e := cgEvent{Type: typ, SourceUser: cgEventGetIntegerValueField(event, fieldEventSourceUser)}
 		switch typ {
 		case cgEventKeyDown, cgEventKeyUp, cgEventFlagsChanged:
 			e.Keycode = cgEventGetIntegerValueField(event, fieldKeyboardKeycode)
