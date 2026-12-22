@@ -41,12 +41,18 @@ func pressHotkey(pinned bool) error {
 	return nil
 }
 
-// ctrlWheelUp turns the wheel one step with Ctrl down, which stays down until the test ends.
-func ctrlWheelUp(t *testing.T) {
+// ctrlWheel puts Ctrl down until the test ends and returns turn, which turns the wheel one notch.
+func ctrlWheel(t *testing.T) (turn func(up bool)) {
 	t.Helper()
 	t.Cleanup(func() { keybdEvent.Call(vkControl, 0, keyeventfKeyUp, 0) })
 	keybdEvent.Call(vkControl, 0, 0, 0)
-	mouseEvent.Call(mouseeventfWheel, 0, 0, wheelDelta, 0)
+	return func(up bool) {
+		delta := int32(wheelDelta)
+		if !up {
+			delta = -delta
+		}
+		mouseEvent.Call(mouseeventfWheel, 0, 0, uintptr(uint32(delta)), 0)
+	}
 }
 
 func gameIsFrontApp(_ *testing.T, app *appProcess, _ *gameProcess) bool {

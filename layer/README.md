@@ -53,4 +53,6 @@ task layer:test   # also runs keys_test and scroll_test under ASan and UBSan
 The build downloads a pinned copy of the Vulkan headers, so it needs no Vulkan SDK, but it does need
 `wayland-client`. The end-to-end tests in `internal/platform/wayland/integration_layer_test.go` (`waylandtest` tag)
 run `vkcube` with the layer under headless sway: as a Wayland window and through XWayland. They skip without
-`vkcube` or a GPU that can present.
+`vkcube` or a GPU that can present. `TestStashTabScroll` in `e2e/` (`e2e/scripts/run-wayland.sh`) runs the app with
+the layer built in and the fake game drawing through Vulkan (`--vulkan`, `-tags vulkan`), then holds Ctrl and turns
+the wheel over it with `wl-keyboard -input`.

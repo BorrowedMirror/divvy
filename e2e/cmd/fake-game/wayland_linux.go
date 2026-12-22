@@ -22,7 +22,15 @@ func runWayland(g *game, w, h uint32) error {
 	ctitle, capp := C.CString(title), C.CString(appName)
 	defer C.free(unsafe.Pointer(ctitle))
 	defer C.free(unsafe.Pointer(capp))
-	wl := C.fg_open(C.int(w), C.int(h), ctitle, capp, C.uint32_t(g.color()))
+	vulkan := C.int(0)
+	if g.vulkan {
+		vulkan = 1
+	}
+	overlay := C.int(0)
+	if g.overlayPointer {
+		overlay = 1
+	}
+	wl := C.fg_open(C.int(w), C.int(h), ctitle, capp, C.uint32_t(g.color()), vulkan, overlay)
 	if wl == nil {
 		return fmt.Errorf("wayland: %s", C.GoString(C.fg_open_error()))
 	}
@@ -48,7 +56,7 @@ func runWayland(g *game, w, h uint32) error {
 		case C.FG_CLOSED:
 			return nil
 		default:
-			return errors.New("wayland: connection lost")
+			return fmt.Errorf("wayland: %s", C.GoString(C.fg_next_error()))
 		}
 	}
 }

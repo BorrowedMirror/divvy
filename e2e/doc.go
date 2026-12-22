@@ -13,7 +13,11 @@
 // Environment:
 //
 //	DIVVY_E2E_APP          test-hook app binary (default target/go/divvy-e2e)
-//	DIVVY_E2E_FAKE_GAME    fake game binary (default target/e2e/fake-game)
+//	DIVVY_E2E_FAKE_GAME    fake game binary (default target/e2e/fake-game); on native Wayland,
+//	                     built with -tags vulkan for the stash tab scroll test, which needs
+//	                     the app built with its Vulkan layer and a Vulkan driver
+//	DIVVY_E2E_WL_KEYBOARD  wl-keyboard helper (default target/e2e/wl-keyboard), whose -input mode
+//	                     holds Ctrl and turns the wheel on native Wayland
 //	DIVVY_E2E_TRIGGER      how a price check is started: hook (`trigger` over the hook), xdotool
 //	                     (a real XTest key press of the global hotkey), native (the same with
 //	                     the OS's own input injection on Windows and macOS), signal
