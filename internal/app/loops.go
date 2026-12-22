@@ -39,8 +39,15 @@ func (f *Flow) RunInputLoop(ctx context.Context) {
 					continue
 				}
 				// Ctrl+Arrow with the user's Ctrl left down: releasing it would hide the user's
-				// own release from the hook.
-				if err := p.InputSimulator.SendChord(platform.NewChord(key, platform.Ctrl)); err != nil {
+				// own release from the hook. Wayland's virtual keyboard cannot see held keys and
+				// would press and release Ctrl, so the game and the layer would take the user's
+				// Ctrl as up: a plain arrow keeps it held there.
+				chord := platform.NewChord(key, platform.Ctrl)
+				if st.backend == platform.BackendWayland {
+					chord = platform.NewChord(key)
+				}
+				slog.Debug("stash tab scroll", "delta", ev.Delta, "chord", chord.String())
+				if err := p.InputSimulator.SendChord(chord); err != nil {
 					st.RecordError("stash tab scroll", err)
 				}
 			}

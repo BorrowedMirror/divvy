@@ -65,7 +65,7 @@ static struct watch {
 	// The game's own keyboards carry the keys once hooked, and Divvy's chords are taken from them.
 	bool hooked;
 	uint8_t swallowed[DL_MAX_CODE / 8];
-	struct dl_scroll scroll;
+	struct dl_scroll_last last_scroll;
 	struct window window, sent;
 	bool sent_window;
 	// Where the pointer is on the game's surface (surface px), while it is on it.
@@ -80,6 +80,8 @@ static struct hook {
 	void *proxy;
 	const void *game;
 	uint32_t version;
+	// A pointer's wheel, kept apart from any other pointer's.
+	struct dl_scroll scroll;
 } hooks[DL_MAX_HOOKS];
 
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -410,6 +412,7 @@ static void hook(struct watch *w, void *proxy, const void *listener, const void 
 			return;
 		h->game = listener;
 		h->version = wl_proxy_get_version(proxy);
+		dl_scroll_reset(&h->scroll);
 		__atomic_store_n(&h->proxy, proxy, __ATOMIC_RELEASE);
 		// The game may have destroyed the proxy since the map was read: swap only the listener
 		// read then, which a freed proxy no longer holds.
@@ -569,11 +572,13 @@ static const struct wl_keyboard_listener keyboard_hook = {
 	.repeat_info = hook_repeat_info,
 };
 
-// end_scroll reports a frame's wheel steps while Ctrl is down (up positive, as on X11).
-static void end_scroll(struct watch *w)
+// end_scroll reports a frame's wheel steps while Ctrl is down (up positive, as on X11), once
+// for a notch that reaches more than one of the game's pointers.
+static void end_scroll(struct watch *w, struct hook *h)
 {
-	int32_t steps = dl_scroll_frame(&w->scroll);
-	if (!steps || !(dl_keys_mods(&w->keys) & DL_MOD_CTRL))
+	uint32_t time = h->scroll.time;
+	int32_t steps = dl_scroll_frame(&h->scroll);
+	if (!steps || !dl_scroll_once(&w->last_scroll, h, time) || !(dl_keys_mods(&w->keys) & DL_MOD_CTRL))
 		return;
 	char line[32];
 	snprintf(line, sizeof(line), "input wheel %d\n", -steps);
@@ -593,11 +598,13 @@ static void hook_pointer_enter(void *data, struct wl_pointer *p, uint32_t serial
 
 static void hook_pointer_leave(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *surface)
 {
+	struct hook *h = hook_of(p);
 	pthread_mutex_lock(&g_lock);
-	dl_scroll_reset(&g.scroll);
+	if (h)
+		dl_scroll_reset(&h->scroll);
 	g.pointer_in = false;
 	pthread_mutex_unlock(&g_lock);
-	if (hook_of(p) && GAME(wl_pointer_listener, p)->leave)
+	if (h && GAME(wl_pointer_listener, p)->leave)
 		GAME(wl_pointer_listener, p)->leave(data, p, serial, surface);
 }
 
@@ -623,11 +630,11 @@ static void hook_axis(void *data, struct wl_pointer *p, uint32_t time, uint32_t 
 {
 	struct hook *h = hook_of(p);
 	pthread_mutex_lock(&g_lock);
-	if (g.running && axis == WL_POINTER_AXIS_VERTICAL_SCROLL) {
-		dl_scroll_value(&g.scroll, value);
+	if (h && g.running && axis == WL_POINTER_AXIS_VERTICAL_SCROLL) {
+		dl_scroll_value(&h->scroll, value, time);
 		// Before wl_pointer 5 there are no frames: each axis event stands alone.
-		if (h && h->version < WL_POINTER_FRAME_SINCE_VERSION)
-			end_scroll(&g);
+		if (h->version < WL_POINTER_FRAME_SINCE_VERSION)
+			end_scroll(&g, h);
 	}
 	pthread_mutex_unlock(&g_lock);
 	if (h && GAME(wl_pointer_listener, p)->axis)
@@ -636,11 +643,12 @@ static void hook_axis(void *data, struct wl_pointer *p, uint32_t time, uint32_t 
 
 static void hook_frame(void *data, struct wl_pointer *p)
 {
+	struct hook *h = hook_of(p);
 	pthread_mutex_lock(&g_lock);
-	if (g.running)
-		end_scroll(&g);
+	if (h && g.running)
+		end_scroll(&g, h);
 	pthread_mutex_unlock(&g_lock);
-	if (hook_of(p) && GAME(wl_pointer_listener, p)->frame)
+	if (h && GAME(wl_pointer_listener, p)->frame)
 		GAME(wl_pointer_listener, p)->frame(data, p);
 }
 
@@ -658,21 +666,23 @@ static void hook_axis_stop(void *data, struct wl_pointer *p, uint32_t time, uint
 
 static void hook_axis_discrete(void *data, struct wl_pointer *p, uint32_t axis, int32_t discrete)
 {
+	struct hook *h = hook_of(p);
 	pthread_mutex_lock(&g_lock);
-	if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
-		dl_scroll_discrete(&g.scroll, discrete);
+	if (h && axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
+		dl_scroll_discrete(&h->scroll, discrete);
 	pthread_mutex_unlock(&g_lock);
-	if (hook_of(p) && GAME(wl_pointer_listener, p)->axis_discrete)
+	if (h && GAME(wl_pointer_listener, p)->axis_discrete)
 		GAME(wl_pointer_listener, p)->axis_discrete(data, p, axis, discrete);
 }
 
 static void hook_axis_value120(void *data, struct wl_pointer *p, uint32_t axis, int32_t value120)
 {
+	struct hook *h = hook_of(p);
 	pthread_mutex_lock(&g_lock);
-	if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
-		dl_scroll_value120(&g.scroll, value120);
+	if (h && axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
+		dl_scroll_value120(&h->scroll, value120);
 	pthread_mutex_unlock(&g_lock);
-	if (hook_of(p) && GAME(wl_pointer_listener, p)->axis_value120)
+	if (h && GAME(wl_pointer_listener, p)->axis_value120)
 		GAME(wl_pointer_listener, p)->axis_value120(data, p, axis, value120);
 }
 
