@@ -26,11 +26,7 @@ func runWayland(g *game, w, h uint32) error {
 	if g.vulkan {
 		vulkan = 1
 	}
-	overlay := C.int(0)
-	if g.overlayPointer {
-		overlay = 1
-	}
-	wl := C.fg_open(C.int(w), C.int(h), ctitle, capp, C.uint32_t(g.color()), vulkan, overlay)
+	wl := C.fg_open(C.int(w), C.int(h), ctitle, capp, C.uint32_t(g.color()), vulkan)
 	if wl == nil {
 		return fmt.Errorf("wayland: %s", C.GoString(C.fg_open_error()))
 	}

@@ -23,10 +23,9 @@ func TestStashTabScroll(t *testing.T) {
 	args := []string{"--log-keys"}
 	if waylandNative() {
 		// Native Wayland takes Ctrl + wheel from the Vulkan layer the app installs, which loads
-		// into Path of Exile 2 (told apart by its Steam app id) drawing through Vulkan. GE-Proton's
-		// Steam overlay layer holds a pointer of its own in the game.
+		// into Path of Exile 2 (told apart by its Steam app id) drawing through Vulkan.
 		t.Setenv("SteamGameId", "2694490")
-		args = append(args, "--vulkan", "--overlay-pointer")
+		args = append(args, "--vulkan")
 	}
 	game := startGame(t, fixture("rare-ring.txt"), args...)
 	focusGame(t)

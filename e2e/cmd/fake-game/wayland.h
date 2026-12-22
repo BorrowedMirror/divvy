@@ -129,8 +129,8 @@ typedef struct {
 	struct wl_seat *seat;
 	struct wl_keyboard *keyboard;
 	struct wl_pointer *pointer;
-	// --overlay-pointer: a second seat and pointer on a queue of their own, as an overlay layer
-	// (GE-Proton's Steam overlay) has in the game.
+	// With Vulkan, a second seat and pointer on a queue of their own, as GE-Proton's Steam overlay
+	// layer has in the game.
 	struct wl_event_queue *overlay_queue;
 	struct wl_seat *overlay_seat;
 	struct wl_pointer *overlay_pointer;
@@ -529,11 +529,9 @@ static const struct wl_registry_listener fg_registry_listener = {fg_global, fg_g
 static const char *fg_open_error_msg = "";
 static const char *fg_open_error(void) { return fg_open_error_msg; }
 
-// fg_open connects to $WAYLAND_DISPLAY and creates the window, drawn through Vulkan when vulkan
-// is set, with an overlay's pointer as well when overlay_pointer is set. It returns NULL and sets
-// fg_open_error on failure.
-static fg_wl *fg_open(int width, int height, const char *title, const char *app_id, uint32_t color, int vulkan,
-	int overlay_pointer) {
+// fg_open connects to $WAYLAND_DISPLAY and creates the window, drawn through Vulkan and with an
+// overlay's pointer when vulkan is set. It returns NULL and sets fg_open_error on failure.
+static fg_wl *fg_open(int width, int height, const char *title, const char *app_id, uint32_t color, int vulkan) {
 	const char **err = &fg_open_error_msg;
 	fg_wl *w = calloc(1, sizeof *w);
 	if (!w) { *err = "out of memory"; return NULL; }
@@ -551,7 +549,7 @@ static fg_wl *fg_open(int width, int height, const char *title, const char *app_
 	if (!w->seat || !w->ddm) { *err = "compositor lacks wl_seat or wl_data_device_manager"; return NULL; }
 	w->device = wl_data_device_manager_get_data_device(w->ddm, w->seat);
 	wl_data_device_add_listener(w->device, &fg_dd_listener, w);
-	if (overlay_pointer) {
+	if (vulkan) {
 		w->overlay_queue = wl_display_create_queue(w->display);
 		struct wl_display *wrapped = wl_proxy_create_wrapper(w->display);
 		if (!w->overlay_queue || !wrapped) { *err = "creating the overlay's queue failed"; return NULL; }
@@ -615,7 +613,6 @@ static int fg_next(fg_wl *w, fg_key *out) {
 		if (w->closed) return FG_CLOSED;
 		if (!w->vulkan) {
 			if (wl_display_dispatch(w->display) < 0) return FG_ERROR;
-			if (w->overlay_queue && wl_display_dispatch_queue_pending(w->display, w->overlay_queue) < 0) return FG_ERROR;
 			continue;
 		}
 #ifdef FG_VULKAN
@@ -633,7 +630,7 @@ static int fg_next(fg_wl *w, fg_key *out) {
 		}
 		// The overlay's events come after the game's, as when it catches up on the game's present.
 		if (fg_wait(w, 16) < 0 ||
-			(w->overlay_queue && wl_display_dispatch_queue_pending(w->display, w->overlay_queue) < 0)) {
+			wl_display_dispatch_queue_pending(w->display, w->overlay_queue) < 0) {
 			fg_next_error_msg = "connection lost";
 			return FG_ERROR;
 		}
