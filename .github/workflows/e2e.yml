@@ -262,7 +262,9 @@ jobs:
     permissions:
       contents: read
       id-token: write # upload coverage to Codecov without a token (OIDC)
-    runs-on: macos-latest
+    # Even attempts use macos-15: when macos-latest is short of runners, retry-runner-capacity.yml's
+    # rerun then tries the other image.
+    runs-on: ${{ contains(fromJSON('["2","4","6"]'), github.run_attempt) && 'macos-15' || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - name: Harden the runner (audit all outbound calls)
