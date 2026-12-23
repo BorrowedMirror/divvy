@@ -189,8 +189,11 @@ func TestHookReportsKeysAndTheMouse(t *testing.T) {
 			}
 		}
 	}
-	key := func() { assert.NoError(t, parts.InputSimulator.SendChord(platform.NewChord("F13"))) }
+	// Not through InputSimulator: the hook skips Divvy's own events.
+	f13, ok := macKeycode("F13")
+	require.True(t, ok)
 	for _, typ := range []platform.InputEventType{platform.KeyDown, platform.KeyUp} {
+		key := func() { post(cgEventCreateKeyboardEvent(0, f13, typ == platform.KeyDown)) }
 		expect("F13", key, func(ev platform.InputEvent) bool { return ev.Type == typ && ev.Key == "F13" })
 	}
 	x := 200.0

@@ -17,7 +17,6 @@ const (
 	cgEventSourceStatePriv int32  = -1
 	cgEventSourceStateHID  int32  = 1
 	fieldEventSourceUser   uint32 = 42 // kCGEventSourceUserData
-	injectedEventMarker    int64  = 100
 )
 
 type inputSimulator struct {

@@ -20,6 +20,8 @@ const (
 	cgEventOtherMouseDragged  uint32 = 27
 	cgEventTapDisabledTimeout uint32 = 0xFFFFFFFE
 	cgEventTapDisabledInput   uint32 = 0xFFFFFFFF
+
+	injectedEventMarker int64 = 100
 )
 
 func hookEventMask(withMouse bool) uint64 {
@@ -42,6 +44,8 @@ type cgEvent struct {
 	X, Y float64
 	// WheelY is kCGScrollWheelEventPointDeltaAxis1 (scroll events).
 	WheelY int64
+	// SourceUser is kCGEventSourceUserData.
+	SourceUser int64
 }
 
 type hookState struct {
@@ -50,6 +54,11 @@ type hookState struct {
 }
 
 func (s *hookState) mapEvent(ev cgEvent) (platform.InputEvent, bool) {
+	// The hook follows the user's input. Divvy's own chord would end a Ctrl the user holds without
+	// macOS seeing it as held, such as one posted by another app.
+	if ev.SourceUser == injectedEventMarker {
+		return platform.InputEvent{}, false
+	}
 	// Mouse buttons and horizontal-only scrolls are dropped.
 	switch ev.Type {
 	case cgEventKeyDown, cgEventKeyUp:

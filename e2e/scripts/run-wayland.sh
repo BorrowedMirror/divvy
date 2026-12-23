@@ -10,8 +10,9 @@
 #       key press caught by the app's X11 hotkey grab (DIVVY_E2E_TRIGGER=xdotool).
 # Env: SKIP_BUILD=1; the DIVVY_E2E_* knobs in e2e/doc.go.
 # Needs: sway swaymsg dbus-run-session go pnpm, the wayland-client and xkbcommon headers (for
-# the wl-keyboard helper and the fake game's Wayland window), Xwayland + xdotool for
-# E2E_XWAYLAND=1.
+# the wl-keyboard helper and the fake game's Wayland window), the Vulkan headers and a Vulkan
+# driver (lavapipe will do) for the fake game's --vulkan (the stash tab scroll test), Xwayland +
+# xdotool for E2E_XWAYLAND=1.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -26,6 +27,8 @@ if [ -z "${DIVVY_E2E_IN_SESSION:-}" ]; then
     done
   fi
   . "$here/build.sh"
+  # Native Wayland: the stash tab scroll test runs the fake game through Vulkan, for the layer.
+  [ -z "${E2E_XWAYLAND:-}" ] && export FAKE_GAME_TAGS=${FAKE_GAME_TAGS-vulkan}
   e2e_build
   export DIVVY_E2E_IN_SESSION=1
   exec dbus-run-session -- "$0" "$@"
@@ -38,6 +41,9 @@ trap cleanup EXIT
 
 export XDG_RUNTIME_DIR=$work/run
 mkdir -m 700 "$XDG_RUNTIME_DIR"
+# The app installs its Vulkan layer under XDG_DATA_HOME, where the fake game's Vulkan loader
+# finds it: keep it in this session, out of the user's own.
+export XDG_DATA_HOME=$work/data
 unset DISPLAY WAYLAND_DISPLAY
 xwayland=disable
 [ -n "${E2E_XWAYLAND:-}" ] && xwayland=enable

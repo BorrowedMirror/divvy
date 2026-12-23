@@ -147,7 +147,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/linux-deps
         with:
-          extra: sway wl-clipboard grim
+          extra: sway wl-clipboard grim libvulkan-dev mesa-vulkan-drivers
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -167,12 +167,13 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
-      - name: Build web, app (test hook), wl-keyboard and fake game
+      - name: Build web, Vulkan layer, app (test hook), wl-keyboard and fake game (Vulkan)
         run: |
           pnpm --dir web build
+          bash layer/build.sh
           go build -tags gtk3,testhook -o target/go/divvy-e2e ./cmd/divvy
           go build -o target/e2e/wl-keyboard ./e2e/cmd/wl-keyboard
-          go build -o target/e2e/fake-game ./e2e/cmd/fake-game
+          go build -tags vulkan -o target/e2e/fake-game ./e2e/cmd/fake-game
       - name: Run e2e (script starts headless sway + virtual keyboard in a D-Bus session)
         env:
           SKIP_BUILD: "1"

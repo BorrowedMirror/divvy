@@ -72,6 +72,25 @@ func TestCtrlWheelOverTheGameSwitchesStashTabs(t *testing.T) {
 	})
 }
 
+func TestCtrlWheelOnWaylandSendsAPlainArrow(t *testing.T) {
+	st := newTestState(t)
+	st.backend = platform.BackendWayland
+	withSettings(st, func(s *config.Settings) { s.Stash.CtrlScrollTabs = true })
+	synctest.Test(t, func(t *testing.T) {
+		a, _, h := newTestAppOn(t, st, platformtest.Options{Window: game()})
+		a.RunInputLoop(t.Context())
+		emit := func(ev platform.InputEvent) {
+			require.True(t, h.InputListener.Emit(ev))
+			synctest.Wait()
+		}
+		emit(platform.InputEvent{Type: platform.KeyDown, Key: "ControlLeft"})
+		emit(platform.InputEvent{Type: platform.Wheel, Delta: 1})
+		emit(platform.InputEvent{Type: platform.Wheel, Delta: -1})
+		assert.Equal(t, []platform.Chord{platform.NewChord("ArrowLeft"), platform.NewChord("ArrowRight")},
+			h.InputSimulator.Sent())
+	})
+}
+
 func TestCtrlWheelNeedsTheSetting(t *testing.T) {
 	st := newTestState(t)
 	synctest.Test(t, func(t *testing.T) {

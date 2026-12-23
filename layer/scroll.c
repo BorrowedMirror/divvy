@@ -2,7 +2,11 @@
 
 #include <string.h>
 
-void dl_scroll_value(struct dl_scroll *s, int32_t value) { s->value += value; }
+void dl_scroll_value(struct dl_scroll *s, int32_t value, uint32_t time)
+{
+	s->value += value;
+	s->time = time;
+}
 
 void dl_scroll_discrete(struct dl_scroll *s, int32_t discrete)
 {
@@ -35,3 +39,13 @@ int32_t dl_scroll_frame(struct dl_scroll *s)
 }
 
 void dl_scroll_reset(struct dl_scroll *s) { memset(s, 0, sizeof(*s)); }
+
+bool dl_scroll_once(struct dl_scroll_last *last, const void *pointer, uint32_t time)
+{
+	if (last->valid && last->time == time && last->pointer != pointer)
+		return false;
+	last->pointer = pointer;
+	last->time = time;
+	last->valid = true;
+	return true;
+}

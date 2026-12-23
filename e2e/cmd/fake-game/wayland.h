@@ -1,5 +1,7 @@
 // Native Wayland window for fake-game (wayland_linux.go): an xdg_toplevel with a solid wl_shm
-// buffer, a wl_keyboard (xkbcommon keymap) and a wl_data_source for the clipboard.
+// buffer (or, with --vulkan in a build with the vulkan tag, a swapchain cleared on every frame:
+// vulkan.h), a wl_keyboard
+// (xkbcommon keymap), a wl_pointer and a wl_data_source for the clipboard.
 //
 // The xdg-shell tables below are the subset of what `wayland-scanner private-code` generates
 // for xdg-shell.xml (xdg_wm_base, xdg_surface, xdg_toplevel at version 1, up to the last
@@ -35,6 +37,10 @@
 #include <unistd.h>
 #include <wayland-client.h>
 #include <xkbcommon/xkbcommon.h>
+
+#ifdef FG_VULKAN
+#include "vulkan.h"
+#endif
 
 // --- xdg-shell (subset) ---------------------------------------------------------------------
 
@@ -122,6 +128,12 @@ typedef struct {
 	struct wl_shm *shm;
 	struct wl_seat *seat;
 	struct wl_keyboard *keyboard;
+	struct wl_pointer *pointer;
+	// With Vulkan, a second seat and pointer on a queue of their own, as GE-Proton's Steam overlay
+	// layer has in the game.
+	struct wl_event_queue *overlay_queue;
+	struct wl_seat *overlay_seat;
+	struct wl_pointer *overlay_pointer;
 	struct wl_data_device_manager *ddm;
 	struct wl_data_device *device;
 	struct wl_proxy *wm_base, *xdg_surface, *toplevel;
@@ -131,6 +143,11 @@ typedef struct {
 	int want_width, want_height; // from the last toplevel configure (0: our choice)
 	int drawn, ready_pending, closed;
 	uint32_t color;
+
+	int vulkan;
+#ifdef FG_VULKAN
+	fg_vk vk;
+#endif
 
 	struct xkb_context *xkb;
 	struct xkb_keymap *keymap;
@@ -153,8 +170,10 @@ static void fg_buffer_release(void *data, struct wl_buffer *buffer) {
 }
 static const struct wl_buffer_listener fg_buffer_listener = {fg_buffer_release};
 
-// fg_draw commits a new buffer filled with w->color (0xRRGGBB).
+// fg_draw commits a new buffer filled with w->color (0xRRGGBB). With Vulkan, fg_next presents
+// one on every frame instead.
 static int fg_draw(fg_wl *w) {
+	if (w->vulkan) return 0;
 	int width = w->width, height = w->height;
 	size_t stride = (size_t)width * 4, size = stride * (size_t)height;
 	int fd = memfd_create("fake-game", MFD_CLOEXEC);
@@ -192,7 +211,10 @@ static void fg_xdg_configure(void *data, struct wl_proxy *xs, uint32_t serial) {
 	wl_proxy_marshal_flags(xs, 4, NULL, wl_proxy_get_version(xs), 0, serial); // ack_configure
 	int width = w->want_width > 0 ? w->want_width : w->width;
 	int height = w->want_height > 0 ? w->want_height : w->height;
-	if (!w->drawn || width != w->width || height != w->height) {
+	if (w->vulkan) {
+		w->width = width;
+		w->height = height;
+	} else if (!w->drawn || width != w->width || height != w->height) {
 		w->width = width;
 		w->height = height;
 		fg_draw(w);
@@ -281,8 +303,53 @@ static const struct wl_keyboard_listener fg_kb_listener = {
 	fg_kb_keymap, fg_kb_enter, fg_kb_leave, fg_kb_key, fg_kb_modifiers, fg_kb_repeat,
 };
 
+// --- pointer --------------------------------------------------------------------------------
+
+// The game only needs a wl_pointer to exist: Divvy's layer reads the wheel from it.
+static void fg_ptr_enter(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *s, wl_fixed_t x, wl_fixed_t y) {
+	(void)data, (void)p, (void)serial, (void)s, (void)x, (void)y;
+}
+static void fg_ptr_leave(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *s) {
+	(void)data, (void)p, (void)serial, (void)s;
+}
+static void fg_ptr_motion(void *data, struct wl_pointer *p, uint32_t time, wl_fixed_t x, wl_fixed_t y) {
+	(void)data, (void)p, (void)time, (void)x, (void)y;
+}
+static void fg_ptr_button(void *data, struct wl_pointer *p, uint32_t serial, uint32_t time, uint32_t button, uint32_t state) {
+	(void)data, (void)p, (void)serial, (void)time, (void)button, (void)state;
+}
+static void fg_ptr_axis(void *data, struct wl_pointer *p, uint32_t time, uint32_t axis, wl_fixed_t value) {
+	(void)data, (void)p, (void)time, (void)axis, (void)value;
+}
+static void fg_ptr_frame(void *data, struct wl_pointer *p) { (void)data, (void)p; }
+static void fg_ptr_axis_source(void *data, struct wl_pointer *p, uint32_t source) { (void)data, (void)p, (void)source; }
+static void fg_ptr_axis_stop(void *data, struct wl_pointer *p, uint32_t time, uint32_t axis) {
+	(void)data, (void)p, (void)time, (void)axis;
+}
+static void fg_ptr_axis_discrete(void *data, struct wl_pointer *p, uint32_t axis, int32_t discrete) {
+	(void)data, (void)p, (void)axis, (void)discrete;
+}
+static const struct wl_pointer_listener fg_ptr_listener = {
+	.enter = fg_ptr_enter,
+	.leave = fg_ptr_leave,
+	.motion = fg_ptr_motion,
+	.button = fg_ptr_button,
+	.axis = fg_ptr_axis,
+	.frame = fg_ptr_frame,
+	.axis_source = fg_ptr_axis_source,
+	.axis_stop = fg_ptr_axis_stop,
+	.axis_discrete = fg_ptr_axis_discrete,
+};
+
 static void fg_seat_caps(void *data, struct wl_seat *seat, uint32_t caps) {
 	fg_wl *w = data;
+	if ((caps & WL_SEAT_CAPABILITY_POINTER) && !w->pointer) {
+		w->pointer = wl_seat_get_pointer(seat);
+		wl_pointer_add_listener(w->pointer, &fg_ptr_listener, w);
+	} else if (!(caps & WL_SEAT_CAPABILITY_POINTER) && w->pointer) {
+		wl_pointer_release(w->pointer);
+		w->pointer = NULL;
+	}
 	if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !w->keyboard) {
 		w->keyboard = wl_seat_get_keyboard(seat);
 		wl_keyboard_add_listener(w->keyboard, &fg_kb_listener, w);
@@ -295,6 +362,30 @@ static void fg_seat_name(void *data, struct wl_seat *seat, const char *name) {
 	(void)data, (void)seat, (void)name;
 }
 static const struct wl_seat_listener fg_seat_listener = {fg_seat_caps, fg_seat_name};
+
+static void fg_overlay_seat_caps(void *data, struct wl_seat *seat, uint32_t caps) {
+	fg_wl *w = data;
+	if ((caps & WL_SEAT_CAPABILITY_POINTER) && !w->overlay_pointer) {
+		w->overlay_pointer = wl_seat_get_pointer(seat);
+		wl_pointer_add_listener(w->overlay_pointer, &fg_ptr_listener, w);
+	} else if (!(caps & WL_SEAT_CAPABILITY_POINTER) && w->overlay_pointer) {
+		wl_pointer_release(w->overlay_pointer);
+		w->overlay_pointer = NULL;
+	}
+}
+static const struct wl_seat_listener fg_overlay_seat_listener = {fg_overlay_seat_caps, fg_seat_name};
+
+static void fg_overlay_global(void *data, struct wl_registry *r, uint32_t name, const char *iface, uint32_t version) {
+	fg_wl *w = data;
+	if (!w->overlay_seat && strcmp(iface, wl_seat_interface.name) == 0) {
+		w->overlay_seat = wl_registry_bind(r, name, &wl_seat_interface, version < 8 ? version : 8);
+		wl_seat_add_listener(w->overlay_seat, &fg_overlay_seat_listener, w);
+	}
+}
+static void fg_overlay_global_remove(void *data, struct wl_registry *r, uint32_t name) {
+	(void)data, (void)r, (void)name;
+}
+static const struct wl_registry_listener fg_overlay_registry_listener = {fg_overlay_global, fg_overlay_global_remove};
 
 // --- clipboard ------------------------------------------------------------------------------
 
@@ -438,15 +529,16 @@ static const struct wl_registry_listener fg_registry_listener = {fg_global, fg_g
 static const char *fg_open_error_msg = "";
 static const char *fg_open_error(void) { return fg_open_error_msg; }
 
-// fg_open connects to $WAYLAND_DISPLAY and creates the window. It returns NULL and sets
-// fg_open_error on failure.
-static fg_wl *fg_open(int width, int height, const char *title, const char *app_id, uint32_t color) {
+// fg_open connects to $WAYLAND_DISPLAY and creates the window, drawn through Vulkan and with an
+// overlay's pointer when vulkan is set. It returns NULL and sets fg_open_error on failure.
+static fg_wl *fg_open(int width, int height, const char *title, const char *app_id, uint32_t color, int vulkan) {
 	const char **err = &fg_open_error_msg;
 	fg_wl *w = calloc(1, sizeof *w);
 	if (!w) { *err = "out of memory"; return NULL; }
 	w->width = width;
 	w->height = height;
 	w->color = color;
+	w->vulkan = vulkan;
 	w->xkb = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
 	w->display = wl_display_connect(NULL);
 	if (!w->display) { *err = "cannot connect to $WAYLAND_DISPLAY"; return NULL; }
@@ -457,6 +549,16 @@ static fg_wl *fg_open(int width, int height, const char *title, const char *app_
 	if (!w->seat || !w->ddm) { *err = "compositor lacks wl_seat or wl_data_device_manager"; return NULL; }
 	w->device = wl_data_device_manager_get_data_device(w->ddm, w->seat);
 	wl_data_device_add_listener(w->device, &fg_dd_listener, w);
+	if (vulkan) {
+		w->overlay_queue = wl_display_create_queue(w->display);
+		struct wl_display *wrapped = wl_proxy_create_wrapper(w->display);
+		if (!w->overlay_queue || !wrapped) { *err = "creating the overlay's queue failed"; return NULL; }
+		wl_proxy_set_queue((struct wl_proxy *)wrapped, w->overlay_queue);
+		struct wl_registry *registry = wl_display_get_registry(wrapped);
+		wl_proxy_wrapper_destroy(wrapped);
+		wl_registry_add_listener(registry, &fg_overlay_registry_listener, w);
+		if (wl_display_roundtrip_queue(w->display, w->overlay_queue) < 0) { *err = "overlay registry roundtrip failed"; return NULL; }
+	}
 
 	w->surface = wl_compositor_create_surface(w->compositor);
 	w->xdg_surface = wl_proxy_marshal_flags(w->wm_base, 2, &fg_xdg_surface_interface, wl_proxy_get_version(w->wm_base), 0, NULL, w->surface);
@@ -467,7 +569,32 @@ static fg_wl *fg_open(int width, int height, const char *title, const char *app_
 	wl_proxy_marshal_flags(w->toplevel, 3, NULL, wl_proxy_get_version(w->toplevel), 0, app_id);
 	wl_surface_commit(w->surface); // initial commit without a buffer: asks for a configure
 	if (wl_display_roundtrip(w->display) < 0) { *err = "roundtrip failed"; return NULL; }
+#ifdef FG_VULKAN
+	if (vulkan && fg_vk_open(&w->vk, w->display, w->surface) < 0) { *err = fg_vk_error; return NULL; }
+#else
+	if (vulkan) { *err = "--vulkan needs a fake-game built with -tags vulkan"; return NULL; }
+#endif
 	return w;
+}
+
+static const char *fg_next_error_msg = "connection lost";
+static const char *fg_next_error(void) { return fg_next_error_msg; }
+
+static int fg_wait(fg_wl *w, int timeout_ms) {
+	while (wl_display_prepare_read(w->display) != 0) {
+		if (wl_display_dispatch_pending(w->display) < 0) return -1;
+	}
+	if (wl_display_flush(w->display) < 0 && errno != EAGAIN) {
+		wl_display_cancel_read(w->display);
+		return -1;
+	}
+	struct pollfd p = {wl_display_get_fd(w->display), POLLIN, 0};
+	if (poll(&p, 1, timeout_ms) > 0) {
+		if (wl_display_read_events(w->display) < 0) return -1;
+	} else {
+		wl_display_cancel_read(w->display);
+	}
+	return wl_display_dispatch_pending(w->display) < 0 ? -1 : 0;
 }
 
 // fg_next dispatches until there is something for Go: FG_READY (first frame committed),
@@ -484,7 +611,29 @@ static int fg_next(fg_wl *w, fg_key *out) {
 			return FG_KEY;
 		}
 		if (w->closed) return FG_CLOSED;
-		if (wl_display_dispatch(w->display) < 0) return FG_ERROR;
+		if (!w->vulkan) {
+			if (wl_display_dispatch(w->display) < 0) return FG_ERROR;
+			continue;
+		}
+#ifdef FG_VULKAN
+		int presented = fg_vk_frame(&w->vk, (uint32_t)w->width, (uint32_t)w->height, w->color);
+		if (presented < 0) {
+			fg_next_error_msg = fg_vk_error;
+			return FG_ERROR;
+		}
+#else
+		int presented = 0;
+#endif
+		if (presented && !w->drawn) {
+			w->drawn = 1;
+			w->ready_pending = 1;
+		}
+		// The overlay's events come after the game's, as when it catches up on the game's present.
+		if (fg_wait(w, 16) < 0 ||
+			wl_display_dispatch_queue_pending(w->display, w->overlay_queue) < 0) {
+			fg_next_error_msg = "connection lost";
+			return FG_ERROR;
+		}
 	}
 }
 

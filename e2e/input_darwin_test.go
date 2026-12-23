@@ -74,16 +74,22 @@ func pressHotkey(pinned bool) error {
 	)
 }
 
-// ctrlWheelUp turns the wheel one step with Ctrl down, which stays down until the test ends.
-func ctrlWheelUp(t *testing.T) {
+// ctrlWheel puts Ctrl down until the test ends and returns turn, which turns the wheel one notch.
+func ctrlWheel(t *testing.T) (turn func(up bool)) {
 	t.Helper()
 	require.NoError(t, loadCG())
 	t.Cleanup(func() { _ = postKey(kVKControl, false, 0) })
 	require.NoError(t, postKey(kVKControl, true, flagControl))
-	ev := cg.scrollEvent(0, lineUnits, 1, 1, 0, 0)
-	require.NotZero(t, ev)
-	cg.setFlags(ev, flagControl)
-	cg.post(hidEventTap, ev)
+	return func(up bool) {
+		lines := int32(1)
+		if !up {
+			lines = -1
+		}
+		ev := cg.scrollEvent(0, lineUnits, 1, lines, 0, 0)
+		require.NotZero(t, ev)
+		cg.setFlags(ev, flagControl)
+		cg.post(hidEventTap, ev)
+	}
 }
 
 func gameIsFrontApp(t *testing.T, _ *appProcess, game *gameProcess) bool {

@@ -14,6 +14,9 @@ func run(g *game, w, h uint32) error {
 	if os.Getenv("WAYLAND_DISPLAY") != "" {
 		return runWayland(g, w, h)
 	}
+	if g.vulkan {
+		return errors.New("--vulkan needs native Wayland (WAYLAND_DISPLAY)")
+	}
 	if os.Getenv("DISPLAY") == "" {
 		return errors.New("no display: neither WAYLAND_DISPLAY nor DISPLAY is set")
 	}

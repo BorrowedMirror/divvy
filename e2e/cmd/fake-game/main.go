@@ -4,12 +4,15 @@
 //
 //	go build -o target/e2e/fake-game ./e2e/cmd/fake-game
 //	fake-game (--item <file> | --corpus-id <id>) [--advanced-item <file> | --advanced-corpus-id <id>]
-//	          [--corpus-dir <dir>] [--exit-after <secs>] [--size WxH] [--log-keys]
+//	          [--corpus-dir <dir>] [--exit-after <secs>] [--size WxH] [--log-keys] [--vulkan]
 //
 // Stdout protocol (one line per write): `READY` once the window has been drawn and mapped,
 // `COPIED <n>` after the n-th copy (n starts at 1), `EXIT` before exiting. With --log-keys it
 // also prints `KEY <mods+code>` for every key press and `PASTE <text>` on Ctrl+V.
-// FAKE_GAME_DEBUG=1 logs window events to stderr.
+// FAKE_GAME_DEBUG=1 logs window events to stderr. --vulkan (native Wayland only) runs as the real
+// game does under GE-Proton: it draws the window through a Vulkan swapchain, so that Vulkan layers
+// such as Divvy's load in it, and holds a second wl_pointer on an event queue of its own, as
+// GE-Proton's Steam overlay layer does.
 //
 // Backends: X11 (also XWayland) over xgb, native Wayland over libwayland-client (cgo, used when
 // WAYLAND_DISPLAY is set), Win32 and AppKit (purego). The clipboard stays owned for the whole
@@ -23,6 +26,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -41,6 +45,7 @@ type options struct {
 	hasExitAfter               bool
 	width, height              uint32
 	logKeys                    bool
+	vulkan                     bool
 }
 
 func parseArgs(args []string, getenv func(string) string) (options, error) {
@@ -66,6 +71,7 @@ func parseArgs(args []string, getenv func(string) string) (options, error) {
 		return err
 	})
 	fs.BoolVar(&o.logKeys, "log-keys", false, "print `KEY <mods+code>` per key press and `PASTE <text>` on Ctrl+V")
+	fs.BoolVar(&o.vulkan, "vulkan", false, "draw through Vulkan (native Wayland only)")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			fs.SetOutput(os.Stderr)
@@ -185,6 +191,7 @@ type clipboard interface {
 type game struct {
 	items   items
 	logKeys bool
+	vulkan  bool
 	debug   bool
 	copies  int
 	ready   bool
@@ -289,12 +296,16 @@ func main() {
 		fmt.Fprintf(os.Stderr, "fake-game: %v (see -h)\n", err)
 		os.Exit(2)
 	}
+	if o.vulkan && runtime.GOOS != "linux" {
+		fmt.Fprintln(os.Stderr, "fake-game: --vulkan needs native Wayland")
+		os.Exit(2)
+	}
 	it, err := loadItems(o)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "fake-game: %v\n", err)
 		os.Exit(1)
 	}
-	g := &game{items: it, logKeys: o.logKeys, debug: os.Getenv("FAKE_GAME_DEBUG") == "1"}
+	g := &game{items: it, logKeys: o.logKeys, vulkan: o.vulkan, debug: os.Getenv("FAKE_GAME_DEBUG") == "1"}
 	if o.hasExitAfter {
 		time.AfterFunc(time.Duration(max(o.exitAfter, 0)*float64(time.Second)), func() {
 			say("EXIT")

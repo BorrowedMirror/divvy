@@ -105,6 +105,8 @@ func isX11() bool {
 	return runtime.GOOS == "linux" && os.Getenv("DISPLAY") != "" && os.Getenv("WAYLAND_DISPLAY") == ""
 }
 
+func waylandNative() bool { return runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "" }
+
 // ---------------------------------------------------------------------------------------------
 // Test hook client
 // ---------------------------------------------------------------------------------------------
