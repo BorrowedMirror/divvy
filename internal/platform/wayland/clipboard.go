@@ -31,21 +31,26 @@ func detectWLClipboard() *wlClipboard {
 	return &wlClipboard{paste: paste, copy: cp, run: runCmd}
 }
 
-const pipeWait = 200 * time.Millisecond
+const (
+	pipeWait = 200 * time.Millisecond
+	// Every successful wl-copy waits this long; only a failed one has output to read.
+	copyPipeWait = 10 * time.Millisecond
+)
 
 func runCmd(name string, stdin []byte, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), commandTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // name is wl-copy or wl-paste, chosen by this package
-	if stdin != nil {
-		cmd.Stdin = bytes.NewReader(stdin)
-	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	// wl-copy exits once a background copy of itself serves the clipboard, and that copy keeps
-	// the output pipes open until the clipboard is replaced: stop waiting for them pipeWait
-	// after the command exits.
+	// the output pipes open until the clipboard is replaced: stop waiting for them soon after
+	// the command exits.
 	cmd.WaitDelay = pipeWait
+	if stdin != nil {
+		cmd.Stdin = bytes.NewReader(stdin)
+		cmd.WaitDelay = copyPipeWait
+	}
 	out, err := cmd.Output()
 	if errors.Is(err, exec.ErrWaitDelay) {
 		err = nil

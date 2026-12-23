@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -278,8 +279,8 @@ func (f *Flow) Trigger(pinned bool) {
 	})
 }
 
-// Gives the game time to keep up.
-const macroStepGap = 40 * time.Millisecond
+// Gives the game time to see a clipboard change, or to read a paste before the next change.
+const clipboardSettle = 40 * time.Millisecond
 
 func (f *Flow) runMacro(steps func() ([]macroStep, error)) {
 	f.goSafe("macro", func() {
@@ -297,22 +298,36 @@ func (f *Flow) runMacro(steps func() ([]macroStep, error)) {
 		st.macroMu.Lock()
 		defer st.macroMu.Unlock()
 		previous, hadText, _ := p.Clipboard.Text()
-		pasted := false
-		for _, step := range list {
-			var err error
-			if step.paste {
-				pasted = true
-				if err = p.Clipboard.SetText(step.text); err == nil && f.sleep(macroStepGap) {
-					err = p.InputSimulator.SendChord(platform.NewChord("KeyV", platform.Ctrl))
+		setText := func(text string) error {
+			if err := p.Clipboard.SetText(text); err != nil {
+				return err
+			}
+			f.sleep(clipboardSettle)
+			return f.ctx.Err()
+		}
+		// The first text goes on the clipboard before any key, so the chat box is not left open
+		// while the clipboard changes.
+		firstPaste := slices.IndexFunc(list, func(s macroStep) bool { return s.paste })
+		pasted := firstPaste >= 0
+		if pasted {
+			err = setText(list[firstPaste].text)
+		}
+		for i, step := range list {
+			if err == nil && step.paste && i != firstPaste {
+				f.sleep(clipboardSettle)
+				err = setText(step.text)
+			}
+			if err == nil {
+				chord := step.chord
+				if step.paste {
+					chord = platform.NewChord("KeyV", platform.Ctrl)
 				}
-			} else {
-				err = p.InputSimulator.SendChord(step.chord)
+				err = p.InputSimulator.SendChord(chord)
 			}
 			if err != nil {
-				st.RecordError("chat command / stash search", err)
-				break
-			}
-			if !f.sleep(macroStepGap) {
+				if f.ctx.Err() == nil {
+					st.RecordError("chat command / stash search", err)
+				}
 				break
 			}
 		}
