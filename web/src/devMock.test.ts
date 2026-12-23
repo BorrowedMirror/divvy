@@ -4,10 +4,14 @@ import { commands, events } from "@src/bindings";
 import { installDevMock, previewPlatform } from "@src/devMock";
 import { diagnostics, filterSet, itemCopied, leagues, priceSummary, settings } from "@test/fixtures";
 
-// The fixtures with the settings hotkey the app ships with, as the preview shows them.
+// The fixtures with the settings hotkey the app ships with and PoB Redux on, as the preview shows them.
 function shipped() {
   const s = settings();
-  return { ...s, hotkeys: { ...s.hotkeys, open_settings: { modifiers: ["ctrl" as const], key: "Space" } } };
+  return {
+    ...s,
+    hotkeys: { ...s.hotkeys, open_settings: { modifiers: ["ctrl" as const], key: "Space" } },
+    pob: { ...s.pob, enabled: true },
+  };
 }
 
 test("dev mock answers every command from fixtures", async () => {

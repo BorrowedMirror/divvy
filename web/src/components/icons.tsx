@@ -72,6 +72,31 @@ export const TradeIcon = () => (
   </svg>
 );
 
+export const ScaleIcon = () => (
+  <svg {...navBase} aria-hidden="true">
+    <path d="M8 2.5v11M5 13.5h6M3 4.5h10M3 4.5l-1.5 4.5h3zM13 4.5l-1.5 4.5h3z" />
+  </svg>
+);
+
+export const ListIcon = () => (
+  <svg {...navBase} aria-hidden="true">
+    <rect x="2" y="2.5" width="12" height="4.5" rx="1" />
+    <path d="M2.5 10h11M2.5 13h7" />
+  </svg>
+);
+
+export const ArrowUpIcon = () => (
+  <svg {...navBase} aria-hidden="true">
+    <path d="M8 13V3M4 7l4-4 4 4" />
+  </svg>
+);
+
+export const ArrowDownIcon = () => (
+  <svg {...navBase} aria-hidden="true">
+    <path d="M8 3v10M4 9l4 4 4-4" />
+  </svg>
+);
+
 export const LayersIcon = () => (
   <svg {...navBase} aria-hidden="true">
     <rect x="2" y="2.5" width="8" height="7" rx="1" />

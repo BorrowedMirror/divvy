@@ -26,6 +26,11 @@ func TestJSONShapes(t *testing.T) {
 			`"price_check_pinned"`,
 		},
 		{
+			"CompareBuildAction",
+			Action(CompareBuild),
+			`"compare_build"`,
+		},
+		{
 			"ChatAction",
 			ChatAction(2),
 			`{"chat":2}`,

@@ -1,4 +1,6 @@
 import type {
+  Builds_Serialize,
+  Comparison_Serialize,
   Diagnostics_Serialize,
   FilterSet_Serialize,
   IpcError_Serialize,
@@ -107,7 +109,7 @@ export function filterSet(overrides: Partial<FilterSet_Serialize> = {}): FilterS
 }
 
 export function itemCopied(overrides: Partial<ItemCopied_Serialize> = {}): ItemCopied_Serialize {
-  return { item: parsedItem(), filters: filterSet(), pinned: false, ...overrides };
+  return { item: parsedItem(), filters: filterSet(), pinned: false, sections: ["price_check"], ...overrides };
 }
 
 export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): PriceSummary_Serialize {
@@ -148,11 +150,16 @@ export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): P
 
 export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_Serialize {
   return {
-    version: 2,
+    version: 3,
     league: { auto_detect: true, league: "Standard" },
     hotkeys: {
-      price_check: { modifiers: ["ctrl"], key: "KeyD" },
-      price_check_pinned: { modifiers: ["ctrl", "alt"], key: "KeyD" },
+      item_summary: { modifiers: ["ctrl"], key: "KeyD" },
+      item_summary_pinned: null,
+      price_check: { modifiers: ["ctrl"], key: "KeyP" },
+      price_check_pinned: null,
+      compare_build: { modifiers: ["ctrl"], key: "KeyB" },
+      compare_build_pinned: null,
+      pinned_modifier: "alt",
       open_settings: { modifiers: [], key: "F10" },
       open_trade: { modifiers: [], key: "" },
       advanced_copy: false,
@@ -186,6 +193,27 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
     },
     chat: { commands: [{ chord: { modifiers: [], key: "F5" }, text: "/hideout", send: true }], game_log: "" },
     stash: { searches: [], ctrl_scroll_tabs: false },
+    summary: { sections: ["compare_build", "price_check"] },
+    pob: {
+      enabled: false,
+      port: 7315,
+      classes: [
+        "weapon",
+        "shield",
+        "buckler",
+        "focus",
+        "quiver",
+        "helmet",
+        "body_armour",
+        "gloves",
+        "boots",
+        "amulet",
+        "ring",
+        "belt",
+        "jewel",
+      ],
+      both_slots: true,
+    },
     waystone: {
       flags: { "Players have -#% to all maximum Resistances": "danger", "#% increased Pack Size in Map": "good" },
     },
@@ -236,4 +264,41 @@ export const leagues: League_Serialize[] = [
 
 export function ipcError(kind: string, message = "boom", retry_after_ms: number | null = null): IpcError_Serialize {
   return { kind, message, retry_after_ms };
+}
+
+export function pobBuilds(): Builds_Serialize {
+  return {
+    open: { name: "Nightfall", level: 65, path: "/builds/Nightfall.xml" },
+    saved: [
+      { path: "/builds/Nightfall.xml", name: "Nightfall", class: "Shadow", level: 65 },
+      { path: "/builds/Nightfall endgame.xml", name: "Nightfall endgame", class: "Shadow", level: 92 },
+      { path: "/builds/New.xml", name: "New", class: "", level: 0 },
+    ],
+  };
+}
+
+export function comparison(): Comparison_Serialize {
+  return {
+    build: { name: "Nightfall", level: 65 },
+    minions: false,
+    slots: [
+      {
+        slot: "Helmet",
+        replaces: "Victory Star, Tribal Mask",
+        verdict: "trade_off",
+        changes: [
+          { stat: "CombinedDPS", from: 9120, to: 8610 },
+          { stat: "TotalEHP", from: 4335, to: 4874 },
+          { stat: "Life", from: 1106, to: 1191 },
+          { stat: "ColdResist", from: 21, to: 53 },
+          { stat: "Dex", from: 122, to: 101 },
+        ],
+        requirements_short: ["level 70"],
+        others_short: [
+          { slot: "Boots", item: "Anarchy Urge, Steelpoint Shoes", attribute: "Dex", required: 108, have: 101 },
+        ],
+        not_counted: [],
+      },
+    ],
+  };
 }

@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "查價",
-    "empty": "在遊戲中將滑鼠游標停在物品上，按下 {{hotkey}} 即可查價。",
+    "empty": "在遊戲中將滑鼠游標停在物品上，按下 {{hotkey}} 即可查看物品概覽。",
     "openSettings": "開啟設定",
     "pin": "釘選浮動視窗",
     "unpin": "取消釘選",
@@ -146,11 +146,13 @@
     "tabs": {
       "general": "一般",
       "hotkeys": "熱鍵",
-      "trade": "交易",
+      "trade": "查價",
       "overlay": "浮動視窗",
       "platform": "平台",
       "waystones": "換界石",
-      "ingame": "遊戲內"
+      "ingame": "遊戲內",
+      "pob": "Path of Building",
+      "summary": "物品概覽"
     },
     "groups": {
       "appearance": "外觀",
@@ -212,7 +214,8 @@
     "itemLinks": "面板中的物品連結",
     "results": "價格與刊登",
     "resultsOverflow": "屬性較多的物品",
-    "resultsOverflowHelp": "當物品屬性多到面板需要捲動時，價格與刊登顯示的位置。"
+    "resultsOverflowHelp": "當物品屬性多到面板需要捲動時，價格與刊登顯示的位置。",
+    "resultsPlace": "在面板中的位置"
   },
   "theme": {
     "system": "依系統",
@@ -240,8 +243,16 @@
   },
   "hotkeys": {
     "help": "點選一個熱鍵，再按下新的按鍵組合。按 Esc 取消，點選「清除」即可移除。再次按下熱鍵會關閉它開啟的視窗。",
+    "item_summary": "物品概覽",
+    "item_summary_pinned": "物品概覽（釘選）",
     "price_check": "查價",
     "price_check_pinned": "查價（釘選）",
+    "compare_build": "與流派比較",
+    "compare_build_pinned": "與流派比較（釘選）",
+    "hold": "按住以釘選開啟",
+    "holdHelp": "自動填入上方的釘選熱鍵。點選任一個可改用其他按鍵。",
+    "holdOff": "關閉",
+    "addPinned": "新增釘選鍵",
     "open_settings": "開啟設定",
     "pressKeys": "請按鍵…",
     "notSet": "未設定",
@@ -262,7 +273,8 @@
     "panelWidth": "請輸入 360 到 960 之間的整數。",
     "panelMaxHeight": "請輸入 200 到 4000 之間的整數，或留空以符合螢幕。",
     "hotkeyClash": "此熱鍵已被其他動作使用。",
-    "poesessid": "只能使用英文字母和數字。"
+    "poesessid": "只能使用英文字母和數字。",
+    "pobPort": "請輸入 1024 到 65535 之間的整數。"
   },
   "diagnostics": {
     "title": "診斷",
@@ -304,7 +316,7 @@
     "generic": "缺少權限：{{permission}}"
   },
   "tray": {
-    "priceCheck": "查價（釘選）",
+    "itemSummary": "物品概覽（釘選）",
     "settings": "設定…",
     "diagnostics": "診斷",
     "quit": "結束 Divvy",
@@ -364,8 +376,8 @@
       "layerShell": "浮動視窗會覆蓋遊戲所在的螢幕，因為 Wayland 不允許 Divvy 得知遊戲視窗的位置。",
       "noTracking": "沒有 Divvy 的 Vulkan 層時，Divvy 無法偵測傳送給遊戲的按鍵，因此只有在浮動視窗取得焦點後才能用 Esc 關閉它（未釘選的浮動視窗會立即取得焦點）。Divvy 的 Vulkan 層會從遊戲轉送 Esc，因此有了它，按 Esc 會立即關閉浮動視窗。",
       "triggerTitle": "如果熱鍵無法使用",
-      "triggerBody": "若以上都無效，請新增執行 divvy --trigger 的鍵盤快捷鍵：它會在執行中的 Divvy 裡查詢游標下物品的價格。",
-      "pinnedHint": "加上 --pinned 即可以釘選狀態查價；divvy --settings 會開啟設定。",
+      "triggerBody": "若以上都無效，請新增執行 divvy --trigger 的鍵盤快捷鍵：它會在執行中的 Divvy 裡顯示游標下物品的概覽。",
+      "pinnedHint": "加上 --pinned 可釘選物品概覽；divvy --settings 可開啟設定。",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -457,5 +469,94 @@
     "remove": "移除{{what}}",
     "ctrlScroll": "使用 Ctrl+滑鼠滾輪切換倉庫分頁",
     "ctrlScrollHelp": "在遊戲上方每滾動一格滾輪，就按一次左方向鍵或右方向鍵。重新啟動 Divvy 後生效。"
+  },
+  "pob": {
+    "title": "與你的流派比較",
+    "loading": "正在與你的流派比較…",
+    "heading": "流派",
+    "buildLevel": "{{name}}（等級 {{level}}）",
+    "replaces": "取代 {{item}}",
+    "empty": "空欄位",
+    "noChange": "你的屬性沒有變化。",
+    "unclearHelp": "此流派的大部分傷害是持續傷害，而 PoB Redux 在此比較中不計入持續傷害。",
+    "unclearMinions": "此流派的大部分傷害來自召喚物，而 PoB Redux 在此比較中不計入召喚物的傷害。",
+    "requires": "未滿足需求：{{list}}",
+    "othersShort": "{{item}} 需要 {{required}} {{attribute}}，更換後你只有 {{have}}。",
+    "notCounted": "未計入：{{list}}",
+    "equip": "在 PoB 中裝備",
+    "equipHelp": "會變更 PoB Redux 中開啟的流派。若要保留變更，請在 PoB Redux 中儲存。",
+    "unavailable": "無法連線到 PoB Redux。請開啟它，並在其設定中啟用 MCP 伺服器。",
+    "verdict": {
+      "upgrade": "提升",
+      "downgrade": "下降",
+      "trade_off": "有得有失",
+      "similar": "相近",
+      "equipped": "已裝備",
+      "unclear": "無法判斷"
+    },
+    "stat": {
+      "TotalDPS": "擊中 DPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "持續傷害 DPS",
+      "TotalEHP": "EHP",
+      "Life": "生命",
+      "EnergyShield": "能量護盾",
+      "Mana": "魔力",
+      "Spirit": "精魂",
+      "FireResist": "火焰",
+      "ColdResist": "冰冷",
+      "LightningResist": "閃電",
+      "ChaosResist": "混沌",
+      "Armour": "護甲",
+      "Evasion": "閃避",
+      "Str": "力量",
+      "Dex": "敏捷",
+      "Int": "智慧",
+      "EffectiveMovementSpeedMod": "移動速度"
+    },
+    "enable": "用 PoB Redux 比較物品",
+    "enableHelp": "將滑鼠移到物品上並按 {{hotkey}}，即可查看它會為 PoB Redux 中開啟的流派帶來哪些變化。允許 Divvy 讀取 PoB Redux 的存取權杖；任何資料都不會離開這台電腦。",
+    "port": "MCP 伺服器連接埠",
+    "portHelp": "顯示在 PoB Redux 設定中啟用伺服器的位置。",
+    "build": "用於比較的流派",
+    "buildHelp": "PoB Redux 會與其中開啟的流派比較。選擇其他流派會在 PoB Redux 中開啟它。",
+    "buildOption": "{{name}}（{{class}} {{level}}）",
+    "noBuild": "沒有開啟的流派",
+    "unsavedTitle": "開啟「{{name}}」？",
+    "unsavedText": "「{{name}}」有未在 PoB Redux 中儲存的變更。開啟其他流派會遺失這些變更。",
+    "cancel": "取消",
+    "discard": "捨棄變更並開啟",
+    "classes": "與你的流派比較的物品",
+    "bothSlots": "完整顯示兩個欄位",
+    "bothSlotsHelp": "適用於戒指等可裝備在兩個欄位的物品。關閉時，只顯示較佳欄位的屬性。",
+    "class": {
+      "weapon": "武器",
+      "shield": "盾牌",
+      "buckler": "小圓盾",
+      "focus": "法器",
+      "quiver": "箭袋",
+      "helmet": "頭盔",
+      "body_armour": "胸甲",
+      "gloves": "手套",
+      "boots": "鞋子",
+      "amulet": "項鍊",
+      "ring": "戒指",
+      "belt": "腰帶",
+      "jewel": "珠寶",
+      "life_flask": "生命藥劑",
+      "mana_flask": "魔力藥劑",
+      "charm": "護符"
+    }
+  },
+  "summary": {
+    "help": "在物品上按下 {{hotkey}}，即可在一個面板中查看此處開啟的所有內容。查價和流派比較也有各自的熱鍵。",
+    "sections": "顯示內容（由上到下）",
+    "moveUp": "上移{{section}}",
+    "moveDown": "下移{{section}}",
+    "about": {
+      "price_check": "價格與刊登，以及用於重新搜尋的篩選條件。",
+      "compare_build": "該物品會為 PoB Redux 中開啟的流派帶來哪些變化。"
+    },
+    "needsPob": "在「{{tab}}」分頁開啟「{{setting}}」後顯示。"
   }
 }

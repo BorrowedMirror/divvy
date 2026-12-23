@@ -1,7 +1,16 @@
 import { describe, expect, test } from "vitest";
 
 import i18n from "@i18n/index";
-import { captureChord, formatChord, isFunctionKey, keyLabel, sameChord, windowHotkey } from "@lib/chord";
+import {
+  UNBOUND,
+  captureChord,
+  formatChord,
+  hotkeyChord,
+  isFunctionKey,
+  keyLabel,
+  sameChord,
+  windowHotkey,
+} from "@lib/chord";
 import { activeLocale, ageOf, formatAge, formatAmount, formatDateTime, formatPrice } from "@lib/format";
 import { IpcFailure, toIpcError, unwrap } from "@lib/ipc";
 import { rewiden, rewidenStat, widenValue } from "@lib/rewiden";
@@ -101,18 +110,59 @@ describe("rewiden", () => {
 
 describe("window hotkeys", () => {
   const hotkeys = {
-    price_check: { modifiers: ["ctrl"], key: "KeyD" },
-    price_check_pinned: { modifiers: ["ctrl", "alt"], key: "KeyD" },
+    item_summary: { modifiers: ["ctrl"], key: "KeyD" },
+    item_summary_pinned: null,
+    price_check: { modifiers: ["ctrl"], key: "KeyP" },
+    price_check_pinned: null,
+    compare_build: { modifiers: ["ctrl"], key: "KeyB" },
+    compare_build_pinned: null,
+    pinned_modifier: "alt",
     open_settings: { modifiers: ["ctrl"], key: "Space" },
     open_trade: { modifiers: [], key: "" },
     advanced_copy: false,
   } satisfies HotkeySettings;
+  const shipped = { hotkeys, pob: settings().pob };
 
   test("match the chord exactly", () => {
-    expect(windowHotkey(key("Space", { ctrlKey: true }), hotkeys)).toBe("open_settings");
-    expect(windowHotkey(key("KeyD", { ctrlKey: true, altKey: true }), hotkeys)).toBe("price_check_pinned");
-    expect(windowHotkey(key("Space", { ctrlKey: true, shiftKey: true }), hotkeys)).toBeNull();
-    expect(windowHotkey(key("Space"), hotkeys)).toBeNull();
+    expect(windowHotkey(key("Space", { ctrlKey: true }), shipped)).toBe("open_settings");
+    expect(windowHotkey(key("KeyD", { ctrlKey: true, altKey: true }), shipped)).toBe("item_summary_pinned");
+    expect(windowHotkey(key("Space", { ctrlKey: true, shiftKey: true }), shipped)).toBeNull();
+    expect(windowHotkey(key("Space"), shipped)).toBeNull();
+  });
+
+  test("a pinned hotkey follows the shared key unless it has its own", () => {
+    const alt = key("KeyD", { ctrlKey: true, altKey: true });
+    const own = { ...hotkeys, item_summary_pinned: { modifiers: [], key: "F6" } };
+    expect(windowHotkey(key("F6"), { ...shipped, hotkeys: own })).toBe("item_summary_pinned");
+    expect(windowHotkey(alt, { ...shipped, hotkeys: own })).toBeNull();
+    expect(windowHotkey(alt, { ...shipped, hotkeys: { ...hotkeys, item_summary_pinned: UNBOUND } })).toBeNull();
+    expect(windowHotkey(alt, { ...shipped, hotkeys: { ...hotkeys, pinned_modifier: "off" } })).toBeNull();
+    const shift = { ...shipped, hotkeys: { ...hotkeys, pinned_modifier: "shift" as const } };
+    expect(windowHotkey(key("KeyD", { ctrlKey: true, shiftKey: true }), shift)).toBe("item_summary_pinned");
+  });
+
+  test("a pinned hotkey has no chord when its hotkey is unset or uses the shared key", () => {
+    expect(hotkeyChord({ ...hotkeys, item_summary: UNBOUND }, "item_summary_pinned")).toEqual(UNBOUND);
+    const alt = { modifiers: ["alt" as const], key: "KeyD" };
+    expect(hotkeyChord({ ...hotkeys, item_summary: alt }, "item_summary_pinned")).toEqual(UNBOUND);
+    expect(hotkeyChord({ ...hotkeys, item_summary: { modifiers: [], key: "F4" } }, "item_summary_pinned")).toEqual(
+      UNBOUND,
+    );
+  });
+
+  test("the compare hotkeys count only while PoB Redux is on", () => {
+    const pobOn = { hotkeys, pob: { ...shipped.pob, enabled: true } };
+    const press = key("KeyB", { ctrlKey: true });
+    const pinned = key("KeyB", { ctrlKey: true, altKey: true });
+    expect(windowHotkey(press, shipped)).toBeNull();
+    expect(windowHotkey(pinned, shipped)).toBeNull();
+    expect(windowHotkey(press, pobOn)).toBe("compare_build");
+    expect(windowHotkey(pinned, pobOn)).toBe("compare_build_pinned");
+
+    const s = { ...settings(), hotkeys: { ...hotkeys, open_settings: hotkeys.compare_build } };
+    expect(validateSettings(s)).toEqual({});
+    const on = { ...s, pob: { ...s.pob, enabled: true } };
+    expect(validateSettings(on)).toEqual({ "hotkeys.open_settings": "validation.hotkeyClash" });
   });
 });
 

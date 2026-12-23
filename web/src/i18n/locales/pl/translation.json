@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Sprawdzanie ceny",
-    "empty": "Najedź w grze na przedmiot i naciśnij {{hotkey}}, aby sprawdzić jego cenę.",
+    "empty": "Najedź w grze na przedmiot i naciśnij {{hotkey}}, aby zobaczyć jego podsumowanie.",
     "openSettings": "Otwórz ustawienia",
     "pin": "Przypnij nakładkę",
     "unpin": "Odepnij nakładkę",
@@ -155,11 +155,13 @@
     "tabs": {
       "general": "Ogólne",
       "hotkeys": "Skróty",
-      "trade": "Handel",
+      "trade": "Sprawdzanie ceny",
       "overlay": "Nakładka",
       "platform": "Platforma",
       "waystones": "Waystone'y",
-      "ingame": "W grze"
+      "ingame": "W grze",
+      "pob": "Path of Building",
+      "summary": "Podsumowanie przedmiotu"
     },
     "groups": {
       "appearance": "Wygląd",
@@ -224,7 +226,8 @@
     "itemLinks": "Linki do przedmiotu w panelu",
     "results": "Ceny i oferty",
     "resultsOverflow": "Przedmioty z wieloma statystykami",
-    "resultsOverflowHelp": "Gdzie trafiają ceny i oferty, gdy przedmiot ma tyle statystyk, że panel musiałby się przewijać."
+    "resultsOverflowHelp": "Gdzie trafiają ceny i oferty, gdy przedmiot ma tyle statystyk, że panel musiałby się przewijać.",
+    "resultsPlace": "Położenie w panelu"
   },
   "theme": {
     "system": "Systemowy",
@@ -252,8 +255,16 @@
   },
   "hotkeys": {
     "help": "Kliknij skrót, a potem naciśnij nową kombinację klawiszy. Esc anuluje, Wyczyść go usuwa. Ponowne naciśnięcie skrótu zamyka okno, które otworzył.",
+    "item_summary": "Podsumowanie przedmiotu",
+    "item_summary_pinned": "Podsumowanie przedmiotu (przypięte)",
     "price_check": "Sprawdzanie ceny",
     "price_check_pinned": "Sprawdzanie ceny (przypięte)",
+    "compare_build": "Porównaj z buildem",
+    "compare_build_pinned": "Porównaj z buildem (przypięte)",
+    "hold": "Przytrzymaj, aby przypiąć",
+    "holdHelp": "Wypełnia powyższe skróty przypinania. Kliknij jeden z nich, aby użyć innego klawisza.",
+    "holdOff": "Wył.",
+    "addPinned": "Dodaj klawisz",
     "open_settings": "Otwórz ustawienia",
     "pressKeys": "Naciśnij klawisze…",
     "notSet": "Nie ustawiono",
@@ -274,7 +285,8 @@
     "panelWidth": "Wpisz liczbę całkowitą od 360 do 960.",
     "panelMaxHeight": "Wpisz liczbę całkowitą od 200 do 4000 lub pozostaw puste, aby dopasować do ekranu.",
     "hotkeyClash": "Ten skrót jest już używany przez inną akcję.",
-    "poesessid": "Używaj tylko liter i cyfr."
+    "poesessid": "Używaj tylko liter i cyfr.",
+    "pobPort": "Wpisz liczbę całkowitą od 1024 do 65535."
   },
   "diagnostics": {
     "title": "Diagnostyka",
@@ -319,7 +331,7 @@
     "generic": "Brak uprawnienia: {{permission}}"
   },
   "tray": {
-    "priceCheck": "Sprawdzanie ceny (przypięte)",
+    "itemSummary": "Podsumowanie przedmiotu (przypięte)",
     "settings": "Ustawienia…",
     "diagnostics": "Diagnostyka",
     "quit": "Zamknij aplikację Divvy",
@@ -379,8 +391,8 @@
       "layerShell": "Nakładka zakrywa monitor, na którym jest gra, ponieważ Wayland nie pozwala Divvy sprawdzić, gdzie jest okno gry.",
       "noTracking": "Bez warstwy Vulkan Divvy program nie słyszy klawiszy wysyłanych do gry, więc Esc zamyka nakładkę dopiero, gdy ma ona fokus (nieprzypięta nakładka przejmuje go od razu). Warstwa Vulkan Divvy przekazuje Esc z gry, więc z nią Esc od razu zamyka nakładkę.",
       "triggerTitle": "Jeśli skróty nie działają",
-      "triggerBody": "Jeśli nic z tego nie działa, dodaj skrót klawiszowy uruchamiający divvy --trigger: sprawdza on cenę przedmiotu pod kursorem w działającej aplikacji Divvy.",
-      "pinnedHint": "Dodaj --pinned, aby sprawdzić cenę w przypiętej nakładce; divvy --settings otwiera ustawienia.",
+      "triggerBody": "Jeśli nic z tego nie działa, dodaj skrót klawiszowy uruchamiający divvy --trigger: pokazuje on podsumowanie przedmiotu pod kursorem w działającej aplikacji Divvy.",
+      "pinnedHint": "Dodaj --pinned, aby przypiąć podsumowanie przedmiotu; divvy --settings otwiera ustawienia.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -490,5 +502,94 @@
     "remove": "Usuń: {{what}}",
     "ctrlScroll": "Przełączaj zakładki skrytki za pomocą Ctrl + kółka myszy",
     "ctrlScrollHelp": "Każdy krok kółka nad grą naciska raz klawisz strzałki w lewo lub w prawo. Działa po ponownym uruchomieniu Divvy."
+  },
+  "pob": {
+    "title": "Porównanie z twoim buildem",
+    "loading": "Porównywanie z twoim buildem…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (poziom {{level}})",
+    "replaces": "zastępuje {{item}}",
+    "empty": "puste miejsce",
+    "noChange": "Bez zmian w twoich statystykach.",
+    "unclearHelp": "Większość obrażeń tego buildu to obrażenia z upływem czasu, które PoB Redux pomija w tym porównaniu.",
+    "unclearMinions": "Większość obrażeń tego buildu zadają stwory, które PoB Redux pomija w tym porównaniu.",
+    "requires": "Niespełnione wymagania: {{list}}",
+    "othersShort": "{{item}} wymaga {{required}} {{attribute}}; miałbyś {{have}}.",
+    "notCounted": "Nie uwzględniono: {{list}}",
+    "equip": "Załóż w PoB",
+    "equipHelp": "Zmienia build otwarty w PoB Redux. Zapisz go tam, aby zachować zmianę.",
+    "unavailable": "PoB Redux jest niedostępny. Otwórz go i włącz serwer MCP w jego ustawieniach.",
+    "verdict": {
+      "upgrade": "Ulepszenie",
+      "downgrade": "Pogorszenie",
+      "trade_off": "Coś za coś",
+      "similar": "Podobny",
+      "equipped": "Założony",
+      "unclear": "Niejasne"
+    },
+    "stat": {
+      "TotalDPS": "DPS trafień",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "DPS w czasie",
+      "TotalEHP": "EHP",
+      "Life": "Życie",
+      "EnergyShield": "Tarcza energii",
+      "Mana": "Mana",
+      "Spirit": "Duch",
+      "FireResist": "Ogień",
+      "ColdResist": "Zimno",
+      "LightningResist": "Błyskawice",
+      "ChaosResist": "Chaos",
+      "Armour": "Pancerz",
+      "Evasion": "Unik",
+      "Str": "Siła",
+      "Dex": "Zręczność",
+      "Int": "Inteligencja",
+      "EffectiveMovementSpeedMod": "Szybkość ruchu"
+    },
+    "enable": "Porównuj przedmioty z PoB Redux",
+    "enableHelp": "Naciśnij {{hotkey}} nad przedmiotem, aby zobaczyć, co zmieniłby w buildzie otwartym w PoB Redux. Pozwala Divvy odczytać token dostępu PoB Redux; nic nie opuszcza tego komputera.",
+    "port": "Port serwera MCP",
+    "portHelp": "Taki jak w ustawieniach PoB Redux, gdzie włącza się serwer.",
+    "build": "Build do porównania",
+    "buildHelp": "PoB Redux porównuje z buildem, który ma otwarty. Wybranie innego otwiera go tam.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "Brak otwartego buildu",
+    "unsavedTitle": "Otworzyć „{{name}}”?",
+    "unsavedText": "„{{name}}” ma zmiany niezapisane w PoB Redux. Otwarcie innego buildu spowoduje ich utratę.",
+    "cancel": "Anuluj",
+    "discard": "Odrzuć i otwórz",
+    "classes": "Przedmioty porównywane z twoim buildem",
+    "bothSlots": "Pokazuj oba miejsca w całości",
+    "bothSlotsHelp": "Dla pierścieni i innych przedmiotów pasujących do dwóch miejsc. Gdy wyłączone, tylko lepsze miejsce pokazuje statystyki.",
+    "class": {
+      "weapon": "Bronie",
+      "shield": "Tarcze",
+      "buckler": "Bucklers",
+      "focus": "Foci",
+      "quiver": "Kołczany",
+      "helmet": "Hełmy",
+      "body_armour": "Zbroje",
+      "gloves": "Rękawice",
+      "boots": "Buty",
+      "amulet": "Amulety",
+      "ring": "Pierścienie",
+      "belt": "Pasy",
+      "jewel": "Jewels",
+      "life_flask": "Life Flasks",
+      "mana_flask": "Mana Flasks",
+      "charm": "Charms"
+    }
+  },
+  "summary": {
+    "help": "Naciśnij {{hotkey}} nad przedmiotem, aby zobaczyć w jednym panelu wszystko, co jest tu włączone. Sprawdzanie ceny i porównanie z buildem mają też własne skróty.",
+    "sections": "Wyświetlane, od góry do dołu",
+    "moveUp": "Przesuń w górę: {{section}}",
+    "moveDown": "Przesuń w dół: {{section}}",
+    "about": {
+      "price_check": "Ceny i oferty wraz z filtrami do ponownego wyszukania.",
+      "compare_build": "Co przedmiot zmieniłby w buildzie otwartym w PoB Redux."
+    },
+    "needsPob": "Widoczne po włączeniu opcji „{{setting}}” na karcie {{tab}}."
   }
 }

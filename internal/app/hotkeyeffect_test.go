@@ -18,6 +18,27 @@ func TestHotkeysToggleTheirWindow(t *testing.T) {
 		expected     hotkeyEffect
 	}{
 		{
+			"ItemSummaryOpensOverlay",
+			a(platform.ItemSummary),
+			false,
+			false,
+			hotkeyEffect{kind: effectItemSummary},
+		},
+		{
+			"PinnedItemSummaryOpensPinnedOverlay",
+			a(platform.ItemSummaryPinned),
+			false,
+			false,
+			hotkeyEffect{kind: effectItemSummary, pinned: true},
+		},
+		{
+			"ItemSummaryHidesOpenOverlay",
+			a(platform.ItemSummaryPinned),
+			true,
+			false,
+			hotkeyEffect{kind: effectHideOverlay},
+		},
+		{
 			"PriceCheckOpensOverlay",
 			a(platform.PriceCheck),
 			false,
@@ -41,6 +62,27 @@ func TestHotkeysToggleTheirWindow(t *testing.T) {
 		{
 			"PinnedPriceCheckHidesOpenOverlay",
 			a(platform.PriceCheckPinned),
+			true,
+			false,
+			hotkeyEffect{kind: effectHideOverlay},
+		},
+		{
+			"CompareBuildOpensOverlay",
+			a(platform.CompareBuild),
+			false,
+			false,
+			hotkeyEffect{kind: effectCompareBuild},
+		},
+		{
+			"PinnedCompareBuildOpensPinnedOverlay",
+			a(platform.CompareBuildPinned),
+			false,
+			false,
+			hotkeyEffect{kind: effectCompareBuild, pinned: true},
+		},
+		{
+			"CompareBuildHidesOpenOverlay",
+			a(platform.CompareBuild),
 			true,
 			false,
 			hotkeyEffect{kind: effectHideOverlay},

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
 	"slices"
@@ -14,8 +15,8 @@ import (
 
 func hotkeyBindings(s *config.Settings) []platform.Binding {
 	all := []platform.Binding{
-		{Action: platform.Action(platform.PriceCheck), Chord: s.Hotkeys.PriceCheck},
-		{Action: platform.Action(platform.PriceCheckPinned), Chord: s.Hotkeys.PriceCheckPinned},
+		{Action: platform.Action(platform.ItemSummary), Chord: s.Hotkeys.ItemSummary},
+		{Action: platform.Action(platform.ItemSummaryPinned), Chord: s.Hotkeys.PinnedChord(s.Hotkeys.ItemSummaryPinned, s.Hotkeys.ItemSummary)},
 		{Action: platform.Action(platform.OpenSettings), Chord: s.Hotkeys.OpenSettings},
 		{Action: platform.Action(platform.OpenTrade), Chord: s.Hotkeys.OpenTrade},
 	}
@@ -28,6 +29,16 @@ func hotkeyBindings(s *config.Settings) []platform.Binding {
 		if strings.TrimSpace(c.Text) != "" {
 			all = append(all, platform.Binding{Action: platform.StashSearchAction(uint8(i)), Chord: c.Chord})
 		}
+	}
+	// The newer hotkeys last: registering stops at the first chord another program holds, and their
+	// defaults must not cost the others.
+	all = append(all,
+		platform.Binding{Action: platform.Action(platform.PriceCheck), Chord: s.Hotkeys.PriceCheck},
+		platform.Binding{Action: platform.Action(platform.PriceCheckPinned), Chord: s.Hotkeys.PinnedChord(s.Hotkeys.PriceCheckPinned, s.Hotkeys.PriceCheck)})
+	if s.Pob.Enabled {
+		all = append(all,
+			platform.Binding{Action: platform.Action(platform.CompareBuild), Chord: s.Hotkeys.CompareBuild},
+			platform.Binding{Action: platform.Action(platform.CompareBuildPinned), Chord: s.Hotkeys.PinnedChord(s.Hotkeys.CompareBuildPinned, s.Hotkeys.CompareBuild)})
 	}
 	return slices.DeleteFunc(all, func(b platform.Binding) bool { return b.Chord.IsUnbound() })
 }
@@ -57,15 +68,20 @@ func (f *Flow) registerHotkeys(s *config.Settings) error {
 	if err := p.Hotkeys.UnregisterAll(); err != nil {
 		return ipc.From(err)
 	}
-	// One call, so the hotkeys are bound together.
-	if err := p.Hotkeys.RegisterAll(hotkeyBindings(s)); err != nil {
-		return ipc.From(err)
+	bindings := hotkeyBindings(s)
+	if !f.st.pobDetected.Load() {
+		bindings = slices.DeleteFunc(bindings, func(b platform.Binding) bool {
+			return b.Action.Kind == platform.CompareBuild || b.Action.Kind == platform.CompareBuildPinned
+		})
 	}
+	// One call, so the hotkeys are bound together.
+	err := p.Hotkeys.RegisterAll(bindings)
 	// Registering still checked the chords; release them again while the game is not focused.
 	if f.st.followFocus.Load() && !f.hotkeysWanted() {
-		if err := p.Hotkeys.UnregisterAll(); err != nil {
-			return ipc.From(err)
-		}
+		err = cmp.Or(err, p.Hotkeys.UnregisterAll())
+	}
+	if err != nil {
+		return ipc.From(err)
 	}
 	return nil
 }
@@ -193,8 +209,12 @@ func (f *Flow) onHotkey(action platform.HotkeyAction) {
 	slog.Debug("hotkey", "action", action, "effect", effect.kind)
 	switch effect.kind {
 	case effectNone:
-	case effectPriceCheck:
+	case effectItemSummary:
 		f.Trigger(effect.pinned)
+	case effectPriceCheck:
+		f.trigger(effect.pinned, pricesOnly)
+	case effectCompareBuild:
+		f.trigger(effect.pinned, buildOnly)
 	case effectHideOverlay:
 		f.hideOverlay()
 	case effectShowSettings:

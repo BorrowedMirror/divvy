@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Fiyat kontrolü",
-    "empty": "Oyunda bir eşyanın üzerine gelin ve fiyatını görmek için {{hotkey}} tuşuna basın.",
+    "empty": "Oyunda bir eşyanın üzerine gelin ve özetini görmek için {{hotkey}} tuşuna basın.",
     "openSettings": "Ayarları aç",
     "pin": "Arayüzü sabitle",
     "unpin": "Sabitlemeyi kaldır",
@@ -149,11 +149,13 @@
     "tabs": {
       "general": "Genel",
       "hotkeys": "Kısayollar",
-      "trade": "Ticaret",
+      "trade": "Fiyat kontrolü",
       "overlay": "Arayüz",
       "platform": "Platform",
       "waystones": "Waystone'lar",
-      "ingame": "Oyun içi"
+      "ingame": "Oyun içi",
+      "pob": "Path of Building",
+      "summary": "Eşya özeti"
     },
     "groups": {
       "appearance": "Görünüm",
@@ -216,7 +218,8 @@
     "itemLinks": "Paneldeki eşya bağlantıları",
     "results": "Fiyatlar ve ilanlar",
     "resultsOverflow": "Çok istatistikli eşyalar",
-    "resultsOverflowHelp": "Bir eşyanın paneli kaydırmayı gerektirecek kadar çok istatistiği olduğunda fiyatlar ve ilanlar nereye gider."
+    "resultsOverflowHelp": "Bir eşyanın paneli kaydırmayı gerektirecek kadar çok istatistiği olduğunda fiyatlar ve ilanlar nereye gider.",
+    "resultsPlace": "Paneldeki konum"
   },
   "theme": {
     "system": "Sistem",
@@ -244,8 +247,16 @@
   },
   "hotkeys": {
     "help": "Bir kısayola tıklayın, ardından yeni tuş birleşimine basın. Esc iptal eder, Temizle kısayolu kaldırır. Bir kısayola tekrar basmak, açtığı pencereyi kapatır.",
+    "item_summary": "Eşya özeti",
+    "item_summary_pinned": "Eşya özeti (sabit)",
     "price_check": "Fiyat kontrolü",
     "price_check_pinned": "Fiyat kontrolü (sabit)",
+    "compare_build": "Build ile karşılaştır",
+    "compare_build_pinned": "Build ile karşılaştır (sabit)",
+    "hold": "Sabit açmak için basılı tut",
+    "holdHelp": "Yukarıdaki sabit kısayollarını doldurur. Başka bir tuş kullanmak için birine tıklayın.",
+    "holdOff": "Kapalı",
+    "addPinned": "Sabit tuşu ekle",
     "open_settings": "Ayarları aç",
     "pressKeys": "Tuşlara basın…",
     "notSet": "Atanmadı",
@@ -266,7 +277,8 @@
     "panelWidth": "360 ile 960 arasında bir tam sayı girin.",
     "panelMaxHeight": "200 ile 4000 arasında bir tam sayı girin veya ekrana sığdırmak için boş bırakın.",
     "hotkeyClash": "Bu kısayol başka bir işlem tarafından kullanılıyor.",
-    "poesessid": "Yalnızca harf ve rakam kullanın."
+    "poesessid": "Yalnızca harf ve rakam kullanın.",
+    "pobPort": "1024 ile 65535 arasında bir tam sayı girin."
   },
   "diagnostics": {
     "title": "Tanılama",
@@ -309,7 +321,7 @@
     "generic": "Eksik izin: {{permission}}"
   },
   "tray": {
-    "priceCheck": "Fiyat kontrolü (sabit)",
+    "itemSummary": "Eşya özeti (sabit)",
     "settings": "Ayarlar…",
     "diagnostics": "Tanılama",
     "quit": "Divvy'dan çık",
@@ -369,8 +381,8 @@
       "layerShell": "Wayland, Divvy'nin oyun penceresinin nerede olduğunu görmesine izin vermediği için arayüz oyunun bulunduğu monitörü kaplar.",
       "noTracking": "Vulkan katmanı olmadan Divvy oyuna gönderilen tuşları duyamaz; bu yüzden Esc arayüzü yalnızca arayüz odaktayken kapatır (sabitlenmemiş bir arayüz odağı hemen alır). Divvy'nin Vulkan katmanı Esc'i oyundan iletir, bu yüzden katmanla Esc arayüzü hemen kapatır.",
       "triggerTitle": "Kısayollar çalışmazsa",
-      "triggerBody": "Bunların hiçbiri işe yaramazsa divvy --trigger komutunu çalıştıran bir klavye kısayolu ekleyin: bu komut, çalışan Divvy'da imlecin altındaki eşyanın fiyatını kontrol eder.",
-      "pinnedHint": "Sabitlenmiş bir fiyat kontrolü için --pinned ekleyin; divvy --settings ayarları açar.",
+      "triggerBody": "Bunların hiçbiri işe yaramazsa divvy --trigger komutunu çalıştıran bir klavye kısayolu ekleyin: bu komut, çalışan Divvy'da imlecin altındaki eşyanın özetini gösterir.",
+      "pinnedHint": "Sabit bir eşya özeti için --pinned ekleyin; divvy --settings ayarları açar.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -468,5 +480,94 @@
     "remove": "{{what}} öğesini kaldır",
     "ctrlScroll": "Ctrl + fare tekerleğiyle depo sekmeleri arasında geçiş yap",
     "ctrlScrollHelp": "Oyunun üzerindeki her tekerlek adımı, sol veya sağ ok tuşuna bir kez basar. Divvy yeniden başlatıldıktan sonra geçerli olur."
+  },
+  "pob": {
+    "title": "Build'inle karşılaştırma",
+    "loading": "Build'inle karşılaştırılıyor…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (seviye {{level}})",
+    "replaces": "{{item}} yerine",
+    "empty": "boş yuva",
+    "noChange": "Değerlerinde değişiklik yok.",
+    "unclearHelp": "Bu build'in hasarının çoğu zamana yayılı ve PoB Redux bunu bu karşılaştırmaya katmıyor.",
+    "unclearMinions": "Bu build'in hasarının çoğu minyonlardan geliyor ve PoB Redux bunu bu karşılaştırmaya katmıyor.",
+    "requires": "Karşılanmayan gereksinimler: {{list}}",
+    "othersShort": "{{item}} için {{required}} {{attribute}} gerekiyor; sende {{have}} olur.",
+    "notCounted": "Hesaba katılmadı: {{list}}",
+    "equip": "PoB'de kuşan",
+    "equipHelp": "PoB Redux'ta açık olan build'i değiştirir. Değişikliği korumak için orada kaydet.",
+    "unavailable": "PoB Redux'a ulaşılamıyor. Uygulamayı aç ve ayarlarından MCP sunucusunu etkinleştir.",
+    "verdict": {
+      "upgrade": "Daha iyi",
+      "downgrade": "Daha kötü",
+      "trade_off": "Denk",
+      "similar": "Benzer",
+      "equipped": "Kuşanılmış",
+      "unclear": "Belirsiz"
+    },
+    "stat": {
+      "TotalDPS": "Vuruş DPS'i",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "Zamana yayılı DPS",
+      "TotalEHP": "EHP",
+      "Life": "Can",
+      "EnergyShield": "Enerji Kalkanı",
+      "Mana": "Mana",
+      "Spirit": "Ruh",
+      "FireResist": "Ateş",
+      "ColdResist": "Soğuk",
+      "LightningResist": "Yıldırım",
+      "ChaosResist": "Kaos",
+      "Armour": "Zırh",
+      "Evasion": "Kaçınma",
+      "Str": "Güç",
+      "Dex": "Çeviklik",
+      "Int": "Zeka",
+      "EffectiveMovementSpeedMod": "Hareket hızı"
+    },
+    "enable": "Eşyaları PoB Redux ile karşılaştır",
+    "enableHelp": "PoB Redux'ta açık olan build'de neyi değiştireceğini görmek için bir eşyanın üzerindeyken {{hotkey}} tuşlarına bas. Divvy'nin PoB Redux erişim anahtarını okumasına izin verir; hiçbir şey bu bilgisayardan çıkmaz.",
+    "port": "MCP sunucusu portu",
+    "portHelp": "PoB Redux ayarlarında, sunucunun etkinleştirildiği yerde gösterilir.",
+    "build": "Karşılaştırılacak build",
+    "buildHelp": "PoB Redux, kendisinde açık olan build ile karşılaştırır. Başka birini seçersen orada açılır.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "Açık build yok",
+    "unsavedTitle": "\"{{name}}\" açılsın mı?",
+    "unsavedText": "\"{{name}}\" içinde PoB Redux'ta kaydedilmemiş değişiklikler var. Başka bir build açarsan kaybolurlar.",
+    "cancel": "İptal",
+    "discard": "Kaydetmeden aç",
+    "classes": "Build'inle karşılaştırılacak eşyalar",
+    "bothSlots": "İki yuvayı da tam göster",
+    "bothSlotsHelp": "Yüzükler ve iki yuvaya uyan diğer eşyalar için. Kapalıyken yalnızca daha iyi olan yuva değerlerini gösterir.",
+    "class": {
+      "weapon": "Silahlar",
+      "shield": "Kalkanlar",
+      "buckler": "Bucklers",
+      "focus": "Foci",
+      "quiver": "Sadaklar",
+      "helmet": "Miğferler",
+      "body_armour": "Gövde zırhları",
+      "gloves": "Eldivenler",
+      "boots": "Botlar",
+      "amulet": "Kolyeler",
+      "ring": "Yüzükler",
+      "belt": "Kemerler",
+      "jewel": "Jewels",
+      "life_flask": "Life Flasks",
+      "mana_flask": "Mana Flasks",
+      "charm": "Charms"
+    }
+  },
+  "summary": {
+    "help": "Burada açık olan her şeyi tek panelde görmek için bir eşyanın üzerinde {{hotkey}} tuşuna basın. Fiyat kontrolünün ve build karşılaştırmasının kendi kısayolları da vardır.",
+    "sections": "Yukarıdan aşağıya gösterilenler",
+    "moveUp": "Yukarı taşı: {{section}}",
+    "moveDown": "Aşağı taşı: {{section}}",
+    "about": {
+      "price_check": "Fiyatlar ve ilanlar, yeniden aramak için filtrelerle birlikte.",
+      "compare_build": "Eşyanın PoB Redux'ta açık olan build'de neyi değiştireceği."
+    },
+    "needsPob": "{{tab}} sekmesindeki \"{{setting}}\" açıkken gösterilir."
   }
 }

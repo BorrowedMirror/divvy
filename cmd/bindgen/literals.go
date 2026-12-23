@@ -11,7 +11,8 @@ import (
 // plain variant, an object per variant with data) and has no Go shape the generator can read.
 // Edit it when one of these types changes.
 var literal = map[reflect.Type]string{
-	reflect.TypeFor[platform.HotkeyAction](): `"price_check" | "price_check_pinned" | "open_settings" | "open_trade" | ` +
+	reflect.TypeFor[platform.HotkeyAction](): `"item_summary" | "item_summary_pinned" | "price_check" | "price_check_pinned" | ` +
+		`"compare_build" | "compare_build_pinned" | "open_settings" | "open_trade" | ` +
 		"\n/**  A chat command hotkey (index into the configured chat commands). */\n" +
 		`({ chat: number }) & { stash_search?: never } | ` +
 		"\n/**  A stash search hotkey (index into the configured stash searches). */\n" +

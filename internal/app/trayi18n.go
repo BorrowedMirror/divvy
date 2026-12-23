@@ -18,7 +18,7 @@ var trayLocales = []string{"en", "de", "fr", "es", "pt-BR", "it", "pl", "ru", "u
 
 // TrayLabels are the native tray menu's texts.
 type TrayLabels struct {
-	PriceCheck  string
+	ItemSummary string
 	Settings    string
 	Diagnostics string
 	Quit        string
@@ -27,7 +27,7 @@ type TrayLabels struct {
 
 // Used when even `en/translation.json` lacks a key.
 var trayFallback = TrayLabels{
-	PriceCheck:  "Price check (pinned)",
+	ItemSummary: "Item summary (pinned)",
 	Settings:    "Settings…",
 	Diagnostics: "Diagnostics",
 	Quit:        "Quit divvy",
@@ -85,7 +85,7 @@ func resolveTrayLabels(chosen, en any) TrayLabels {
 		return fallback
 	}
 	return TrayLabels{
-		PriceCheck:  pick("priceCheck", trayFallback.PriceCheck),
+		ItemSummary: pick("itemSummary", trayFallback.ItemSummary),
 		Settings:    pick("settings", trayFallback.Settings),
 		Diagnostics: pick("diagnostics", trayFallback.Diagnostics),
 		Quit:        pick("quit", trayFallback.Quit),

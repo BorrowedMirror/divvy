@@ -161,7 +161,7 @@ func (a *App) overlaySnapshot() *ipc.ItemCopied {
 	if !ok {
 		return nil
 	}
-	return &ipc.ItemCopied{Item: last.item, Filters: last.filters, Pinned: a.st.pinned.Load()}
+	return &ipc.ItemCopied{Item: last.item, Filters: last.filters, Pinned: a.st.pinned.Load(), Sections: last.sections}
 }
 
 func (a *App) waystoneMods() []WaystoneMod {
@@ -181,7 +181,8 @@ func (a *App) waystoneMods() []WaystoneMod {
 
 func (a *App) pressWindowHotkey(action platform.HotkeyAction) error {
 	switch action.Kind {
-	case platform.PriceCheck, platform.PriceCheckPinned, platform.OpenSettings:
+	case platform.ItemSummary, platform.ItemSummaryPinned, platform.PriceCheck, platform.PriceCheckPinned,
+		platform.CompareBuild, platform.CompareBuildPinned, platform.OpenSettings:
 		a.PressHotkey(action)
 		return nil
 	case platform.OpenTrade, platform.Chat, platform.StashSearch:
@@ -192,10 +193,18 @@ func (a *App) pressWindowHotkey(action platform.HotkeyAction) error {
 func (a *App) rebindHotkey(action platform.HotkeyAction, chord platform.Chord) error {
 	settings := a.st.Settings()
 	switch action.Kind {
+	case platform.ItemSummary:
+		settings.Hotkeys.ItemSummary = chord
+	case platform.ItemSummaryPinned:
+		settings.Hotkeys.ItemSummaryPinned = settings.Hotkeys.OwnPinnedChord(chord, settings.Hotkeys.ItemSummary)
 	case platform.PriceCheck:
 		settings.Hotkeys.PriceCheck = chord
 	case platform.PriceCheckPinned:
-		settings.Hotkeys.PriceCheckPinned = chord
+		settings.Hotkeys.PriceCheckPinned = settings.Hotkeys.OwnPinnedChord(chord, settings.Hotkeys.PriceCheck)
+	case platform.CompareBuild:
+		settings.Hotkeys.CompareBuild = chord
+	case platform.CompareBuildPinned:
+		settings.Hotkeys.CompareBuildPinned = settings.Hotkeys.OwnPinnedChord(chord, settings.Hotkeys.CompareBuild)
 	case platform.OpenSettings:
 		settings.Hotkeys.OpenSettings = chord
 	case platform.OpenTrade:

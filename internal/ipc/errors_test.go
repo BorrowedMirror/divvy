@@ -13,6 +13,7 @@ import (
 
 	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/pob"
 	"github.com/BorrowedMirror/divvy/internal/trade"
 )
 
@@ -40,6 +41,8 @@ func TestFromMapsEveryErrorKind(t *testing.T) {
 	require.NotNil(t, limited.RetryAfterMS)
 	assert.EqualValues(t, 1500, *limited.RetryAfterMS)
 	assert.Equal(t, KindTrade, From(&trade.Error{Kind: trade.KindHTTP}).Kind)
+	assert.Equal(t, KindPobUnavailable, From(fmt.Errorf("compare: %w", pob.ErrUnavailable)).Kind)
+	assert.Equal(t, KindPob, From(&pob.ToolError{Message: "no build is loaded"}).Kind)
 }
 
 func TestErrorKeepsItsCause(t *testing.T) {

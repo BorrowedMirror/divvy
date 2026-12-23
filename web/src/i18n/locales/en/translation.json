@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Price check",
-    "empty": "Hover an item in game and press {{hotkey}} to price check it.",
+    "empty": "Hover an item in game and press {{hotkey}} to see its summary.",
     "openSettings": "Open settings",
     "pin": "Pin overlay",
     "unpin": "Unpin overlay",
@@ -149,11 +149,13 @@
     "tabs": {
       "general": "General",
       "hotkeys": "Hotkeys",
-      "trade": "Trade",
+      "trade": "Price check",
       "overlay": "Overlay",
       "platform": "Platform",
       "waystones": "Waystones",
-      "ingame": "In game"
+      "ingame": "In game",
+      "pob": "Path of Building",
+      "summary": "Item summary"
     },
     "groups": {
       "appearance": "Appearance",
@@ -216,7 +218,8 @@
     "itemLinks": "Item links in the panel",
     "results": "Prices and listings",
     "resultsOverflow": "Items with many stats",
-    "resultsOverflowHelp": "Where prices and listings go when an item has so many stats that the panel would need scrolling."
+    "resultsOverflowHelp": "Where prices and listings go when an item has so many stats that the panel would need scrolling.",
+    "resultsPlace": "Position in the panel"
   },
   "theme": {
     "system": "System",
@@ -244,8 +247,16 @@
   },
   "hotkeys": {
     "help": "Click a shortcut, then press the new key combination. Esc cancels, Clear removes it. Pressing a shortcut again closes the window it opened.",
+    "item_summary": "Item summary",
+    "item_summary_pinned": "Item summary (pinned)",
     "price_check": "Price check",
     "price_check_pinned": "Price check (pinned)",
+    "compare_build": "Compare with build",
+    "compare_build_pinned": "Compare with build (pinned)",
+    "hold": "Hold to open pinned",
+    "holdHelp": "Fills in the pinned keys above. Click one to use any other key instead.",
+    "holdOff": "Off",
+    "addPinned": "Add pinned key",
     "open_settings": "Open settings",
     "pressKeys": "Press keys…",
     "notSet": "Not set",
@@ -266,7 +277,8 @@
     "panelWidth": "Enter a whole number between 360 and 960.",
     "panelMaxHeight": "Enter a whole number between 200 and 4000, or leave it empty to fit the screen.",
     "hotkeyClash": "This shortcut is already used by another action.",
-    "poesessid": "Use only letters and digits."
+    "poesessid": "Use only letters and digits.",
+    "pobPort": "Enter a whole number between 1024 and 65535."
   },
   "diagnostics": {
     "title": "Diagnostics",
@@ -309,7 +321,7 @@
     "generic": "Missing permission: {{permission}}"
   },
   "tray": {
-    "priceCheck": "Price check (pinned)",
+    "itemSummary": "Item summary (pinned)",
     "settings": "Settings…",
     "diagnostics": "Diagnostics",
     "quit": "Quit Divvy",
@@ -369,8 +381,8 @@
       "layerShell": "The overlay covers the monitor the game is on, as Wayland doesn't let Divvy see where the game window is.",
       "noTracking": "Without Divvy's Vulkan layer, Divvy can't hear keys sent to the game, so Esc closes the overlay once it has focus (an unpinned overlay takes it straight away). Divvy's Vulkan layer passes Esc on from the game, so with it Esc closes the overlay straight away.",
       "triggerTitle": "If the hotkeys don't work",
-      "triggerBody": "If none of that works, add a keyboard shortcut that runs divvy --trigger: it price-checks the item under the cursor in the running Divvy.",
-      "pinnedHint": "Add --pinned for a pinned price check; divvy --settings opens the settings.",
+      "triggerBody": "If none of that works, add a keyboard shortcut that runs divvy --trigger: it shows the item summary for the item under the cursor in the running Divvy.",
+      "pinnedHint": "Add --pinned for a pinned item summary; divvy --settings opens the settings.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -468,5 +480,94 @@
     "remove": "Remove {{what}}",
     "ctrlScroll": "Switch stash tabs with Ctrl + mouse wheel",
     "ctrlScrollHelp": "Each wheel step over the game presses the Left or Right arrow key once, with Ctrl still held. Takes effect after restarting Divvy (it needs a mouse hook, which adds a little input latency on Windows)."
+  },
+  "pob": {
+    "title": "Compared with your build",
+    "loading": "Comparing with your build…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (level {{level}})",
+    "replaces": "replaces {{item}}",
+    "empty": "empty slot",
+    "noChange": "No change to your stats.",
+    "unclearHelp": "Most of this build's damage is over time, which PoB Redux leaves out of this comparison.",
+    "unclearMinions": "Most of this build's damage comes from minions, which PoB Redux leaves out of this comparison.",
+    "requires": "You don't meet: {{list}}",
+    "othersShort": "{{item}} needs {{required}} {{attribute}}; you would have {{have}}.",
+    "notCounted": "Not counted: {{list}}",
+    "equip": "Equip in PoB",
+    "equipHelp": "Changes the build open in PoB Redux. Save it there to keep the change.",
+    "unavailable": "PoB Redux isn't reachable. Open it and turn on its MCP server in its settings.",
+    "verdict": {
+      "upgrade": "Upgrade",
+      "downgrade": "Downgrade",
+      "trade_off": "Sidegrade",
+      "similar": "Similar",
+      "equipped": "Equipped",
+      "unclear": "Unclear"
+    },
+    "stat": {
+      "TotalDPS": "Hit DPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "DoT DPS",
+      "TotalEHP": "EHP",
+      "Life": "Life",
+      "EnergyShield": "Energy Shield",
+      "Mana": "Mana",
+      "Spirit": "Spirit",
+      "FireResist": "Fire",
+      "ColdResist": "Cold",
+      "LightningResist": "Lightning",
+      "ChaosResist": "Chaos",
+      "Armour": "Armour",
+      "Evasion": "Evasion",
+      "Str": "Str",
+      "Dex": "Dex",
+      "Int": "Int",
+      "EffectiveMovementSpeedMod": "Move speed"
+    },
+    "enable": "Compare items with PoB Redux",
+    "enableHelp": "Press {{hotkey}} over an item to see what it would change in the build open in PoB Redux. Lets Divvy read PoB Redux's access token; nothing leaves this computer.",
+    "port": "MCP server port",
+    "portHelp": "As shown in PoB Redux's settings, where the server is turned on.",
+    "build": "Build to compare with",
+    "buildHelp": "PoB Redux compares with the build it has open. Choosing another opens it there.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "No build open",
+    "unsavedTitle": "Open \"{{name}}\"?",
+    "unsavedText": "\"{{name}}\" has changes that aren't saved in PoB Redux. Opening another build loses them.",
+    "cancel": "Cancel",
+    "discard": "Discard and open",
+    "classes": "Items to compare with your build",
+    "bothSlots": "Show both slots in full",
+    "bothSlotsHelp": "For rings and other items that fit two slots. When off, only the better slot shows its stats.",
+    "class": {
+      "weapon": "Weapons",
+      "shield": "Shields",
+      "buckler": "Bucklers",
+      "focus": "Foci",
+      "quiver": "Quivers",
+      "helmet": "Helmets",
+      "body_armour": "Body Armours",
+      "gloves": "Gloves",
+      "boots": "Boots",
+      "amulet": "Amulets",
+      "ring": "Rings",
+      "belt": "Belts",
+      "jewel": "Jewels",
+      "life_flask": "Life Flasks",
+      "mana_flask": "Mana Flasks",
+      "charm": "Charms"
+    }
+  },
+  "summary": {
+    "help": "Press {{hotkey}} over an item to see everything turned on here in one panel. The price check and the build comparison also have hotkeys of their own.",
+    "sections": "Shown, from top to bottom",
+    "moveUp": "Move {{section}} up",
+    "moveDown": "Move {{section}} down",
+    "about": {
+      "price_check": "Prices and listings, with the filters to search again.",
+      "compare_build": "What the item would change in the build open in PoB Redux."
+    },
+    "needsPob": "Shown once \"{{setting}}\" is on, in the {{tab}} tab."
   }
 }

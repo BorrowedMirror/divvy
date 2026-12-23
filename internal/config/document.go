@@ -56,8 +56,18 @@ func (p settingsProvider) Read() (map[string]any, error) {
 	if hot == nil {
 		return nil, errors.New("settingsProvider: no hotkeys table")
 	}
+	hot["item_summary"] = chordMap(s.Hotkeys.ItemSummary)
 	hot["price_check"] = chordMap(s.Hotkeys.PriceCheck)
-	hot["price_check_pinned"] = chordMap(s.Hotkeys.PriceCheckPinned)
+	hot["compare_build"] = chordMap(s.Hotkeys.CompareBuild)
+	for k, chord := range map[string]*platform.Chord{
+		"item_summary_pinned":  s.Hotkeys.ItemSummaryPinned,
+		"price_check_pinned":   s.Hotkeys.PriceCheckPinned,
+		"compare_build_pinned": s.Hotkeys.CompareBuildPinned,
+	} {
+		if chord != nil {
+			hot[k] = chordMap(*chord)
+		}
+	}
 	hot["open_settings"] = chordMap(s.Hotkeys.OpenSettings)
 	hot["open_trade"] = chordMap(s.Hotkeys.OpenTrade)
 	if err := fixChords(m, "chat", "commands", len(s.Chat.Commands), func(i int) platform.Chord {
@@ -102,16 +112,26 @@ func normalised(s Settings) Settings {
 	// in place of nil ones.
 	c := s.Clone()
 	fix := func(ch *platform.Chord) {
-		if ch.Modifiers == nil {
+		if ch != nil && ch.Modifiers == nil {
 			ch.Modifiers = []platform.KeyModifier{}
 		}
 	}
+	fix(&c.Hotkeys.ItemSummary)
 	fix(&c.Hotkeys.PriceCheck)
-	fix(&c.Hotkeys.PriceCheckPinned)
+	fix(&c.Hotkeys.CompareBuild)
+	fix(c.Hotkeys.ItemSummaryPinned)
+	fix(c.Hotkeys.PriceCheckPinned)
+	fix(c.Hotkeys.CompareBuildPinned)
 	fix(&c.Hotkeys.OpenSettings)
 	fix(&c.Hotkeys.OpenTrade)
 	if c.Overlay.ListingColumns == nil {
 		c.Overlay.ListingColumns = []ListingColumn{}
+	}
+	if c.Summary.Sections == nil {
+		c.Summary.Sections = []SummarySection{}
+	}
+	if c.Pob.Classes == nil {
+		c.Pob.Classes = []core.ItemClassKind{}
 	}
 	if c.Waystone.Flags == nil {
 		c.Waystone.Flags = map[string]ModFlag{}
@@ -138,11 +158,15 @@ func normalised(s Settings) Settings {
 // koanf's default merge is recursive, so these paths need help. (Arrays, such as chat commands,
 // stash searches and listing columns, are already replaced wholesale by koanf.)
 var wholeValues = map[string]bool{
-	key("hotkeys", "price_check"):        true,
-	key("hotkeys", "price_check_pinned"): true,
-	key("hotkeys", "open_settings"):      true,
-	key("hotkeys", "open_trade"):         true,
-	key("waystone", "flags"):             true,
+	key("hotkeys", "item_summary"):         true,
+	key("hotkeys", "item_summary_pinned"):  true,
+	key("hotkeys", "price_check"):          true,
+	key("hotkeys", "price_check_pinned"):   true,
+	key("hotkeys", "compare_build"):        true,
+	key("hotkeys", "compare_build_pinned"): true,
+	key("hotkeys", "open_settings"):        true,
+	key("hotkeys", "open_trade"):           true,
+	key("waystone", "flags"):               true,
 }
 
 func mergeOverDefaults(src, dest map[string]any) error {
@@ -282,10 +306,13 @@ func decodeDocument(doc map[string]any) (Settings, error) {
 
 // optionalPaths are the pointer fields: the only places JSON null is accepted.
 var optionalPaths = map[string]bool{
-	key("league", "league"):             true,
-	key("trade", "contact"):             true,
-	key("trade", "poesessid"):           true,
-	key("platform", "backend_override"): true,
+	key("league", "league"):                true,
+	key("trade", "contact"):                true,
+	key("trade", "poesessid"):              true,
+	key("platform", "backend_override"):    true,
+	key("hotkeys", "item_summary_pinned"):  true,
+	key("hotkeys", "price_check_pinned"):   true,
+	key("hotkeys", "compare_build_pinned"): true,
 }
 
 func decodeJSONDocument(b []byte) (map[string]any, error) {

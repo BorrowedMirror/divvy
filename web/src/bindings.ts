@@ -11,6 +11,10 @@ const METHODS: Record<string, [string, string[]]> = {
 	list_leagues: ["github.com/BorrowedMirror/divvy/internal/app.Service.ListLeagues", []],
 	price_check: ["github.com/BorrowedMirror/divvy/internal/app.Service.PriceCheck", ["request"]],
 	query_price: ["github.com/BorrowedMirror/divvy/internal/app.Service.QueryPrice", ["filters"]],
+	compare_build: ["github.com/BorrowedMirror/divvy/internal/app.Service.CompareBuild", []],
+	equip_in_pob: ["github.com/BorrowedMirror/divvy/internal/app.Service.EquipInPob", ["slot"]],
+	pob_builds: ["github.com/BorrowedMirror/divvy/internal/app.Service.PobBuilds", ["port"]],
+	open_pob_build: ["github.com/BorrowedMirror/divvy/internal/app.Service.OpenPobBuild", ["port", "path", "discard"]],
 	open_trade: ["github.com/BorrowedMirror/divvy/internal/app.Service.OpenTrade", ["url"]],
 	hide_overlay: ["github.com/BorrowedMirror/divvy/internal/app.Service.HideOverlay", []],
 	set_overlay_pinned: ["github.com/BorrowedMirror/divvy/internal/app.Service.SetOverlayPinned", ["pinned"]],
@@ -87,6 +91,23 @@ export const commands = {
 	priceCheck: (request: PriceCheckRequest_Deserialize) => typedError<PriceCheckResponse_Serialize, IpcError_Serialize>(invoke<PriceCheckResponse_Serialize>("price_check", { request })),
 	/** QueryPrice prices the last copied item with these filters. */
 	queryPrice: (filters: FilterSet_Deserialize) => typedError<PriceSummary_Serialize, IpcError_Serialize>(invoke<PriceSummary_Serialize>("query_price", { filters })),
+	/**
+	 * CompareBuild compares the last copied item with the build open in PoB Redux, without changing
+	 * the build.
+	 */
+	compareBuild: () => typedError<Comparison_Serialize, IpcError_Serialize>(invoke<Comparison_Serialize>("compare_build", {})),
+	/** EquipInPob equips the last copied item in that slot of the build open in PoB Redux. */
+	equipInPob: (slot: string) => typedError<null, IpcError_Serialize>(invoke<null>("equip_in_pob", { slot })),
+	/**
+	 * PobBuilds lists the saved builds and the one open in PoB Redux. The settings page passes the
+	 * port, to check it before it is saved.
+	 */
+	pobBuilds: (port: number) => typedError<Builds_Serialize, IpcError_Serialize>(invoke<Builds_Serialize>("pob_builds", { port })),
+	/**
+	 * OpenPobBuild opens a saved build in PoB Redux. It returns false, and changes nothing, when the
+	 * open build has unsaved changes and discard is not set.
+	 */
+	openPobBuild: (port: number, path: string, discard: boolean) => typedError<boolean, IpcError_Serialize>(invoke<boolean>("open_pob_build", { port, path, discard })),
 	/** OpenTrade opens a trade-site URL in the browser. */
 	openTrade: (url: string) => typedError<null, IpcError_Serialize>(invoke<null>("open_trade", { url })),
 	/** HideOverlay hides the price panel. */
@@ -200,6 +221,23 @@ export type AdvancedModInfo_Deserialize = {
 /** Affix is the kind of an advanced mod header. */
 export type Affix = "prefix" | "suffix" | "implicit";
 
+/** AttributeShort is an equipped item that would lose an attribute it needs. */
+export type AttributeShort = AttributeShort_Serialize | AttributeShort_Deserialize;
+export type AttributeShort_Serialize = {
+	slot: string,
+	item: string | null,
+	attribute: string,
+	required: number | null,
+	have: number | null,
+};
+export type AttributeShort_Deserialize = {
+	slot: string,
+	item?: string | null,
+	attribute: string,
+	required: number | null,
+	have: number | null,
+};
+
 /** BackendKind is the OS integration backend in use. */
 export type BackendKind =
 	| "windows"
@@ -210,6 +248,27 @@ export type BackendKind =
 	| "wayland"
 	/** In-process fakes (tests, `DIVVY_BACKEND=fake`). */
 	| "fake";
+
+/** Build is the build open in PoB Redux. */
+export type Build = {
+	name: string,
+	level: number,
+};
+export type Build_Serialize = Build;
+export type Build_Deserialize = Build;
+
+/** Builds are the builds to compare with. */
+export type Builds = Builds_Serialize | Builds_Deserialize;
+export type Builds_Serialize = {
+	/** Open is null when no build is open. */
+	open: OpenBuild_Serialize | null,
+	saved: SavedBuild_Serialize[],
+};
+export type Builds_Deserialize = {
+	/** Open is null when no build is open. */
+	open?: OpenBuild_Deserialize | null,
+	saved: SavedBuild_Deserialize[],
+};
 
 /** Capabilities is the per-capability support report shown on the diagnostics page. */
 export type Capabilities = {
@@ -279,6 +338,21 @@ export type Chord = {
 };
 export type Chord_Serialize = Chord;
 export type Chord_Deserialize = Chord;
+
+/** Comparison is an item against the open build, best slot first. */
+export type Comparison = Comparison_Serialize | Comparison_Deserialize;
+export type Comparison_Serialize = {
+	build: Build_Serialize,
+	/** Minions: minions deal most of the build's damage. */
+	minions: boolean,
+	slots: SlotComparison_Serialize[],
+};
+export type Comparison_Deserialize = {
+	build: Build_Deserialize,
+	/** Minions: minions deal most of the build's damage. */
+	minions: boolean,
+	slots: SlotComparison_Deserialize[],
+};
 
 /** CurrencyIcon is one currency (exchange tag) and its icon. */
 export type CurrencyIcon = {
@@ -380,7 +454,7 @@ export type FilterSet_Deserialize = {
 };
 
 /** HotkeyAction is what a hotkey does. It is comparable, so it can key a map. */
-export type HotkeyAction = "price_check" | "price_check_pinned" | "open_settings" | "open_trade" | 
+export type HotkeyAction = "item_summary" | "item_summary_pinned" | "price_check" | "price_check_pinned" | "compare_build" | "compare_build_pinned" | "open_settings" | "open_trade" | 
 /**  A chat command hotkey (index into the configured chat commands). */
 ({ chat: number }) & { stash_search?: never } | 
 /**  A stash search hotkey (index into the configured stash searches). */
@@ -389,8 +463,23 @@ export type HotkeyAction = "price_check" | "price_check_pinned" | "open_settings
 /** HotkeySettings are the global hotkeys. */
 export type HotkeySettings = HotkeySettings_Serialize | HotkeySettings_Deserialize;
 export type HotkeySettings_Serialize = {
+	/** ItemSummary shows the parts of [SummarySettings] in one panel. */
+	item_summary: Chord_Serialize,
 	price_check: Chord_Serialize,
-	price_check_pinned: Chord_Serialize,
+	/**
+	 * CompareBuild compares an item with the build open in PoB Redux, without a price check. It and
+	 * its pinned variant are only registered while [PobSettings] are enabled.
+	 */
+	compare_build: Chord_Serialize,
+	/**
+	 * The pinned variants open a panel that does not close by itself. Nil follows PinnedModifier, see
+	 * [HotkeySettings.PinnedChord].
+	 */
+	item_summary_pinned: Chord_Serialize | null,
+	price_check_pinned: Chord_Serialize | null,
+	compare_build_pinned: Chord_Serialize | null,
+	/** PinnedModifier is held with a hotkey to open its panel pinned. */
+	pinned_modifier: PinnedModifier,
 	open_settings: Chord_Serialize,
 	/** OpenTrade opens the last price check's search on the trade site (unset by default). */
 	open_trade: Chord_Serialize,
@@ -398,8 +487,23 @@ export type HotkeySettings_Serialize = {
 	advanced_copy: boolean,
 };
 export type HotkeySettings_Deserialize = {
+	/** ItemSummary shows the parts of [SummarySettings] in one panel. */
+	item_summary: Chord_Deserialize,
 	price_check: Chord_Deserialize,
-	price_check_pinned: Chord_Deserialize,
+	/**
+	 * CompareBuild compares an item with the build open in PoB Redux, without a price check. It and
+	 * its pinned variant are only registered while [PobSettings] are enabled.
+	 */
+	compare_build: Chord_Deserialize,
+	/**
+	 * The pinned variants open a panel that does not close by itself. Nil follows PinnedModifier, see
+	 * [HotkeySettings.PinnedChord].
+	 */
+	item_summary_pinned?: Chord_Deserialize | null,
+	price_check_pinned?: Chord_Deserialize | null,
+	compare_build_pinned?: Chord_Deserialize | null,
+	/** PinnedModifier is held with a hotkey to open its panel pinned. */
+	pinned_modifier: PinnedModifier,
 	open_settings: Chord_Deserialize,
 	/** OpenTrade opens the last price check's search on the trade site (unset by default). */
 	open_trade: Chord_Deserialize,
@@ -413,13 +517,19 @@ export type HotkeySettings_Deserialize = {
  */
 export type IpcError = IpcError_Serialize | IpcError_Deserialize;
 export type IpcError_Serialize = {
-	/** `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `internal`. */
+	/**
+	 * `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `pob`,
+	 * `pob_unavailable`, `internal`.
+	 */
 	kind: string,
 	message: string,
 	retry_after_ms: number | null,
 };
 export type IpcError_Deserialize = {
-	/** `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `internal`. */
+	/**
+	 * `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `pob`,
+	 * `pob_unavailable`, `internal`.
+	 */
 	kind: string,
 	message: string,
 	retry_after_ms?: number | null,
@@ -441,20 +551,67 @@ export type ItemClass = { type: "stackable_currency" } | { type: "omen" } | { ty
 /**  Unmapped header value preserved verbatim. */
 { type: "other"; value: string };
 
+/** ItemClassKind is the kind of an [ItemClass] (its JSON `type`). */
+export type ItemClassKind =
+	| "stackable_currency"
+	| "omen"
+	| "essence"
+	| "soul_core"
+	| "rune"
+	| "talisman"
+	| "distilled_emotion"
+	| "splinter"
+	| "catalyst"
+	| "skill_gem"
+	| "support_gem"
+	| "uncut_gem"
+	| "waystone"
+	| "tablet"
+	| "jewel"
+	| "life_flask"
+	| "mana_flask"
+	| "charm"
+	| "relic"
+	| "amulet"
+	| "ring"
+	| "belt"
+	| "body_armour"
+	| "helmet"
+	| "gloves"
+	| "boots"
+	| "shield"
+	| "buckler"
+	| "focus"
+	| "quiver"
+	/** ClassWeapon covers weapon subclasses ("Bows", "Two Hand Maces", ...); the raw header value is preserved in [ItemClass.Value]. */
+	| "weapon"
+	/** An unmapped header value, preserved verbatim in [ItemClass.Value]. */
+	| "other";
+
 /**
  * ItemCopied is sent when an item was copied from the game and parsed: the overlay shows it
- * and starts querying.
+ * and starts querying, if it shows prices.
  */
 export type ItemCopied = ItemCopied_Serialize | ItemCopied_Deserialize;
 export type ItemCopied_Serialize = {
 	item: ParsedItem_Serialize,
 	filters: FilterSet_Serialize,
 	pinned: boolean,
+	/**
+	 * Sections are what to show for the item, from top to bottom; prices are only queried when they
+	 * are among them.
+	 */
+	sections: SummarySection[],
 };
 export type ItemCopied_Deserialize = {
 	item: ParsedItem_Deserialize,
 	filters: FilterSet_Deserialize,
 	pinned: boolean,
+	/**
+	 * Sections are what to show for the item, from top to bottom; prices are only queried when they
+	 * are among them.
+	 */
+	sections: SummarySection[],
 };
 
 /** ItemStats are defence / offence numbers extracted from properties. */
@@ -630,6 +787,16 @@ export type OnlineStatus =
 	| "securable"
 	| "online"
 	| "any";
+
+/** OpenBuild is the build PoB Redux has open. */
+export type OpenBuild = {
+	name: string,
+	level: number,
+	/** Path is the build's file; empty when it was never saved. */
+	path: string,
+};
+export type OpenBuild_Serialize = OpenBuild;
+export type OpenBuild_Deserialize = OpenBuild;
 
 /**
  * OverlayLayout is how the price panel window is laid out. Cover: the window covers the game
@@ -896,6 +1063,9 @@ export type PermissionsChanged_Deserialize = {
 	report: PermissionReport_Deserialize,
 };
 
+/** PinnedModifier is the key that turns a hotkey into its pinned variant. */
+export type PinnedModifier = "off" | "alt" | "shift";
+
 /** PlatformSettings override OS integration. */
 export type PlatformSettings = PlatformSettings_Serialize | PlatformSettings_Deserialize;
 export type PlatformSettings_Serialize = {
@@ -904,6 +1074,22 @@ export type PlatformSettings_Serialize = {
 export type PlatformSettings_Deserialize = {
 	backend_override?: BackendKind | null,
 };
+
+/** PobSettings compare items with the build open in PoB Redux. */
+export type PobSettings = {
+	/** Enabled lets Divvy read PoB Redux's access token and talk to its MCP server. */
+	enabled: boolean,
+	port: number,
+	/** Classes are the item classes the item summary compares. */
+	classes: ItemClassKind[],
+	/**
+	 * BothSlots shows the stats for both slots of a ring or another item that fits two. Off, the
+	 * slot it improves less is one line.
+	 */
+	both_slots: boolean,
+};
+export type PobSettings_Serialize = PobSettings;
+export type PobSettings_Deserialize = PobSettings;
 
 /** Price is an amount in a trade currency. */
 export type Price = {
@@ -1072,6 +1258,16 @@ export type ResultsOverflow =
 	/** OverflowRight moves them to a column right of the filters. */
 	| "right";
 
+/** SavedBuild is a build in the user's Path of Building folder. */
+export type SavedBuild = {
+	path: string,
+	name: string,
+	class: string,
+	level: number,
+};
+export type SavedBuild_Serialize = SavedBuild;
+export type SavedBuild_Deserialize = SavedBuild;
+
 /**
  * Settings is the whole settings document. Sections and fields missing from a document
  * take their defaults ([DefaultSettings]).
@@ -1086,6 +1282,8 @@ export type Settings_Serialize = {
 	waystone: WaystoneSettings_Serialize,
 	chat: ChatSettings_Serialize,
 	stash: StashSettings_Serialize,
+	summary: SummarySettings_Serialize,
+	pob: PobSettings_Serialize,
 	ui: UISettings_Serialize,
 	platform: PlatformSettings_Serialize,
 };
@@ -1098,6 +1296,8 @@ export type Settings_Deserialize = {
 	waystone: WaystoneSettings_Deserialize,
 	chat: ChatSettings_Deserialize,
 	stash: StashSettings_Deserialize,
+	summary: SummarySettings_Deserialize,
+	pob: PobSettings_Deserialize,
 	ui: UISettings_Deserialize,
 	platform: PlatformSettings_Deserialize,
 };
@@ -1109,6 +1309,33 @@ export type SettingsChanged_Serialize = {
 };
 export type SettingsChanged_Deserialize = {
 	settings: Settings_Deserialize,
+};
+
+/** SlotComparison is the item scored in one slot. */
+export type SlotComparison = SlotComparison_Serialize | SlotComparison_Deserialize;
+export type SlotComparison_Serialize = {
+	slot: string,
+	/** Replaces is the item in the slot now; null when it is empty. */
+	replaces: string | null,
+	verdict: Verdict,
+	changes: StatChange_Serialize[],
+	/** RequirementsShort are the item's own requirements the character misses, e.g. `Str 121`. */
+	requirements_short: string[],
+	others_short: AttributeShort_Serialize[],
+	/** NotCounted are the item's lines Path of Building cannot calculate. */
+	not_counted: string[],
+};
+export type SlotComparison_Deserialize = {
+	slot: string,
+	/** Replaces is the item in the slot now; null when it is empty. */
+	replaces?: string | null,
+	verdict: Verdict,
+	changes: StatChange_Deserialize[],
+	/** RequirementsShort are the item's own requirements the character misses, e.g. `Str 121`. */
+	requirements_short: string[],
+	others_short: AttributeShort_Deserialize[],
+	/** NotCounted are the item's lines Path of Building cannot calculate. */
+	not_counted: string[],
 };
 
 /** StackSize is the `Stack Size: current/max` property. */
@@ -1152,6 +1379,16 @@ export type StashSettings_Deserialize = {
 	ctrl_scroll_tabs: boolean,
 };
 
+/** StatChange is one stat before and after the swap. */
+export type StatChange = {
+	/** Stat is Path of Building's name for it, e.g. `TotalEHP`. */
+	stat: string,
+	from: number | null,
+	to: number | null,
+};
+export type StatChange_Serialize = StatChange;
+export type StatChange_Deserialize = StatChange;
+
 /** StatFilter is one editable stat row in the price panel. */
 export type StatFilter = StatFilter_Serialize | StatFilter_Deserialize;
 export type StatFilter_Serialize = {
@@ -1194,6 +1431,20 @@ export type StatFilter_Deserialize = {
 	 */
 	tiers: number[],
 };
+
+/** SummarySection is one part of the item summary. */
+export type SummarySection =
+	| "price_check"
+	/** Left out while [PobSettings] are off, and for item classes they do not list. */
+	| "compare_build";
+
+/** SummarySettings choose what the item summary shows. */
+export type SummarySettings = {
+	/** Sections are shown from top to bottom. */
+	sections: SummarySection[],
+};
+export type SummarySettings_Serialize = SummarySettings;
+export type SummarySettings_Deserialize = SummarySettings;
 
 /** Theme is the UI colour scheme. */
 export type Theme = "system" | "dark" | "light";
@@ -1310,6 +1561,21 @@ export type ValueRange = {
 };
 export type ValueRange_Serialize = ValueRange;
 export type ValueRange_Deserialize = ValueRange;
+
+/** Verdict sums up an item against the one it would replace. */
+export type Verdict =
+	/** More damage or effective hit pool, and less of neither. */
+	| "upgrade"
+	/** Less damage or effective hit pool, and more of neither. */
+	| "downgrade"
+	/** More of one and less of the other. */
+	| "trade_off"
+	/** No notable change to either. */
+	| "similar"
+	/** The item that is already in the slot. */
+	| "equipped"
+	/** A build whose damage is mostly over time or from minions, which the preview leaves out. */
+	| "unclear";
 
 /**
  * WaystoneMod is one entry of the waystone mod catalogue (Text is the mod template, `#` for

@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "価格チェック",
-    "empty": "ゲーム内でアイテムにカーソルを合わせ、{{hotkey}} を押すと価格をチェックします。",
+    "empty": "ゲーム内でアイテムにカーソルを合わせ、{{hotkey}} を押すとアイテム概要を表示します。",
     "openSettings": "設定を開く",
     "pin": "オーバーレイを固定",
     "unpin": "固定を解除",
@@ -146,11 +146,13 @@
     "tabs": {
       "general": "一般",
       "hotkeys": "ホットキー",
-      "trade": "トレード",
+      "trade": "価格チェック",
       "overlay": "オーバーレイ",
       "platform": "プラットフォーム",
       "waystones": "ウェイストーン",
-      "ingame": "ゲーム内"
+      "ingame": "ゲーム内",
+      "pob": "Path of Building",
+      "summary": "アイテム概要"
     },
     "groups": {
       "appearance": "外観",
@@ -212,7 +214,8 @@
     "itemLinks": "パネルのアイテムリンク",
     "results": "価格と出品",
     "resultsOverflow": "ステータスの多いアイテム",
-    "resultsOverflowHelp": "ステータスが多くパネルのスクロールが必要になるときの、価格と出品の表示位置です。"
+    "resultsOverflowHelp": "ステータスが多くパネルのスクロールが必要になるときの、価格と出品の表示位置です。",
+    "resultsPlace": "パネル内の位置"
   },
   "theme": {
     "system": "システム",
@@ -240,8 +243,16 @@
   },
   "hotkeys": {
     "help": "ショートカットをクリックし、新しいキーの組み合わせを押してください。Esc でキャンセル、クリアで削除します。ショートカットをもう一度押すと、開いたウィンドウを閉じます。",
+    "item_summary": "アイテム概要",
+    "item_summary_pinned": "アイテム概要 (固定)",
     "price_check": "価格チェック",
     "price_check_pinned": "価格チェック (固定)",
+    "compare_build": "ビルドと比較",
+    "compare_build_pinned": "ビルドと比較 (固定)",
+    "hold": "押しながらで固定表示",
+    "holdHelp": "上の固定用キーに自動で入ります。クリックすると別のキーに変更できます。",
+    "holdOff": "オフ",
+    "addPinned": "固定用キーを追加",
     "open_settings": "設定を開く",
     "pressKeys": "キーを押してください…",
     "notSet": "未設定",
@@ -262,7 +273,8 @@
     "panelWidth": "360〜960 の整数を入力してください。",
     "panelMaxHeight": "200〜4000 の整数を入力するか、空欄にして画面に合わせてください。",
     "hotkeyClash": "このショートカットは別の操作で使用されています。",
-    "poesessid": "英字と数字のみ使用できます。"
+    "poesessid": "英字と数字のみ使用できます。",
+    "pobPort": "1024〜65535 の整数を入力してください。"
   },
   "diagnostics": {
     "title": "診断",
@@ -304,7 +316,7 @@
     "generic": "不足している権限: {{permission}}"
   },
   "tray": {
-    "priceCheck": "価格チェック (固定)",
+    "itemSummary": "アイテム概要 (固定)",
     "settings": "設定…",
     "diagnostics": "診断",
     "quit": "Divvy を終了",
@@ -364,8 +376,8 @@
       "layerShell": "Wayland では Divvy がゲームウィンドウの位置を知ることができないため、オーバーレイはゲームが表示されているモニターを覆います。",
       "noTracking": "Divvy の Vulkan レイヤーがない場合、Divvy はゲームに送られたキーを検知できないため、Esc でオーバーレイを閉じられるのはオーバーレイにフォーカスがあるときです (固定していないオーバーレイはすぐにフォーカスを取得します)。Divvy の Vulkan レイヤーはゲームの Esc を渡すので、これがあれば Esc ですぐにオーバーレイが閉じます。",
       "triggerTitle": "ホットキーが動作しない場合",
-      "triggerBody": "どれもうまくいかない場合は、divvy --trigger を実行するキーボードショートカットを追加してください。実行中の Divvy でカーソル下のアイテムの価格をチェックします。",
-      "pinnedHint": "--pinned を付けると、固定した状態で価格をチェックします。divvy --settings で設定を開きます。",
+      "triggerBody": "どれもうまくいかない場合は、divvy --trigger を実行するキーボードショートカットを追加してください。実行中の Divvy でカーソル下のアイテムの概要を表示します。",
+      "pinnedHint": "--pinned を付けるとアイテム概要を固定表示します。divvy --settings で設定を開きます。",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -457,5 +469,94 @@
     "remove": "{{what}} を削除",
     "ctrlScroll": "Ctrl+マウスホイールでスタッシュタブを切り替える",
     "ctrlScrollHelp": "ゲーム上でホイールを 1 段回すごとに、左または右の矢印キーを 1 回押します。Divvy の再起動後に反映されます。"
+  },
+  "pob": {
+    "title": "ビルドとの比較",
+    "loading": "ビルドと比較しています…",
+    "heading": "ビルド",
+    "buildLevel": "{{name}} (レベル {{level}})",
+    "replaces": "{{item}} と交換",
+    "empty": "空きスロット",
+    "noChange": "ステータスに変化はありません。",
+    "unclearHelp": "このビルドのダメージの大半は継続ダメージですが、PoB Redux はこの比較に含めません。",
+    "unclearMinions": "このビルドのダメージの大半はミニオンによるものですが、PoB Redux はこの比較に含めません。",
+    "requires": "条件を満たしていません: {{list}}",
+    "othersShort": "{{item}} には {{attribute}} が {{required}} 必要ですが、{{have}} になります。",
+    "notCounted": "計算対象外: {{list}}",
+    "equip": "PoBで装備",
+    "equipHelp": "PoB Redux で開いているビルドを変更します。変更を残すには PoB Redux で保存してください。",
+    "unavailable": "PoB Redux に接続できません。起動して、設定で MCP サーバーを有効にしてください。",
+    "verdict": {
+      "upgrade": "強化",
+      "downgrade": "弱体化",
+      "trade_off": "一長一短",
+      "similar": "ほぼ同じ",
+      "equipped": "装備中",
+      "unclear": "判定不可"
+    },
+    "stat": {
+      "TotalDPS": "ヒットDPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "継続DPS",
+      "TotalEHP": "EHP",
+      "Life": "ライフ",
+      "EnergyShield": "エナジーシールド",
+      "Mana": "マナ",
+      "Spirit": "スピリット",
+      "FireResist": "火",
+      "ColdResist": "冷気",
+      "LightningResist": "雷",
+      "ChaosResist": "混沌",
+      "Armour": "アーマー",
+      "Evasion": "回避力",
+      "Str": "筋力",
+      "Dex": "器用さ",
+      "Int": "知性",
+      "EffectiveMovementSpeedMod": "移動スピード"
+    },
+    "enable": "アイテムを PoB Redux で比較する",
+    "enableHelp": "アイテムの上で {{hotkey}} を押すと、PoB Redux で開いているビルドがどう変わるかを表示します。Divvy が PoB Redux のアクセストークンを読み取ります。データがこのコンピューターの外に出ることはありません。",
+    "port": "MCP サーバーのポート",
+    "portHelp": "PoB Redux の設定の、サーバーを有効にする場所に表示されています。",
+    "build": "比較するビルド",
+    "buildHelp": "PoB Redux は、開いているビルドと比較します。別のビルドを選ぶと PoB Redux で開きます。",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "開いているビルドはありません",
+    "unsavedTitle": "「{{name}}」を開きますか？",
+    "unsavedText": "「{{name}}」には PoB Redux で保存していない変更があります。別のビルドを開くと失われます。",
+    "cancel": "キャンセル",
+    "discard": "破棄して開く",
+    "classes": "ビルドと比較するアイテム",
+    "bothSlots": "両方のスロットをすべて表示",
+    "bothSlotsHelp": "指輪など、2つのスロットに装備できるアイテムが対象です。オフの場合は、より良いスロットのステータスだけを表示します。",
+    "class": {
+      "weapon": "武器",
+      "shield": "盾",
+      "buckler": "バックラー",
+      "focus": "フォーカス",
+      "quiver": "矢筒",
+      "helmet": "兜",
+      "body_armour": "鎧",
+      "gloves": "手袋",
+      "boots": "靴",
+      "amulet": "アミュレット",
+      "ring": "指輪",
+      "belt": "ベルト",
+      "jewel": "ジュエル",
+      "life_flask": "ライフフラスコ",
+      "mana_flask": "マナフラスコ",
+      "charm": "チャーム"
+    }
+  },
+  "summary": {
+    "help": "アイテムの上で {{hotkey}} を押すと、ここでオンにした項目を 1 つのパネルにまとめて表示します。価格チェックとビルド比較には専用のショートカットもあります。",
+    "sections": "表示する項目 (上から順)",
+    "moveUp": "{{section}}を上へ移動",
+    "moveDown": "{{section}}を下へ移動",
+    "about": {
+      "price_check": "価格と出品、再検索用のフィルター。",
+      "compare_build": "PoB Redux で開いているビルドがこのアイテムでどう変わるか。"
+    },
+    "needsPob": "{{tab}}タブの「{{setting}}」をオンにすると表示されます。"
   }
 }

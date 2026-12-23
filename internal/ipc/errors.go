@@ -8,6 +8,7 @@ import (
 
 	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/pob"
 	"github.com/BorrowedMirror/divvy/internal/trade"
 )
 
@@ -32,6 +33,10 @@ const (
 	KindBusy Kind = "busy"
 	// KindUpdate is a failed or unavailable app update.
 	KindUpdate Kind = "update"
+	// KindPob is PoB Redux refusing a request, such as an item it cannot read.
+	KindPob Kind = "pob"
+	// KindPobUnavailable is PoB Redux not running, or its MCP server being off.
+	KindPobUnavailable Kind = "pob_unavailable"
 	// KindInternal is anything else.
 	KindInternal Kind = "internal"
 )
@@ -41,7 +46,8 @@ const (
 //
 //nolint:recvcheck // MarshalJSONTo has a value receiver so an Error inside a payload (PriceFailed) marshals too.
 type Error struct {
-	// `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `internal`.
+	// `parse`, `trade`, `rate_limited`, `config`, `platform`, `no_item`, `busy`, `update`, `pob`,
+	// `pob_unavailable`, `internal`.
 	Kind         Kind    `json:"kind" ts:"type=string"`
 	Message      string  `json:"message"`
 	RetryAfterMS *uint64 `json:"retry_after_ms"`
@@ -105,7 +111,11 @@ func From(err error) *Error {
 		return &Error{Kind: kind, Message: info.Message, RetryAfterMS: info.RetryAfterMS, Err: err}
 	}
 	kind := KindInternal
-	if _, ok := errors.AsType[*platform.Error](err); ok {
+	if errors.Is(err, pob.ErrUnavailable) {
+		kind = KindPobUnavailable
+	} else if _, ok := errors.AsType[*pob.ToolError](err); ok {
+		kind = KindPob
+	} else if _, ok := errors.AsType[*platform.Error](err); ok {
 		kind = KindPlatform
 	} else if isConfigError(err) {
 		kind = KindConfig

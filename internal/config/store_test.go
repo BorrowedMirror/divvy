@@ -172,7 +172,8 @@ func randomSettings(r *rand.Rand) Settings {
 	s.League.League = opt(func() string {
 		return pick(upper+lower, 1) + pick(upper+lower+digits+` "'\`, r.IntN(21))
 	})
-	s.Hotkeys.PriceCheck, s.Hotkeys.PriceCheckPinned, s.Hotkeys.OpenSettings = randChord(), randChord(), randChord()
+	s.Hotkeys.ItemSummary, s.Hotkeys.ItemSummaryPinned = randChord(), new(randChord())
+	s.Hotkeys.PriceCheck, s.Hotkeys.PriceCheckPinned, s.Hotkeys.OpenSettings = randChord(), new(randChord()), randChord()
 	s.Hotkeys.AdvancedCopy = r.IntN(2) == 0
 	s.Trade.Source = []core.PriceSourceKind{core.SourceTrade, core.SourcePoeNinja, core.SourcePoe2Scout}[r.IntN(3)]
 	s.Trade.Sellers = []core.OnlineStatus{core.StatusSecurable, core.StatusOnline, core.StatusAny}[r.IntN(3)]
@@ -277,7 +278,7 @@ func TestHotkeysCanBeClearedAndStayCleared(t *testing.T) {
 	s := DefaultSettings()
 	assert.Equal(t, chord("Space", platform.Ctrl), s.Hotkeys.OpenSettings)
 	s.Hotkeys.OpenSettings = platform.UnboundChord()
-	s.Hotkeys.PriceCheckPinned = platform.UnboundChord() // two cleared hotkeys are not duplicates
+	s.Hotkeys.PriceCheckPinned = new(platform.UnboundChord()) // two cleared hotkeys are not duplicates
 	require.NoError(t, Validate(&s))
 	require.NoError(t, Save(paths, &s))
 	loaded, err := Load(paths)

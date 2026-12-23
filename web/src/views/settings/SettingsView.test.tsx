@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import type { Settings_Serialize } from "@src/bindings";
 import { useSettingsStore } from "@stores/settings";
-import { diagnostics, ipcError, settings } from "@test/fixtures";
+import { diagnostics, ipcError, pobBuilds, settings } from "@test/fixtures";
 import { callsOf, emitEvent, fail, flush, renderWithProviders, setupIpc } from "@test/ipc";
 import { SettingsView } from "@views/settings/SettingsView";
 
@@ -43,7 +43,7 @@ describe("SettingsView", () => {
         }),
     });
     expect(screen.getByRole("button", { name: "Diagnostics" })).not.toHaveAccessibleDescription();
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
     expect(screen.getByRole("combobox", { name: "League" })).not.toHaveTextContent("Standard");
     await user.click(screen.getByRole("tab", { name: "Overlay" }));
     expect(screen.getByRole("slider", { name: "Opacity" })).toHaveAttribute("aria-valuetext", "100%");
@@ -79,7 +79,7 @@ describe("SettingsView", () => {
     expect(screen.queryAllByRole("tab")).toHaveLength(0);
     expect(screen.getByText("No matching settings")).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(screen.getAllByRole("tab")).toHaveLength(7);
+    expect(screen.getAllByRole("tab")).toHaveLength(9);
   });
 
   test("Ctrl+K focuses the search", async () => {
@@ -166,10 +166,10 @@ describe("SettingsView", () => {
     expect(await screen.findByText("Couldn't save: disk full")).toBeInTheDocument();
   });
 
-  test("trade tab: source, league, toggles, widen, contact validation", async () => {
+  test("price check tab: source, league, toggles, widen, contact validation", async () => {
     const user = userEvent.setup();
     await mount();
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
 
     await user.click(screen.getByRole("combobox", { name: "Price source" }));
     await user.click(await screen.findByRole("option", { name: "poe2scout" }));
@@ -203,10 +203,10 @@ describe("SettingsView", () => {
     expect(draft().trade.contact).toBeNull();
   });
 
-  test("trade tab shows league load failures", async () => {
+  test("price check tab shows league load failures", async () => {
     const user = userEvent.setup();
     await mount({ list_leagues: () => fail(ipcError("trade", "offline")) });
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
     expect(await screen.findByText("Couldn't load leagues: offline")).toBeInTheDocument();
   });
 
@@ -263,15 +263,14 @@ describe("SettingsView", () => {
     expect(screen.getByText(/between 200 and 4000/)).toBeInTheDocument();
   });
 
-  test("overlay tab sets seller grouping and listing columns, trade tab the listing count", async () => {
+  test("price check tab sets seller grouping, listing columns and the listing count", async () => {
     const user = userEvent.setup();
     await mount();
-    await user.click(screen.getByRole("tab", { name: "Overlay" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
     await user.click(screen.getByRole("switch", { name: "Group listings by seller" }));
     await user.click(screen.getByRole("button", { name: "Item level" }));
     await user.click(screen.getByRole("button", { name: "Seller" }));
     expect(draft().overlay).toMatchObject({ group_by_seller: false, listing_columns: ["item_level", "listed"] });
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
     await user.click(screen.getByRole("combobox", { name: "Listings to fetch" }));
     await user.click(await screen.findByRole("option", { name: "40" }));
     await user.click(screen.getByRole("switch", { name: /Compare prices across currencies/ }));
@@ -359,8 +358,8 @@ describe("SettingsView", () => {
   test("results placement shows the overflow choice only when stacked", async () => {
     const user = userEvent.setup();
     await mount();
-    await user.click(screen.getByRole("tab", { name: "Overlay" }));
-    const placement = screen.getByRole("group", { name: "Prices and listings" });
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
+    const placement = screen.getByRole("group", { name: "Position in the panel" });
     await user.click(within(placement).getByRole("button", { name: "Above" }));
     await user.click(screen.getByRole("combobox", { name: "Items with many stats" }));
     await user.click(await screen.findByRole("option", { name: "Move them to the left" }));
@@ -454,7 +453,7 @@ describe("SettingsView", () => {
   test("forget remembered stat choices", async () => {
     const user = userEvent.setup();
     const { calls } = await mount({ clear_filter_memory: () => null });
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
     await user.click(screen.getByRole("button", { name: "Forget remembered choices" }));
     expect(callsOf(calls, "clear_filter_memory")).toHaveLength(1);
     expect(await screen.findByText("Forgotten.")).toBeInTheDocument();
@@ -467,7 +466,7 @@ describe("SettingsView", () => {
     const autoHide = screen.getByRole("textbox", { name: "Auto-hide delay (ms)" });
     fireEvent.change(autoHide, { target: { value: "" } });
     fireEvent.blur(autoHide);
-    await user.click(screen.getByRole("tab", { name: "Trade" }));
+    await user.click(screen.getByRole("tab", { name: "Price check" }));
     const widen = screen.getByRole("textbox", { name: "Widen stat ranges (%)" });
     fireEvent.change(widen, { target: { value: "" } });
     fireEvent.blur(widen);
@@ -598,7 +597,7 @@ describe("hotkeys tab", () => {
 
   test("records a chord from keydown and rebinds it", async () => {
     const { user, calls } = await openHotkeys();
-    const btn = screen.getByRole("button", { name: /^Price check Ctrl\+D$/ });
+    const btn = screen.getByRole("button", { name: /^Price check Ctrl\+P$/ });
     await user.click(btn);
     expect(btn).toHaveTextContent("Press keys…");
     fireEvent.keyDown(btn, { code: "ControlLeft", ctrlKey: true });
@@ -611,6 +610,60 @@ describe("hotkeys tab", () => {
     });
     expect(await screen.findByRole("button", { name: /^Price check Ctrl\+Shift\+E$/ })).toBeInTheDocument();
     expect(draft().hotkeys.price_check).toEqual({ modifiers: ["ctrl", "shift"], key: "KeyE" });
+  });
+
+  const pill = (name: string) => screen.getByRole("button", { name });
+
+  test("pinned hotkeys follow the shared key", async () => {
+    const { user, calls } = await openHotkeys();
+    expect(pill("Item summary (pinned) Ctrl+Alt+D")).toBeInTheDocument();
+    const hold = within(screen.getByRole("group", { name: "Hold to open pinned" }));
+    await user.click(hold.getByRole("button", { name: "Shift" }));
+    expect(draft().hotkeys.pinned_modifier).toBe("shift");
+    expect(pill("Item summary (pinned) Ctrl+Shift+D")).toBeInTheDocument();
+    await user.click(hold.getByRole("button", { name: "Off" }));
+    expect(pill("Item summary (pinned) Not set")).toHaveTextContent("Add pinned key");
+    expect(callsOf(calls, "rebind_hotkey")).toHaveLength(0);
+  });
+
+  test("a pinned hotkey takes a key of its own, none, or follows again", async () => {
+    const { user, calls } = await openHotkeys();
+    const record = async (name: string, init: KeyboardEventInit) => {
+      await user.click(pill(name));
+      fireEvent.keyDown(pill(name), init);
+    };
+    await record("Item summary (pinned) Ctrl+Alt+D", { code: "F8" });
+    expect(await screen.findByRole("button", { name: "Item summary (pinned) F8" })).toBeInTheDocument();
+    expect(callsOf(calls, "rebind_hotkey")[0]?.args).toMatchObject({ action: "item_summary_pinned" });
+    expect(draft().hotkeys.item_summary_pinned).toEqual({ modifiers: [], key: "F8" });
+    expect(draft().hotkeys.item_summary.key).toBe("KeyD");
+
+    await user.click(pill("Clear the Item summary (pinned) shortcut"));
+    expect(await screen.findByRole("button", { name: "Item summary (pinned) Not set" })).toBeInTheDocument();
+    expect(draft().hotkeys.item_summary_pinned).toEqual({ modifiers: [], key: "" });
+
+    await record("Item summary (pinned) Not set", { code: "KeyD", ctrlKey: true, altKey: true });
+    expect(await screen.findByRole("button", { name: "Item summary (pinned) Ctrl+Alt+D" })).toBeInTheDocument();
+    expect(draft().hotkeys.item_summary_pinned).toBeNull();
+  });
+
+  test("a hotkey may take the chord of its own following variant, but not another's", async () => {
+    const { user, calls } = await openHotkeys();
+    const btn = screen.getByRole("button", { name: /^Item summary Ctrl\+D$/ });
+    await user.click(btn);
+    fireEvent.keyDown(btn, { code: "KeyP", ctrlKey: true, altKey: true });
+    expect(await screen.findByText("This shortcut is already used by another action.")).toBeInTheDocument();
+    await user.click(btn);
+    fireEvent.keyDown(btn, { code: "KeyD", ctrlKey: true, altKey: true });
+    await waitFor(() => expect(callsOf(calls, "rebind_hotkey")).toHaveLength(1));
+    expect(await screen.findByRole("button", { name: "Item summary (pinned) Not set" })).toBeInTheDocument();
+  });
+
+  test("a clash on a pinned hotkey is shown in its row", async () => {
+    const { user } = await openHotkeys();
+    await user.click(pill("Price check (pinned) Ctrl+Alt+P"));
+    fireEvent.keyDown(pill("Price check (pinned) Ctrl+Alt+P"), { code: "KeyD", ctrlKey: true });
+    expect(await screen.findByRole("alert")).toHaveTextContent("already used by another action");
   });
 
   test("rebind persists without a false external-change banner, even with unsaved edits", async () => {
@@ -630,12 +683,12 @@ describe("hotkeys tab", () => {
 
   test("needs a modifier for plain keys; Esc cancels", async () => {
     const { user, calls } = await openHotkeys();
-    const btn = screen.getByRole("button", { name: /^Price check Ctrl\+D$/ });
+    const btn = screen.getByRole("button", { name: /^Price check Ctrl\+P$/ });
     await user.click(btn);
     fireEvent.keyDown(btn, { code: "KeyQ" });
     expect(screen.getByRole("alert")).toHaveTextContent(/Add Ctrl, Alt, Shift or Meta/);
     fireEvent.keyDown(btn, { code: "Escape" });
-    expect(btn).toHaveTextContent("Ctrl+D");
+    expect(btn).toHaveTextContent("Ctrl+P");
     expect(callsOf(calls, "rebind_hotkey")).toHaveLength(0);
     // Not recording: keys are ignored.
     fireEvent.keyDown(btn, { code: "KeyE", ctrlKey: true });
@@ -671,5 +724,238 @@ describe("hotkeys tab", () => {
       get_settings: () => ({ ...s, hotkeys: { ...s.hotkeys, open_settings: s.hotkeys.price_check } }),
     });
     expect(screen.getByText("This shortcut is already used by another action.")).toBeInTheDocument();
+  });
+});
+
+describe("item summary tab", () => {
+  async function openSummary(enabled: boolean) {
+    const user = userEvent.setup();
+    const pob = { ...settings().pob, enabled };
+    await mount({ get_settings: () => settings({ pob }), pob_builds: () => pobBuilds() });
+    await user.click(screen.getByRole("tab", { name: "Item summary" }));
+    return user;
+  }
+  const sections = () => draft().summary.sections;
+
+  test("orders the sections", async () => {
+    const user = await openSummary(true);
+    expect(screen.getByText(/^Press Ctrl\+D over an item/)).toBeInTheDocument();
+    const names = () => screen.getAllByTestId("summary-section").map((e) => within(e).getByRole("switch"));
+    expect(names()[0]).toHaveAccessibleName(/^Compare with build/);
+    expect(screen.getByRole("button", { name: "Move Compare with build up" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Move Compare with build down" }));
+    expect(sections()).toEqual(["price_check", "compare_build"]);
+    expect(names()[0]).toHaveAccessibleName(/^Price check/);
+    await user.click(screen.getByRole("button", { name: "Move Compare with build up" }));
+    expect(sections()).toEqual(["compare_build", "price_check"]);
+  });
+
+  test("always keeps one section", async () => {
+    const user = await openSummary(true);
+    const prices = screen.getByRole("switch", { name: /^Price check/ });
+    await user.click(screen.getByRole("switch", { name: /^Compare with build/ }));
+    expect(sections()).toEqual(["price_check"]);
+    expect(prices).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("button", { name: "Rings" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: /^Compare with build/ }));
+    expect(sections()).toEqual(["price_check", "compare_build"]);
+  });
+
+  test("chooses the items to compare", async () => {
+    const user = await openSummary(true);
+    await user.click(screen.getByRole("button", { name: "Rings" }));
+    await user.click(screen.getByRole("button", { name: "Charms" }));
+    expect(draft().pob.classes).not.toContain("ring");
+    expect(draft().pob.classes).toContain("charm");
+  });
+
+  test("says what the comparison needs while it is off", async () => {
+    await openSummary(false);
+    expect(
+      screen.getByText('Shown once "Compare items with PoB Redux" is on, in the Path of Building tab.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rings" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Path of Building tab", () => {
+  async function openTab(handlers: Parameters<typeof setupIpc>[0] = {}) {
+    const user = userEvent.setup();
+    const utils = await mount({ pob_builds: () => pobBuilds(), ...handlers });
+    await user.click(screen.getByRole("tab", { name: "Path of Building" }));
+    return { user, ...utils };
+  }
+  const turnOn = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("switch", { name: /^Compare items with PoB Redux/ }));
+  const chooseBuild = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(await screen.findByRole("combobox", { name: "Build to compare with" }));
+    await user.click(await screen.findByRole("option", { name }));
+  };
+
+  test("off by default, and nothing is contacted until it is turned on", async () => {
+    const { user, calls } = await openTab();
+    expect(screen.getByText(/^Press Ctrl\+B over an item/)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "MCP server port" })).not.toBeInTheDocument();
+    expect(callsOf(calls, "pob_builds")).toHaveLength(0);
+    await turnOn(user);
+    expect(await screen.findByRole("combobox", { name: "Build to compare with" })).toHaveTextContent(
+      "Nightfall (Shadow 65)",
+    );
+    expect(screen.getByRole("textbox", { name: "MCP server port" })).toHaveValue("7315");
+    expect(draft().pob.enabled).toBe(true);
+  });
+
+  test("chooses whether both slots are shown in full", async () => {
+    const { user } = await openTab();
+    await turnOn(user);
+    await user.click(screen.getByRole("switch", { name: /^Show both slots in full/ }));
+    expect(draft().pob.both_slots).toBe(false);
+  });
+
+  test("choosing a build opens it in PoB Redux at once", async () => {
+    const builds = pobBuilds();
+    const { user, calls } = await openTab({
+      pob_builds: () => builds,
+      open_pob_build: () => {
+        builds.open = { name: "New", level: 1, path: "/builds/New.xml" };
+        return true;
+      },
+    });
+    await turnOn(user);
+    await chooseBuild(user, "New");
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Build to compare with" })).toHaveTextContent(/^New/),
+    );
+    expect(callsOf(calls, "open_pob_build").map((c) => c.args)).toEqual([
+      { port: 7315, path: "/builds/New.xml", discard: false },
+    ]);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  test("unsaved changes in PoB Redux are only discarded when confirmed", async () => {
+    const { user, calls } = await openTab({ open_pob_build: (args) => (args as { discard: boolean }).discard });
+    await turnOn(user);
+    await chooseBuild(user, "Nightfall endgame (Shadow 92)");
+    const dialog = await screen.findByRole("alertdialog", { name: 'Open "Nightfall endgame"?' });
+    expect(dialog).toHaveTextContent(/^.*"Nightfall" has changes that aren't saved/);
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+
+    await chooseBuild(user, "Nightfall endgame (Shadow 92)");
+    await screen.findByRole("alertdialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(callsOf(calls, "open_pob_build").map((c) => (c.args as { discard: boolean }).discard)).toEqual([
+      false,
+      false,
+    ]);
+
+    await chooseBuild(user, "Nightfall endgame (Shadow 92)");
+    await user.click(await screen.findByRole("button", { name: "Discard and open" }));
+    await waitFor(() => expect(callsOf(calls, "open_pob_build")).toHaveLength(4));
+    expect(callsOf(calls, "open_pob_build")[3]?.args).toEqual({
+      port: 7315,
+      path: "/builds/Nightfall endgame.xml",
+      discard: true,
+    });
+  });
+
+  test.each([
+    ["a build that was never saved", { name: "Draft", level: 3, path: "" }, "Draft (level 3)"],
+    ["no build", null, "No build open"],
+  ])("shows %s", async (_, open, text) => {
+    const { user } = await openTab({ pob_builds: () => ({ ...pobBuilds(), open }) });
+    await turnOn(user);
+    expect(await screen.findByRole("combobox", { name: "Build to compare with" })).toHaveTextContent(text);
+  });
+
+  test.each([
+    ["pob_unavailable", /PoB Redux isn't reachable/],
+    ["pob", /Path of Exile 1 build/],
+  ])("says why there is no connection (%s)", async (kind, text) => {
+    const { user } = await openTab({ pob_builds: () => fail(ipcError(kind, "a Path of Exile 1 build is open")) });
+    await turnOn(user);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  test("looks for PoB Redux on the port entered", async () => {
+    const { user, calls } = await openTab();
+    await turnOn(user);
+    const port = screen.getByRole("textbox", { name: "MCP server port" });
+    await user.clear(port);
+    await user.type(port, "7400{Enter}");
+    await waitFor(() => expect(callsOf(calls, "pob_builds").at(-1)?.args).toEqual({ port: 7400 }));
+    expect(draft().pob.port).toBe(7400);
+  });
+
+  test("names the action where its shortcut is not set", async () => {
+    const none = { modifiers: [], key: "" };
+    const hotkeys = { ...settings().hotkeys, item_summary: none, compare_build: none };
+    const { user } = await openTab({ get_settings: () => settings({ hotkeys }) });
+    expect(screen.getByText(/^Press "Compare with build" over an item/)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Item summary" }));
+    expect(screen.getByText(/^Press "Item summary" over an item/)).toBeInTheDocument();
+  });
+
+  test("a port outside the range is refused", async () => {
+    const { user } = await openTab();
+    await turnOn(user);
+    act(() => useSettingsStore.getState().update((d) => ({ ...d, pob: { ...d.pob, port: 80 } })));
+    expect(await screen.findByText("Enter a whole number between 1024 and 65535.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
+
+  test("the compare shortcut is listed only while PoB Redux is on and detected", async () => {
+    let found = false;
+    const { user } = await openTab({ pob_builds: () => (found ? pobBuilds() : fail(ipcError("pob_unavailable"))) });
+    const row = () => screen.queryByText("Compare with build");
+    const openHotkeysTab = () => user.click(screen.getByRole("tab", { name: "Hotkeys" }));
+    await openHotkeysTab();
+    expect(row()).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Path of Building" }));
+    await turnOn(user);
+    expect(await screen.findByText(/PoB Redux isn't reachable/)).toBeInTheDocument();
+    await openHotkeysTab();
+    expect(row()).not.toBeInTheDocument();
+
+    found = true;
+    await user.click(screen.getByRole("tab", { name: "Path of Building" }));
+    await screen.findByRole("combobox", { name: "Build to compare with" });
+    await openHotkeysTab();
+    expect(row()).toBeInTheDocument();
+  });
+
+  test("a clash of only the pinned compare shortcut is shown while PoB Redux is closed", async () => {
+    const hotkeys = {
+      ...settings().hotkeys,
+      price_check: { modifiers: ["ctrl" as const, "alt" as const], key: "KeyB" },
+    };
+    const { user } = await openTab({
+      get_settings: () => settings({ hotkeys }),
+      pob_builds: () => fail(ipcError("pob_unavailable")),
+    });
+    await turnOn(user);
+    await user.click(screen.getByRole("tab", { name: "Hotkeys" }));
+    expect(screen.getByText("Compare with build")).toBeInTheDocument();
+    expect(screen.getByText("This shortcut is already used by another action.")).toBeInTheDocument();
+  });
+
+  test("the reason for no connection stays while PoB Redux is polled", async () => {
+    let answer = () => {};
+    let polls = 0;
+    const { user } = await openTab({
+      pob_builds: () => {
+        if (polls++ === 0) return fail(ipcError("pob_unavailable"));
+        return new Promise((_, reject) => {
+          answer = () => reject(ipcError("pob_unavailable"));
+        });
+      },
+    });
+    await turnOn(user);
+    const reason = await screen.findByText(/PoB Redux isn't reachable/);
+    await waitFor(() => expect(polls).toBe(2), { timeout: 5000 });
+    expect(reason).toBeInTheDocument();
+    answer();
   });
 });

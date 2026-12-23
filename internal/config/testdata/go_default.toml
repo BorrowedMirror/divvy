@@ -1,4 +1,4 @@
-version = 2
+version = 3
 
 [chat]
 game_log = ''
@@ -69,6 +69,15 @@ modifiers = []
 
 [hotkeys]
 advanced_copy = true
+pinned_modifier = 'alt'
+
+[hotkeys.compare_build]
+key = 'KeyB'
+modifiers = ['ctrl']
+
+[hotkeys.item_summary]
+key = 'KeyD'
+modifiers = ['ctrl']
 
 [hotkeys.open_settings]
 key = 'Space'
@@ -79,12 +88,8 @@ key = ''
 modifiers = []
 
 [hotkeys.price_check]
-key = 'KeyD'
+key = 'KeyP'
 modifiers = ['ctrl']
-
-[hotkeys.price_check_pinned]
-key = 'KeyD'
-modifiers = ['ctrl', 'alt']
 
 [league]
 auto_detect = true
@@ -110,9 +115,18 @@ poe2db = true
 wiki = true
 
 [platform]
+[pob]
+both_slots = true
+classes = ['weapon', 'shield', 'buckler', 'focus', 'quiver', 'helmet', 'body_armour', 'gloves', 'boots', 'amulet', 'ring', 'belt', 'jewel']
+enabled = false
+port = 7315
+
 [stash]
 ctrl_scroll_tabs = false
 searches = []
+
+[summary]
+sections = ['compare_build', 'price_check']
 
 [trade]
 convert_prices = true

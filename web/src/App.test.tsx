@@ -185,7 +185,7 @@ test("passes a window hotkey pressed in a Divvy window on to the backend", async
     return e;
   };
   await waitFor(() => expect(press({}).defaultPrevented).toBe(true));
-  expect(callsOf(calls, "press_window_hotkey").at(-1)?.args).toEqual({ action: "price_check" });
+  expect(callsOf(calls, "press_window_hotkey").at(-1)?.args).toEqual({ action: "item_summary" });
   const before = callsOf(calls, "press_window_hotkey").length;
   expect(press({ repeat: true }).defaultPrevented).toBe(false);
   expect(press({ code: "KeyQ" }).defaultPrevented).toBe(false);

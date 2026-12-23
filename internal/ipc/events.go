@@ -22,11 +22,14 @@ const (
 )
 
 // ItemCopied is sent when an item was copied from the game and parsed: the overlay shows it
-// and starts querying.
+// and starts querying, if it shows prices.
 type ItemCopied struct {
 	Item    core.ParsedItem `json:"item"`
 	Filters core.FilterSet  `json:"filters"`
 	Pinned  bool            `json:"pinned"`
+	// Sections are what to show for the item, from top to bottom; prices are only queried when they
+	// are among them.
+	Sections []config.SummarySection `json:"sections"`
 }
 
 // MarshalJSONTo writes the wire format.

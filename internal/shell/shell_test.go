@@ -38,7 +38,7 @@ func newTestApp() *application.App {
 	return New(Options{Assets: fstest.MapFS{}, Logger: slog.New(slog.DiscardHandler)}).App
 }
 
-var testLabels = app.TrayLabels{PriceCheck: "Price check", Settings: "Settings", Diagnostics: "Diagnostics", Quit: "Quit", Tooltip: "Divvy"}
+var testLabels = app.TrayLabels{ItemSummary: "Item summary", Settings: "Settings", Diagnostics: "Diagnostics", Quit: "Quit", Tooltip: "Divvy"}
 
 func TestNewCreatesHiddenWindows(t *testing.T) {
 	s := newTestShell(t)
@@ -64,7 +64,7 @@ func TestTrayMenu(t *testing.T) {
 	s.BuildTray(Icons{}, testLabels, TrayActions{})
 	require.NotNil(t, s.Tray)
 
-	menu := s.trayMenu(app.TrayLabels{PriceCheck: "Prix", Settings: "Réglages", Diagnostics: "Diagnostic", Quit: "Quitter"})
+	menu := s.trayMenu(app.TrayLabels{ItemSummary: "Résumé", Settings: "Réglages", Diagnostics: "Diagnostic", Quit: "Quitter"})
 	var labels []string
 	for i := range 5 {
 		item := menu.ItemAt(i)
@@ -75,7 +75,7 @@ func TestTrayMenu(t *testing.T) {
 		}
 		labels = append(labels, item.Label())
 	}
-	assert.Equal(t, []string{"Prix", "Réglages", "Diagnostic", "---", "Quitter"}, labels)
+	assert.Equal(t, []string{"Résumé", "Réglages", "Diagnostic", "---", "Quitter"}, labels)
 	assert.Nil(t, menu.ItemAt(5))
 }
 

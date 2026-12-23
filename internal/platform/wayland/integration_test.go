@@ -174,9 +174,9 @@ func child(t *testing.T) {
 
 	// Signal triggers, as `pkill -USR2 divvy` / `-USR1` would send them.
 	require.NoError(t, exec.Command("kill", "-USR2", strconv.Itoa(os.Getpid())).Run())
-	assert.Equal(t, platform.Action(platform.PriceCheck), recvTrigger(t, events).Action)
+	assert.Equal(t, platform.Action(platform.ItemSummary), recvTrigger(t, events).Action)
 	require.NoError(t, syscall.Kill(os.Getpid(), syscall.SIGUSR1))
-	assert.Equal(t, platform.Action(platform.PriceCheckPinned), recvTrigger(t, events).Action)
+	assert.Equal(t, platform.Action(platform.ItemSummaryPinned), recvTrigger(t, events).Action)
 
 	layerShellScenario(t, parts)
 	gameFocusScenario(t, parts)

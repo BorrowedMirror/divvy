@@ -20,6 +20,7 @@ export const keys = {
   leagues: ["leagues"] as const,
   diagnostics: ["diagnostics"] as const,
   permissions: ["permissions"] as const,
+  pobBuilds: (port: number) => ["pobBuilds", port] as const,
 };
 
 export function useSettingsQuery() {
@@ -43,6 +44,18 @@ export function useDiagnostics() {
     refetchInterval: permissionPollInterval,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: "always",
+    staleTime: 0,
+  });
+}
+
+/** The saved builds and the one open in PoB Redux, re-read every 2 s while the settings show them. */
+/** Answers with the command's result: a thrown error would be cleared during every poll. */
+export function usePobBuilds(port: number, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.pobBuilds(port),
+    queryFn: () => commands.pobBuilds(port),
+    enabled,
+    refetchInterval: permissionPollInterval,
     staleTime: 0,
   });
 }

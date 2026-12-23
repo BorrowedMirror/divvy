@@ -30,16 +30,36 @@ const tab = (name) =>
   `[...document.querySelectorAll('[role=tab]')].find((t) => t.textContent.trim() === ${JSON.stringify(name)}).click()`;
 const emit = (event, payload) => `window.divvyPreview.emit(${JSON.stringify(event)}, ${JSON.stringify(payload)})`;
 
+const panel = { width: 420, height: 1600, clip: 'article[aria-label="Price check"]' };
+const comparison = '[data-testid="slot-comparison"]';
+
 const shots = [
+  // The preview's ?view= picks which parts the panel shows (src/devMock.ts).
+  {
+    name: "item-summary",
+    route: "overlay?view=summary",
+    ...panel,
+    ready: '[data-testid="price-median"]',
+    wait: comparison,
+  },
   {
     name: "price-check",
     route: "overlay",
-    width: 420,
-    height: 1600,
-    clip: 'article[aria-label="Price check"]',
+    ...panel,
     ready: '[data-testid="price-median"]',
   },
-  ...["General", "Hotkeys", "In game", "Trade", "Overlay", "Waystones", "Platform"].map((t) => ({
+  { name: "compare-build", route: "overlay?view=build", ...panel, ready: comparison },
+  ...[
+    "General",
+    "Hotkeys",
+    "Item summary",
+    "Price check",
+    "Path of Building",
+    "Waystones",
+    "Overlay",
+    "In game",
+    "Platform",
+  ].map((t) => ({
     name: `settings-${t.toLowerCase().replace(/ /g, "-")}`,
     route: "settings",
     ...settingsColumn,
@@ -85,7 +105,8 @@ for (const s of [...shots]) {
 // table's cells match. The shorter view is stretched to that height.
 const readmeRows = [
   ["settings-hotkeys", "update"],
-  ["settings-trade", "settings-overlay"],
+  ["settings-item-summary", "settings-path-of-building"],
+  ["settings-price-check", "settings-overlay"],
   ["diagnostics-linux", "settings-in-game"],
 ];
 readmeRows.forEach((row, i) => {

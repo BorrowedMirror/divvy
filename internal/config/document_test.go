@@ -22,15 +22,19 @@ func TestNormalisedFillsEveryNilCollection(t *testing.T) {
 	var s Settings
 	s.Chat.Commands = []ChatCommand{{Text: "/hideout"}}
 	s.Stash.Searches = []StashSearch{{Text: "x"}}
+	s.Hotkeys.ItemSummaryPinned = &platform.Chord{}
 	n := normalised(s)
 	for _, c := range []platform.Chord{
-		n.Hotkeys.PriceCheck, n.Hotkeys.PriceCheckPinned, n.Hotkeys.OpenSettings, n.Hotkeys.OpenTrade,
+		n.Hotkeys.ItemSummary, *n.Hotkeys.ItemSummaryPinned, n.Hotkeys.PriceCheck, n.Hotkeys.CompareBuild,
+		n.Hotkeys.OpenSettings, n.Hotkeys.OpenTrade,
 		n.Chat.Commands[0].Chord, n.Stash.Searches[0].Chord,
 	} {
 		assert.NotNil(t, c.Modifiers)
 		assert.Empty(t, c.Modifiers)
 	}
 	assert.NotNil(t, n.Overlay.ListingColumns)
+	assert.NotNil(t, n.Summary.Sections)
+	assert.Nil(t, n.Hotkeys.PriceCheckPinned)
 	assert.NotNil(t, n.Waystone.Flags)
 	assert.Nil(t, s.Chat.Commands[0].Chord.Modifiers, "the input is not modified")
 

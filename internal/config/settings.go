@@ -9,11 +9,12 @@ import (
 
 	"github.com/BorrowedMirror/divvy/internal/core"
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/pob"
 )
 
 // SettingsVersion is the current schema version. Increment it and add a step to
 // [migrations] on any breaking change.
-const SettingsVersion uint32 = 2
+const SettingsVersion uint32 = 3
 
 // MaxMacros is the most chat commands / stash searches that can be configured.
 const MaxMacros = 20
@@ -32,6 +33,8 @@ type Settings struct {
 	Waystone WaystoneSettings `json:"waystone" koanf:"waystone"`
 	Chat     ChatSettings     `json:"chat" koanf:"chat"`
 	Stash    StashSettings    `json:"stash" koanf:"stash"`
+	Summary  SummarySettings  `json:"summary" koanf:"summary"`
+	Pob      PobSettings      `json:"pob" koanf:"pob"`
 	UI       UISettings       `json:"ui" koanf:"ui"`
 	Platform PlatformSettings `json:"platform" koanf:"platform"`
 }
@@ -46,13 +49,58 @@ type LeagueSettings struct {
 
 // HotkeySettings are the global hotkeys.
 type HotkeySettings struct {
-	PriceCheck       platform.Chord `json:"price_check" koanf:"price_check"`
-	PriceCheckPinned platform.Chord `json:"price_check_pinned" koanf:"price_check_pinned"`
-	OpenSettings     platform.Chord `json:"open_settings" koanf:"open_settings"`
+	// ItemSummary shows the parts of [SummarySettings] in one panel.
+	ItemSummary platform.Chord `json:"item_summary" koanf:"item_summary"`
+	PriceCheck  platform.Chord `json:"price_check" koanf:"price_check"`
+	// CompareBuild compares an item with the build open in PoB Redux, without a price check. It and
+	// its pinned variant are only registered while [PobSettings] are enabled.
+	CompareBuild platform.Chord `json:"compare_build" koanf:"compare_build"`
+	// The pinned variants open a panel that does not close by itself. Nil follows PinnedModifier, see
+	// [HotkeySettings.PinnedChord].
+	ItemSummaryPinned  *platform.Chord `json:"item_summary_pinned" koanf:"item_summary_pinned,omitempty"`
+	PriceCheckPinned   *platform.Chord `json:"price_check_pinned" koanf:"price_check_pinned,omitempty"`
+	CompareBuildPinned *platform.Chord `json:"compare_build_pinned" koanf:"compare_build_pinned,omitempty"`
+	// PinnedModifier is held with a hotkey to open its panel pinned.
+	PinnedModifier PinnedModifier `json:"pinned_modifier" koanf:"pinned_modifier"`
+	OpenSettings   platform.Chord `json:"open_settings" koanf:"open_settings"`
 	// OpenTrade opens the last price check's search on the trade site (unset by default).
 	OpenTrade platform.Chord `json:"open_trade" koanf:"open_trade"`
 	// AdvancedCopy uses Ctrl+Alt+C (advanced item text with tiers) instead of Ctrl+C.
 	AdvancedCopy bool `json:"advanced_copy" koanf:"advanced_copy"`
+}
+
+// PinnedModifier is the key that turns a hotkey into its pinned variant.
+type PinnedModifier string
+
+// PinnedModifier values.
+const (
+	PinnedOff   PinnedModifier = "off"
+	PinnedAlt   PinnedModifier = "alt"
+	PinnedShift PinnedModifier = "shift"
+)
+
+// PinnedChord is the chord of a pinned variant: its own one, or without one the hotkey it belongs to
+// with PinnedModifier added. It is unbound when that hotkey is, or already uses the modifier, and
+// never Alt+F4.
+func (h *HotkeySettings) PinnedChord(own *platform.Chord, hotkey platform.Chord) platform.Chord {
+	if own != nil {
+		return *own
+	}
+	mod := platform.KeyModifier(h.PinnedModifier)
+	if h.PinnedModifier == PinnedOff || hotkey.IsUnbound() || slices.Contains(hotkey.Modifiers, mod) ||
+		(mod == platform.Alt && len(hotkey.Modifiers) == 0 && hotkey.Key == "F4") {
+		return platform.UnboundChord()
+	}
+	return platform.Chord{Modifiers: append(slices.Clone(hotkey.Modifiers), mod), Key: hotkey.Key}
+}
+
+// OwnPinnedChord is what to store for a pinned variant set to chord: nil, so that it follows
+// PinnedModifier, when that gives the same chord.
+func (h *HotkeySettings) OwnPinnedChord(chord, hotkey platform.Chord) *platform.Chord {
+	if !chord.IsUnbound() && chordKey(chord) == chordKey(h.PinnedChord(nil, hotkey)) {
+		return nil
+	}
+	return &chord
 }
 
 // TradeSettings configure trade-site searches.
@@ -244,6 +292,35 @@ var DefaultDangerousWaystoneMods = []string{
 	"Monsters fire # additional Projectiles",
 }
 
+// PobSettings compare items with the build open in PoB Redux.
+type PobSettings struct {
+	// Enabled lets Divvy read PoB Redux's access token and talk to its MCP server.
+	Enabled bool   `json:"enabled" koanf:"enabled"`
+	Port    uint16 `json:"port" koanf:"port"`
+	// Classes are the item classes the item summary compares.
+	Classes []core.ItemClassKind `json:"classes" koanf:"classes"`
+	// BothSlots shows the stats for both slots of a ring or another item that fits two. Off, the
+	// slot it improves less is one line.
+	BothSlots bool `json:"both_slots" koanf:"both_slots"`
+}
+
+// SummarySettings choose what the item summary shows.
+type SummarySettings struct {
+	// Sections are shown from top to bottom.
+	Sections []SummarySection `json:"sections" koanf:"sections"`
+}
+
+// SummarySection is one part of the item summary.
+type SummarySection string
+
+// SummarySection values.
+const (
+	SectionPriceCheck SummarySection = "price_check"
+	// SectionCompareBuild is left out while [PobSettings] are off, and for item classes they do not
+	// list.
+	SectionCompareBuild SummarySection = "compare_build"
+)
+
 // UISettings are general app settings.
 type UISettings struct {
 	// Language is a BCP-47 tag, e.g. `en`.
@@ -299,11 +376,13 @@ func DefaultSettings() Settings {
 		Version: SettingsVersion,
 		League:  LeagueSettings{AutoDetect: true},
 		Hotkeys: HotkeySettings{
-			PriceCheck:       platform.NewChord("KeyD", platform.Ctrl),
-			PriceCheckPinned: platform.NewChord("KeyD", platform.Ctrl, platform.Alt),
-			OpenSettings:     platform.NewChord("Space", platform.Ctrl),
-			OpenTrade:        platform.UnboundChord(),
-			AdvancedCopy:     true,
+			ItemSummary:    platform.NewChord("KeyD", platform.Ctrl),
+			PriceCheck:     platform.NewChord("KeyP", platform.Ctrl),
+			CompareBuild:   platform.NewChord("KeyB", platform.Ctrl),
+			PinnedModifier: PinnedAlt,
+			OpenSettings:   platform.NewChord("Space", platform.Ctrl),
+			OpenTrade:      platform.UnboundChord(),
+			AdvancedCopy:   true,
 		},
 		Trade: TradeSettings{
 			Source:          core.SourceTrade,
@@ -340,7 +419,17 @@ func DefaultSettings() Settings {
 				cmd(platform.UnboundChord(), "/hideout @last"),
 			},
 		},
-		Stash: StashSettings{Searches: []StashSearch{}},
+		Stash:   StashSettings{Searches: []StashSearch{}},
+		Summary: SummarySettings{Sections: []SummarySection{SectionCompareBuild, SectionPriceCheck}},
+		Pob: PobSettings{
+			Port: pob.DefaultPort,
+			// Path of Building counts flasks and charms only while they are switched on in the
+			// build, so comparing them usually shows nothing.
+			Classes: slices.DeleteFunc(slices.Clone(pob.Comparable), func(k core.ItemClassKind) bool {
+				return k == core.ClassLifeFlask || k == core.ClassManaFlask || k == core.ClassCharm
+			}),
+			BothSlots: true,
+		},
 		UI: UISettings{
 			Language:       "en",
 			Theme:          ThemeSystem,
@@ -367,12 +456,18 @@ func (s Settings) Clone() Settings {
 	if p := s.Platform.BackendOverride; p != nil {
 		c.Platform.BackendOverride = new(*p)
 	}
+	c.Hotkeys.ItemSummary = cloneChord(s.Hotkeys.ItemSummary)
+	c.Hotkeys.ItemSummaryPinned = cloneOptionalChord(s.Hotkeys.ItemSummaryPinned)
 	c.Hotkeys.PriceCheck = cloneChord(s.Hotkeys.PriceCheck)
-	c.Hotkeys.PriceCheckPinned = cloneChord(s.Hotkeys.PriceCheckPinned)
+	c.Hotkeys.PriceCheckPinned = cloneOptionalChord(s.Hotkeys.PriceCheckPinned)
 	c.Hotkeys.OpenSettings = cloneChord(s.Hotkeys.OpenSettings)
+	c.Hotkeys.CompareBuild = cloneChord(s.Hotkeys.CompareBuild)
+	c.Hotkeys.CompareBuildPinned = cloneOptionalChord(s.Hotkeys.CompareBuildPinned)
 	c.Hotkeys.OpenTrade = cloneChord(s.Hotkeys.OpenTrade)
 	c.Overlay.ListingColumns = slices.Clone(s.Overlay.ListingColumns)
 	c.Waystone.Flags = maps.Clone(s.Waystone.Flags)
+	c.Summary.Sections = slices.Clone(s.Summary.Sections)
+	c.Pob.Classes = slices.Clone(s.Pob.Classes)
 	c.Chat.Commands = slices.Clone(s.Chat.Commands)
 	for i := range c.Chat.Commands {
 		c.Chat.Commands[i].Chord = cloneChord(c.Chat.Commands[i].Chord)
@@ -386,6 +481,13 @@ func (s Settings) Clone() Settings {
 
 func cloneChord(c platform.Chord) platform.Chord {
 	return platform.Chord{Modifiers: slices.Clone(c.Modifiers), Key: c.Key}
+}
+
+func cloneOptionalChord(c *platform.Chord) *platform.Chord {
+	if c == nil {
+		return nil
+	}
+	return new(cloneChord(*c))
 }
 
 // MarshalJSON writes the settings for the frontend: unset options as null, nil lists and
@@ -421,6 +523,16 @@ func (v *ResultsLayout) UnmarshalText(b []byte) error {
 // UnmarshalText accepts only the [ResultsOverflow] values.
 func (v *ResultsOverflow) UnmarshalText(b []byte) error {
 	return setEnum(v, b, OverflowNone, OverflowLeft, OverflowRight)
+}
+
+// UnmarshalText accepts only the [PinnedModifier] values.
+func (v *PinnedModifier) UnmarshalText(b []byte) error {
+	return setEnum(v, b, PinnedOff, PinnedAlt, PinnedShift)
+}
+
+// UnmarshalText accepts only the [SummarySection] values.
+func (v *SummarySection) UnmarshalText(b []byte) error {
+	return setEnum(v, b, SectionPriceCheck, SectionCompareBuild)
 }
 
 // UnmarshalText accepts only the [ListingColumn] values.

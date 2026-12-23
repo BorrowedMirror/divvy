@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "시세 확인",
-    "empty": "게임에서 아이템에 마우스를 올리고 {{hotkey}} 키를 누르면 시세를 확인합니다.",
+    "empty": "게임에서 아이템에 마우스를 올리고 {{hotkey}} 키를 누르면 아이템 요약을 표시합니다.",
     "openSettings": "설정 열기",
     "pin": "오버레이 고정",
     "unpin": "고정 해제",
@@ -146,11 +146,13 @@
     "tabs": {
       "general": "일반",
       "hotkeys": "단축키",
-      "trade": "거래",
+      "trade": "시세 확인",
       "overlay": "오버레이",
       "platform": "플랫폼",
       "waystones": "경로석",
-      "ingame": "게임 내"
+      "ingame": "게임 내",
+      "pob": "Path of Building",
+      "summary": "아이템 요약"
     },
     "groups": {
       "appearance": "모양",
@@ -212,7 +214,8 @@
     "itemLinks": "패널의 아이템 링크",
     "results": "시세 및 매물",
     "resultsOverflow": "옵션이 많은 아이템",
-    "resultsOverflowHelp": "아이템 옵션이 많아 패널을 스크롤해야 할 때 가격과 매물을 표시할 위치입니다."
+    "resultsOverflowHelp": "아이템 옵션이 많아 패널을 스크롤해야 할 때 가격과 매물을 표시할 위치입니다.",
+    "resultsPlace": "패널 내 위치"
   },
   "theme": {
     "system": "시스템",
@@ -240,8 +243,16 @@
   },
   "hotkeys": {
     "help": "단축키를 클릭한 다음 새 키 조합을 누르세요. Esc를 누르면 취소되고, 지우기를 누르면 삭제됩니다. 단축키를 다시 누르면 해당 단축키로 연 창이 닫힙니다.",
+    "item_summary": "아이템 요약",
+    "item_summary_pinned": "아이템 요약 (고정)",
     "price_check": "시세 확인",
     "price_check_pinned": "시세 확인 (고정)",
+    "compare_build": "빌드와 비교",
+    "compare_build_pinned": "빌드와 비교 (고정)",
+    "hold": "누른 채 고정으로 열기",
+    "holdHelp": "위의 고정 단축키를 자동으로 채웁니다. 클릭하면 다른 키를 사용할 수 있습니다.",
+    "holdOff": "끔",
+    "addPinned": "고정 키 추가",
     "open_settings": "설정 열기",
     "pressKeys": "키를 누르세요…",
     "notSet": "설정 안 됨",
@@ -262,7 +273,8 @@
     "panelWidth": "360에서 960 사이의 정수를 입력하세요.",
     "panelMaxHeight": "200에서 4000 사이의 정수를 입력하거나, 화면에 맞추려면 비워 두세요.",
     "hotkeyClash": "이 단축키는 이미 다른 작업에 사용 중입니다.",
-    "poesessid": "영문자와 숫자만 사용하세요."
+    "poesessid": "영문자와 숫자만 사용하세요.",
+    "pobPort": "1024에서 65535 사이의 정수를 입력하세요."
   },
   "diagnostics": {
     "title": "진단",
@@ -304,7 +316,7 @@
     "generic": "누락된 권한: {{permission}}"
   },
   "tray": {
-    "priceCheck": "시세 확인 (고정)",
+    "itemSummary": "아이템 요약 (고정)",
     "settings": "설정…",
     "diagnostics": "진단",
     "quit": "Divvy 종료",
@@ -364,8 +376,8 @@
       "layerShell": "Wayland에서는 Divvy가 게임 창의 위치를 알 수 없으므로, 오버레이가 게임이 있는 모니터를 덮습니다.",
       "noTracking": "Divvy의 Vulkan 레이어가 없으면 Divvy는 게임으로 전송된 키를 감지할 수 없으므로, Esc는 오버레이에 포커스가 있을 때만 오버레이를 닫습니다(고정되지 않은 오버레이는 바로 포커스를 가져옵니다). Divvy의 Vulkan 레이어가 게임의 Esc를 전달하므로, 레이어가 있으면 Esc로 오버레이가 바로 닫힙니다.",
       "triggerTitle": "단축키가 작동하지 않는 경우",
-      "triggerBody": "모두 안 되면 divvy --trigger를 실행하는 키보드 단축키를 추가하세요. 실행 중인 Divvy에서 커서 아래 아이템의 시세를 확인합니다.",
-      "pinnedHint": "--pinned를 추가하면 고정된 상태로 시세를 확인하고, divvy --settings는 설정을 엽니다.",
+      "triggerBody": "모두 안 되면 divvy --trigger를 실행하는 키보드 단축키를 추가하세요. 실행 중인 Divvy에서 커서 아래 아이템의 요약을 표시합니다.",
+      "pinnedHint": "--pinned를 추가하면 아이템 요약이 고정됩니다. divvy --settings는 설정을 엽니다.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -457,5 +469,94 @@
     "remove": "{{what}} 삭제",
     "ctrlScroll": "Ctrl + 마우스 휠로 보관함 탭 전환",
     "ctrlScrollHelp": "게임 위에서 휠을 한 칸 돌릴 때마다 왼쪽 또는 오른쪽 화살표 키를 한 번 누릅니다. Divvy을 다시 시작하면 적용됩니다."
+  },
+  "pob": {
+    "title": "내 빌드와 비교",
+    "loading": "내 빌드와 비교하는 중…",
+    "heading": "빌드",
+    "buildLevel": "{{name}} (레벨 {{level}})",
+    "replaces": "교체 대상: {{item}}",
+    "empty": "빈 슬롯",
+    "noChange": "능력치 변화가 없습니다.",
+    "unclearHelp": "이 빌드의 피해는 대부분 지속 피해인데, PoB Redux는 이 비교에 지속 피해를 포함하지 않습니다.",
+    "unclearMinions": "이 빌드의 피해는 대부분 소환수가 주는데, PoB Redux는 이 비교에 소환수 피해를 포함하지 않습니다.",
+    "requires": "충족하지 못한 요구 사항: {{list}}",
+    "othersShort": "{{item}}: {{attribute}} {{required}} 필요, 교체 후 {{have}}.",
+    "notCounted": "계산에서 제외됨: {{list}}",
+    "equip": "PoB에서 장착",
+    "equipHelp": "PoB Redux에 열려 있는 빌드를 변경합니다. 변경 사항을 유지하려면 PoB Redux에서 저장하세요.",
+    "unavailable": "PoB Redux에 연결할 수 없습니다. 실행한 다음 설정에서 MCP 서버를 켜세요.",
+    "verdict": {
+      "upgrade": "향상",
+      "downgrade": "저하",
+      "trade_off": "일장일단",
+      "similar": "비슷함",
+      "equipped": "장착 중",
+      "unclear": "불분명"
+    },
+    "stat": {
+      "TotalDPS": "타격 DPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "지속 피해 DPS",
+      "TotalEHP": "EHP",
+      "Life": "생명력",
+      "EnergyShield": "에너지 보호막",
+      "Mana": "마나",
+      "Spirit": "정신력",
+      "FireResist": "화염",
+      "ColdResist": "냉기",
+      "LightningResist": "번개",
+      "ChaosResist": "카오스",
+      "Armour": "방어도",
+      "Evasion": "회피",
+      "Str": "힘",
+      "Dex": "민첩",
+      "Int": "지능",
+      "EffectiveMovementSpeedMod": "이동 속도"
+    },
+    "enable": "PoB Redux로 아이템 비교",
+    "enableHelp": "아이템 위에서 {{hotkey}} 키를 누르면 PoB Redux에 열려 있는 빌드가 어떻게 바뀌는지 보여 줍니다. Divvy가 PoB Redux의 액세스 토큰을 읽을 수 있게 하며, 어떤 정보도 이 컴퓨터를 벗어나지 않습니다.",
+    "port": "MCP 서버 포트",
+    "portHelp": "PoB Redux 설정에서 서버를 켜는 곳에 표시됩니다.",
+    "build": "비교할 빌드",
+    "buildHelp": "PoB Redux는 열려 있는 빌드와 비교합니다. 다른 빌드를 선택하면 PoB Redux에서 열립니다.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "열려 있는 빌드 없음",
+    "unsavedTitle": "\"{{name}}\" 빌드를 열까요?",
+    "unsavedText": "\"{{name}}\" 빌드에 PoB Redux에서 저장하지 않은 변경 사항이 있습니다. 다른 빌드를 열면 사라집니다.",
+    "cancel": "취소",
+    "discard": "저장하지 않고 열기",
+    "classes": "빌드와 비교할 아이템",
+    "bothSlots": "두 슬롯 모두 자세히 표시",
+    "bothSlotsHelp": "반지처럼 두 슬롯에 장착할 수 있는 아이템에 적용됩니다. 끄면 더 나은 슬롯의 능력치만 표시됩니다.",
+    "class": {
+      "weapon": "무기",
+      "shield": "방패",
+      "buckler": "버클러",
+      "focus": "집중구",
+      "quiver": "화살통",
+      "helmet": "투구",
+      "body_armour": "갑옷",
+      "gloves": "장갑",
+      "boots": "장화",
+      "amulet": "목걸이",
+      "ring": "반지",
+      "belt": "허리띠",
+      "jewel": "주얼",
+      "life_flask": "생명력 플라스크",
+      "mana_flask": "마나 플라스크",
+      "charm": "호신부"
+    }
+  },
+  "summary": {
+    "help": "아이템 위에서 {{hotkey}} 키를 누르면 여기서 켠 항목을 한 패널에 모두 표시합니다. 시세 확인과 빌드 비교에는 전용 단축키도 있습니다.",
+    "sections": "표시 항목 (위에서 아래 순서)",
+    "moveUp": "{{section}} 위로 이동",
+    "moveDown": "{{section}} 아래로 이동",
+    "about": {
+      "price_check": "시세와 매물, 다시 검색할 수 있는 필터입니다.",
+      "compare_build": "PoB Redux에 열린 빌드가 이 아이템으로 어떻게 바뀌는지 보여 줍니다."
+    },
+    "needsPob": "{{tab}} 탭에서 \"{{setting}}\"을(를) 켜면 표시됩니다."
   }
 }

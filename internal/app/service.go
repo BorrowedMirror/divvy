@@ -8,6 +8,7 @@ import (
 	"github.com/BorrowedMirror/divvy/internal/gamelog"
 	"github.com/BorrowedMirror/divvy/internal/ipc"
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/pob"
 	"github.com/BorrowedMirror/divvy/internal/trade"
 )
 
@@ -68,6 +69,29 @@ func (s *Service) PriceCheck(ctx context.Context, request ipc.PriceCheckRequest)
 // QueryPrice prices the last copied item with these filters.
 func (s *Service) QueryPrice(ctx context.Context, filters core.FilterSet) (core.PriceSummary, error) {
 	return wrap1(s.a.queryPrice(ctx, filters))
+}
+
+// CompareBuild compares the last copied item with the build open in PoB Redux, without changing
+// the build.
+func (s *Service) CompareBuild(ctx context.Context) (pob.Comparison, error) {
+	return wrap1(s.a.compareBuild(ctx))
+}
+
+// EquipInPob equips the last copied item in that slot of the build open in PoB Redux.
+func (s *Service) EquipInPob(ctx context.Context, slot string) error {
+	return wrap(s.a.equipInPob(ctx, slot))
+}
+
+// PobBuilds lists the saved builds and the one open in PoB Redux. The settings page passes the
+// port, to check it before it is saved.
+func (s *Service) PobBuilds(ctx context.Context, port uint16) (pob.Builds, error) {
+	return wrap1(pobBuilds(ctx, port))
+}
+
+// OpenPobBuild opens a saved build in PoB Redux. It returns false, and changes nothing, when the
+// open build has unsaved changes and discard is not set.
+func (s *Service) OpenPobBuild(ctx context.Context, port uint16, path string, discard bool) (bool, error) {
+	return wrap1(openPobBuild(ctx, port, path, discard))
 }
 
 // OpenTrade opens a trade-site URL in the browser.

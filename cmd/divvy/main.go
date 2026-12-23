@@ -36,7 +36,7 @@ var (
 )
 
 // cli is `divvy [--trigger [--pinned] | --settings]`. --trigger and --settings press the
-// running instance's price check and open settings hotkeys (a Wayland compositor key binding
+// running instance's item summary and open settings hotkeys (a Wayland compositor key binding
 // when global shortcuts are unavailable); the arguments reach it through single-instance
 // handling.
 type cli struct{ trigger, pinned, settings bool }
@@ -52,9 +52,9 @@ func parseArgs(args []string) cli {
 func (c cli) hotkey() (platform.HotkeyAction, bool) {
 	switch {
 	case c.trigger && c.pinned:
-		return platform.Action(platform.PriceCheckPinned), true
+		return platform.Action(platform.ItemSummaryPinned), true
 	case c.trigger:
-		return platform.Action(platform.PriceCheck), true
+		return platform.Action(platform.ItemSummary), true
 	case c.settings:
 		return platform.Action(platform.OpenSettings), true
 	}
@@ -174,7 +174,7 @@ func run(ctx context.Context, argv []string) error {
 	desktop.Relabel = func(lang string) { s.SetTrayLabels(app.LoadTrayLabels(lang)) }
 
 	s.BuildTray(icons, app.LoadTrayLabels(settings.UI.Language), shell.TrayActions{
-		PriceCheck:  func() { f.Trigger(true) },
+		ItemSummary: func() { f.Trigger(true) },
 		Settings:    func() { f.ShowSettings("settings") },
 		Diagnostics: func() { f.ShowSettings("diagnostics") },
 	})
@@ -267,6 +267,7 @@ func start(ctx context.Context, s *shell.Shell, desktop *shell.Desktop, a *app.A
 	a.RunHotkeyLoop(ctx)
 	a.RunInputLoop(ctx)
 	a.RunGameFollower(ctx)
+	a.RunPobWatcher()
 	settings := st.Settings()
 	a.ApplyPanelScale(settings.Overlay.Scale)
 	// Keep the login entry pointing at this executable (an AppImage can be moved).

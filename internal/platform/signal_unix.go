@@ -15,9 +15,9 @@ const signalBuffer = 16
 func actionForSignal(sig os.Signal) (HotkeyAction, bool) {
 	switch sig {
 	case syscall.SIGUSR2:
-		return Action(PriceCheck), true
+		return Action(ItemSummary), true
 	case syscall.SIGUSR1:
-		return Action(PriceCheckPinned), true
+		return Action(ItemSummaryPinned), true
 	}
 	return HotkeyAction{}, false
 }
@@ -38,7 +38,7 @@ func MoveJSCSignal() {
 	}
 }
 
-// SignalTriggers listens for SIGUSR2 (PriceCheck) and SIGUSR1 (PriceCheckPinned) until ctx is
+// SignalTriggers listens for SIGUSR2 (ItemSummary) and SIGUSR1 (ItemSummaryPinned) until ctx is
 // done and returns the stream of fired triggers, closed then. They are the hotkey fallback where
 // Divvy's hotkeys do not work (Wayland-native without its Vulkan layer): users bind `pkill -USR2 divvy` /
 // `pkill -USR1 divvy` in their compositor.

@@ -94,7 +94,7 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `make package:windows` | cross-compiles `divvy.exe` (no cgo) with its icon, manifest and version info, then builds the per-user NSIS installer `target/go/divvy-<version>-windows-x64-setup.exe` and the update exe |
 | `make package:linux` | builds `target/go/divvy-<version>-linux-x86_64.AppImage` with `wails3 generate appimage` (downloads linuxdeploy on first use), and `divvy-<version>-linux-x86_64.tar.gz` of the binary |
 | `make package:macos` | universal `Divvy.app`, `target/go/divvy-<version>-macos-universal.dmg` and the update zip; macOS only |
-| `make screenshots` | retakes every screenshot in [docs/screenshots.md](docs/screenshots.md) from the browser preview after a web change (needs Chromium; `NAMES="price-check settings-trade"` for only some) |
+| `make screenshots` | retakes every screenshot in [docs/screenshots.md](docs/screenshots.md) from the browser preview after a web change (needs Chromium; `NAMES="price-check settings-price-check"` for only some) |
 | `make notices` | writes `target/go/THIRD-PARTY-NOTICES.html` |
 | `make release patch` | commits `release: vX.Y.Z` on a new `release/vX.Y.Z` branch with the next version (`patch`, `minor`, `major`, or `BUMP=X.Y.Z[-PRE]`) stamped into `VERSION` and `web/package.json` (see [releasing](docs/contributing/releasing.md)) |
 | `make updater:keygen` | prints a new updater key pair (see [releasing](docs/contributing/releasing.md#updates)) |
@@ -103,7 +103,7 @@ Without `make` (a plain Windows shell), run `go tool -modfile=tools/go.mod wails
 | `pnpm --dir web test` / `coverage` / `lint` / `typecheck` | Vitest, biome, tsc |
 
 Coverage targets (Codecov status checks, `.codecov.yml`): core, trade >= 99% lines; app, ipc >= 98%; bindgen >= 97%;
-data, shell, gamelog >= 96%; enum, web >= 95%; config >= 94%; platform >= 93%; autostart >= 90%; patch coverage >= 80%.
+data, shell, gamelog, pob >= 96%; enum, web >= 95%; config >= 94%; platform >= 93%; autostart >= 90%; patch coverage >= 80%.
 CI itself also fails below the per-package floors of `make coverage:check` (Linux) and the Vitest thresholds (`web/vite.config.ts`).
 Linux CI adds the test-hook, x11test and waylandtest runs to the unit profiles, and Windows and
 macOS CI the wintest and mactest runs; the e2e runs are reported under their own `e2e` flag.

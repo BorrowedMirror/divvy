@@ -16,6 +16,7 @@ hotkey (platform.HotkeyHost), tray, `divvy --trigger` or SIGUSR2/SIGUSR1
   -> core.StatMatcher (data.GameData as core.Catalog) -> core.BuildFilters
   -> event `item-copied` -> web overlay
 web edits the FilterSet -> command `query_price` -> trade.PriceSource -> PriceSummary
+web compares the item (when `sections` includes `compare_build`) -> command `compare_build` -> pob.Client -> PoB Redux on this machine
 ```
 
 ## Packages and boundaries
@@ -25,10 +26,11 @@ web edits the FilterSet -> command `query_price` -> trade.PriceSource -> PriceSu
 | `internal/core` | Pure domain logic: item model, parser, stat matcher, query builder, price summaries. No I/O. | nothing |
 | `internal/data` | Bundled game data (`internal/data/assets`, go:embed), decoded once; implements `core.Catalog`. | `core` |
 | `internal/trade` | trade2 client, poe.ninja and poe2scout behind `trade.PriceSource`; header-driven rate limiter; response cache. | `core` |
+| `internal/pob` | Client for the MCP server of a PoB Redux running on this machine: scores an item against the open build, equips it. | `core` |
 | `internal/platform` | OS integration interfaces (`WindowTracker`, `HotkeyHost`, `InputListener`, `InputSimulator`, `Clipboard`, `OverlayWindow` and its optional extras such as `Fullscreener` and `OutputCoverer`), `Capabilities`, backend detection and the copy flow. | nothing |
 | `internal/platform/{x11,wayland,win,mac}` | One backend each. | `platform` |
-| `internal/config` | `settings.toml` schema, migrations, validation, per-OS paths. | `core`, `platform` |
-| `internal/ipc` | Wire contract with the web UI: the command error `ipc.Error` (`IpcError` in TypeScript) and its kinds, request and result types (`PriceCheckRequest`, `Diagnostics`, `PermissionReport`), event names and payloads. | `config`, `core`, `platform`, `trade` |
+| `internal/config` | `settings.toml` schema, migrations, validation, per-OS paths. | `core`, `platform`, `pob` |
+| `internal/ipc` | Wire contract with the web UI: the command error `ipc.Error` (`IpcError` in TypeScript) and its kinds, request and result types (`PriceCheckRequest`, `Diagnostics`, `PermissionReport`), event names and payloads. | `config`, `core`, `platform`, `pob`, `trade` |
 | `internal/app` | App behaviour: the price-check flow, state, the bound IPC service (`service.go`), test hook, logging, tray labels, permissions. Does not import Wails. | everything above, `web` |
 | `internal/shell` | Wails wiring: windows, tray, single instance, hotkeys and clipboard adapters (unless the backend brings its own: `Parts.HotkeyHost`, `Parts.Clipboard`), updater. | `app`, `ipc`, `platform`, `product` |
 | `internal/platform/platformtest` | In-memory fakes for every platform interface. Tests only. | `platform` |
@@ -69,7 +71,23 @@ capped height with `resize_overlay`.
 
 Every command that can fail returns `IpcError { kind, message, retry_after_ms }` (`ipc.Error`; the kinds are the
 `ipc.Kind` constants): `parse`, `trade`, `rate_limited` (with `retry_after_ms`), `config`, `platform`, `no_item`,
-`busy`, `update`, `internal`.
+`busy`, `update`, `pob` (PoB Redux refused the request), `pob_unavailable` (PoB Redux or its MCP server is not running),
+`internal`.
+
+`item-copied` lists in `sections` what the web view shows for the item, from top to bottom: `price_check`,
+`compare_build` or both. It queries prices only when `price_check` is among them. The price check and compare hotkeys
+send their own section; the item summary hotkeys send `summary.sections`, without `compare_build` while `pob.enabled` is
+off or for an item class not in `pob.classes`, and `price_check` when nothing is left. The compare hotkeys are registered
+only while `pob.enabled` is set and PoB Redux's MCP server is detected.
+
+Each `hotkeys.*_pinned` is null while it follows its hotkey with `hotkeys.pinned_modifier` (`alt`, `shift` or `off`) added;
+otherwise it is a chord of its own, or an empty one for none. `rebind_hotkey` stores null when given the chord it
+would follow to.
+
+`compare_build` and `equip_in_pob(slot)` use the last copied item and do nothing until `pob.enabled` is set. The first
+leaves the build alone; the second changes the build open in PoB Redux, which the user saves there. `pob_builds(port)`
+lists the saved builds and names the open one. `open_pob_build(port, path, discard)` opens a saved build in PoB Redux; it
+returns false and changes nothing when the open build has unsaved changes and `discard` is not set.
 
 `open_trade` opens only `https://` pathofexile.com URLs (or, in test-hook builds, the `DIVVY_TRADE_BASE_URL` host). Item
 lookups open fixed sites only (`app.LookupURL`).
@@ -82,10 +100,10 @@ output while shown.
 ## Command line, single instance and signals
 
 `divvy [--trigger [--pinned] | --settings]`. One instance per user on every OS. A second launch opens the settings
-window; with `--trigger` (`--pinned`) or `--settings` it presses the price check (pinned price check) or open settings
+window; with `--trigger` (`--pinned`) or `--settings` it presses the item summary (pinned item summary) or open settings
 hotkey in the running instance, so pressing it again closes what it opened, and exits 0, or exits 1 with "no running
-instance". On Unix the app also handles `SIGUSR2` (price check) and `SIGUSR1` (pinned), so
-`pkill -USR2 divvy` works. Price-check triggers from every source are serialised; a trigger during a running copy is
+instance". On Unix the app also handles `SIGUSR2` (item summary) and `SIGUSR1` (pinned), so
+`pkill -USR2 divvy` works. Triggers from every source are serialised; a trigger during a running copy is
 dropped with an `IpcError` of kind `busy`. Test-hook runs (`DIVVY_TEST_HOOK` set) skip the single-instance check.
 
 ## Vulkan layer

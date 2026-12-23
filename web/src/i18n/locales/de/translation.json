@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Preisprüfung",
-    "empty": "Im Spiel auf einen Gegenstand zeigen und {{hotkey}} drücken, um den Preis zu prüfen.",
+    "empty": "Im Spiel auf einen Gegenstand zeigen und {{hotkey}} drücken, um seine Übersicht zu sehen.",
     "openSettings": "Einstellungen öffnen",
     "pin": "Overlay anheften",
     "unpin": "Overlay lösen",
@@ -149,11 +149,13 @@
     "tabs": {
       "general": "Allgemein",
       "hotkeys": "Tastenkürzel",
-      "trade": "Handel",
+      "trade": "Preisprüfung",
       "overlay": "Overlay",
       "platform": "Plattform",
       "waystones": "Wegsteine",
-      "ingame": "Im Spiel"
+      "ingame": "Im Spiel",
+      "pob": "Path of Building",
+      "summary": "Gegenstandsübersicht"
     },
     "groups": {
       "appearance": "Darstellung",
@@ -216,7 +218,8 @@
     "itemLinks": "Links zum Gegenstand im Panel",
     "results": "Preise und Angebote",
     "resultsOverflow": "Gegenstände mit vielen Werten",
-    "resultsOverflowHelp": "Wohin Preise und Angebote wandern, wenn ein Gegenstand so viele Werte hat, dass das Fenster scrollen müsste."
+    "resultsOverflowHelp": "Wohin Preise und Angebote wandern, wenn ein Gegenstand so viele Werte hat, dass das Fenster scrollen müsste.",
+    "resultsPlace": "Position im Fenster"
   },
   "theme": {
     "system": "System",
@@ -244,8 +247,16 @@
   },
   "hotkeys": {
     "help": "Ein Tastenkürzel anklicken, dann die neue Tastenkombination drücken. Esc bricht ab, Löschen entfernt es. Erneutes Drücken eines Tastenkürzels schließt das damit geöffnete Fenster.",
+    "item_summary": "Gegenstandsübersicht",
+    "item_summary_pinned": "Gegenstandsübersicht (angeheftet)",
     "price_check": "Preisprüfung",
     "price_check_pinned": "Preisprüfung (angeheftet)",
+    "compare_build": "Mit Build vergleichen",
+    "compare_build_pinned": "Mit Build vergleichen (angeheftet)",
+    "hold": "Halten zum Anheften",
+    "holdHelp": "Füllt die Tastenkürzel zum Anheften oben aus. Klicke auf eines, um stattdessen eine andere Taste zu verwenden.",
+    "holdOff": "Aus",
+    "addPinned": "Taste hinzufügen",
     "open_settings": "Einstellungen öffnen",
     "pressKeys": "Tasten drücken…",
     "notSet": "Nicht belegt",
@@ -266,7 +277,8 @@
     "panelWidth": "Gib eine ganze Zahl zwischen 360 und 960 ein.",
     "panelMaxHeight": "Gib eine ganze Zahl zwischen 200 und 4000 ein oder lass das Feld leer, um an den Bildschirm anzupassen.",
     "hotkeyClash": "Dieses Tastenkürzel wird bereits von einer anderen Aktion verwendet.",
-    "poesessid": "Nur Buchstaben und Ziffern verwenden."
+    "poesessid": "Nur Buchstaben und Ziffern verwenden.",
+    "pobPort": "Gib eine ganze Zahl zwischen 1024 und 65535 ein."
   },
   "diagnostics": {
     "title": "Diagnose",
@@ -309,7 +321,7 @@
     "generic": "Fehlende Berechtigung: {{permission}}"
   },
   "tray": {
-    "priceCheck": "Preisprüfung (angeheftet)",
+    "itemSummary": "Gegenstandsübersicht (angeheftet)",
     "settings": "Einstellungen…",
     "diagnostics": "Diagnose",
     "quit": "Divvy beenden",
@@ -369,8 +381,8 @@
       "layerShell": "Das Overlay deckt den Monitor ab, auf dem das Spiel läuft, da Wayland Divvy nicht sehen lässt, wo sich das Spielfenster befindet.",
       "noTracking": "Ohne Divvys Vulkan-Layer kann Divvy an das Spiel gesendete Tasten nicht hören, daher schließt Esc das Overlay erst, wenn es den Fokus hat (ein nicht angeheftetes Overlay erhält ihn sofort). Divvys Vulkan-Layer gibt Esc aus dem Spiel weiter, damit schließt Esc das Overlay sofort.",
       "triggerTitle": "Wenn die Tastenkürzel nicht funktionieren",
-      "triggerBody": "Wenn nichts davon funktioniert, ein Tastenkürzel anlegen, das divvy --trigger ausführt: Damit prüft das laufende Divvy den Preis des Gegenstands unter dem Mauszeiger.",
-      "pinnedHint": "Mit --pinned erfolgt eine angeheftete Preisprüfung; divvy --settings öffnet die Einstellungen.",
+      "triggerBody": "Wenn nichts davon funktioniert, ein Tastenkürzel anlegen, das divvy --trigger ausführt: Damit zeigt das laufende Divvy die Übersicht des Gegenstands unter dem Mauszeiger.",
+      "pinnedHint": "Mit --pinned wird die Gegenstandsübersicht angeheftet; divvy --settings öffnet die Einstellungen.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -468,5 +480,94 @@
     "remove": "{{what}} entfernen",
     "ctrlScroll": "Truhenreiter mit Strg + Mausrad wechseln",
     "ctrlScrollHelp": "Jeder Mausradschritt über dem Spiel drückt einmal die Pfeiltaste links oder rechts. Wird nach einem Neustart von Divvy wirksam."
+  },
+  "pob": {
+    "title": "Vergleich mit deinem Build",
+    "loading": "Vergleich mit deinem Build…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (Stufe {{level}})",
+    "replaces": "ersetzt {{item}}",
+    "empty": "leerer Platz",
+    "noChange": "Keine Änderung an deinen Werten.",
+    "unclearHelp": "Der meiste Schaden dieses Builds ist Schaden über Zeit, den PoB Redux in diesem Vergleich weglässt.",
+    "unclearMinions": "Der meiste Schaden dieses Builds kommt von Kreaturen, die PoB Redux in diesem Vergleich weglässt.",
+    "requires": "Nicht erfüllt: {{list}}",
+    "othersShort": "{{item}} benötigt {{required}} {{attribute}}; du hättest {{have}}.",
+    "notCounted": "Nicht berücksichtigt: {{list}}",
+    "equip": "In PoB ausrüsten",
+    "equipHelp": "Ändert den in PoB Redux geöffneten Build. Speichere ihn dort, um die Änderung zu behalten.",
+    "unavailable": "PoB Redux ist nicht erreichbar. Öffne es und aktiviere in den Einstellungen den MCP-Server.",
+    "verdict": {
+      "upgrade": "Verbesserung",
+      "downgrade": "Verschlechterung",
+      "trade_off": "Gleichwertig",
+      "similar": "Ähnlich",
+      "equipped": "Ausgerüstet",
+      "unclear": "Unklar"
+    },
+    "stat": {
+      "TotalDPS": "Treffer-DPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "DoT-DPS",
+      "TotalEHP": "EHP",
+      "Life": "Leben",
+      "EnergyShield": "Energieschild",
+      "Mana": "Mana",
+      "Spirit": "Wille",
+      "FireResist": "Feuer",
+      "ColdResist": "Kälte",
+      "LightningResist": "Blitz",
+      "ChaosResist": "Chaos",
+      "Armour": "Rüstung",
+      "Evasion": "Ausweichen",
+      "Str": "Str",
+      "Dex": "Ges",
+      "Int": "Int",
+      "EffectiveMovementSpeedMod": "Tempo"
+    },
+    "enable": "Gegenstände mit PoB Redux vergleichen",
+    "enableHelp": "Drücke {{hotkey}} über einem Gegenstand, um zu sehen, was er an dem in PoB Redux geöffneten Build ändern würde. Divvy darf dafür das Zugriffstoken von PoB Redux lesen; nichts verlässt diesen Computer.",
+    "port": "Port des MCP-Servers",
+    "portHelp": "Wie in den Einstellungen von PoB Redux angezeigt, wo der Server aktiviert wird.",
+    "build": "Build für den Vergleich",
+    "buildHelp": "PoB Redux vergleicht mit dem dort geöffneten Build. Wählst du einen anderen, wird er dort geöffnet.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "Kein Build geöffnet",
+    "unsavedTitle": "„{{name}}“ öffnen?",
+    "unsavedText": "„{{name}}“ hat Änderungen, die in PoB Redux nicht gespeichert sind. Beim Öffnen eines anderen Builds gehen sie verloren.",
+    "cancel": "Abbrechen",
+    "discard": "Verwerfen und öffnen",
+    "classes": "Mit deinem Build zu vergleichende Gegenstände",
+    "bothSlots": "Beide Plätze vollständig anzeigen",
+    "bothSlotsHelp": "Für Ringe und andere Gegenstände, die in zwei Plätze passen. Wenn deaktiviert, zeigt nur der bessere Platz seine Werte.",
+    "class": {
+      "weapon": "Waffen",
+      "shield": "Schilde",
+      "buckler": "Faustschilde",
+      "focus": "Fokusse",
+      "quiver": "Köcher",
+      "helmet": "Helme",
+      "body_armour": "Körperrüstungen",
+      "gloves": "Handschuhe",
+      "boots": "Stiefel",
+      "amulet": "Amulette",
+      "ring": "Ringe",
+      "belt": "Gürtel",
+      "jewel": "Juwelen",
+      "life_flask": "Lebensfläschchen",
+      "mana_flask": "Manafläschchen",
+      "charm": "Phiolen"
+    }
+  },
+  "summary": {
+    "help": "Drücke {{hotkey}} über einem Gegenstand, um alles hier Eingeschaltete in einem Fenster zu sehen. Preisprüfung und Build-Vergleich haben auch eigene Tastenkürzel.",
+    "sections": "Angezeigt, von oben nach unten",
+    "moveUp": "{{section}} nach oben",
+    "moveDown": "{{section}} nach unten",
+    "about": {
+      "price_check": "Preise und Angebote, mit den Filtern für eine neue Suche.",
+      "compare_build": "Was der Gegenstand an dem in PoB Redux geöffneten Build ändern würde."
+    },
+    "needsPob": "Wird angezeigt, sobald „{{setting}}“ im Tab „{{tab}}“ eingeschaltet ist."
   }
 }

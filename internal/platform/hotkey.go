@@ -10,10 +10,14 @@ type HotkeyKind string
 
 // Hotkey kinds.
 const (
-	PriceCheck       HotkeyKind = "price_check"
-	PriceCheckPinned HotkeyKind = "price_check_pinned"
-	OpenSettings     HotkeyKind = "open_settings"
-	OpenTrade        HotkeyKind = "open_trade"
+	ItemSummary        HotkeyKind = "item_summary"
+	ItemSummaryPinned  HotkeyKind = "item_summary_pinned"
+	PriceCheck         HotkeyKind = "price_check"
+	PriceCheckPinned   HotkeyKind = "price_check_pinned"
+	CompareBuild       HotkeyKind = "compare_build"
+	CompareBuildPinned HotkeyKind = "compare_build_pinned"
+	OpenSettings       HotkeyKind = "open_settings"
+	OpenTrade          HotkeyKind = "open_trade"
 	// Chat is a chat command hotkey; Index points into the configured chat commands.
 	Chat HotkeyKind = "chat"
 	// StashSearch is a stash search hotkey; Index points into the configured stash searches.
@@ -51,7 +55,7 @@ func (a *HotkeyAction) UnmarshalJSON(b []byte) error {
 	var s string
 	if json.Unmarshal(b, &s) == nil {
 		switch k := HotkeyKind(s); k {
-		case PriceCheck, PriceCheckPinned, OpenSettings, OpenTrade:
+		case ItemSummary, ItemSummaryPinned, PriceCheck, PriceCheckPinned, CompareBuild, CompareBuildPinned, OpenSettings, OpenTrade:
 			*a = HotkeyAction{Kind: k}
 			return nil
 		case Chat, StashSearch:

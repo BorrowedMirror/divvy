@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "查价",
-    "empty": "在游戏中将鼠标悬停在物品上，按 {{hotkey}} 查价。",
+    "empty": "在游戏中将鼠标悬停在物品上，按 {{hotkey}} 查看物品概览。",
     "openSettings": "打开设置",
     "pin": "固定浮窗",
     "unpin": "取消固定",
@@ -146,11 +146,13 @@
     "tabs": {
       "general": "常规",
       "hotkeys": "快捷键",
-      "trade": "交易",
+      "trade": "查价",
       "overlay": "浮窗",
       "platform": "平台",
       "waystones": "引路石",
-      "ingame": "游戏内"
+      "ingame": "游戏内",
+      "pob": "Path of Building",
+      "summary": "物品概览"
     },
     "groups": {
       "appearance": "外观",
@@ -212,7 +214,8 @@
     "itemLinks": "面板中的物品链接",
     "results": "价格与在售",
     "resultsOverflow": "属性较多的物品",
-    "resultsOverflowHelp": "当物品属性多到面板需要滚动时，价格和挂单显示的位置。"
+    "resultsOverflowHelp": "当物品属性多到面板需要滚动时，价格和挂单显示的位置。",
+    "resultsPlace": "在面板中的位置"
   },
   "theme": {
     "system": "跟随系统",
@@ -240,8 +243,16 @@
   },
   "hotkeys": {
     "help": "点击一个快捷键，然后按下新的组合键。按 Esc 取消，点击“清除”将其移除。再次按下快捷键会关闭它打开的窗口。",
+    "item_summary": "物品概览",
+    "item_summary_pinned": "物品概览（固定）",
     "price_check": "查价",
     "price_check_pinned": "查价（固定）",
+    "compare_build": "与构筑对比",
+    "compare_build_pinned": "与构筑对比（固定）",
+    "hold": "按住以固定打开",
+    "holdHelp": "自动填入上方的固定快捷键。点击任意一个可改用其他按键。",
+    "holdOff": "关闭",
+    "addPinned": "添加固定键",
     "open_settings": "打开设置",
     "pressKeys": "请按键…",
     "notSet": "未设置",
@@ -262,7 +273,8 @@
     "panelWidth": "请输入 360 到 960 之间的整数。",
     "panelMaxHeight": "请输入 200 到 4000 之间的整数，或留空以适应屏幕。",
     "hotkeyClash": "该快捷键已被其他操作占用。",
-    "poesessid": "只能使用字母和数字。"
+    "poesessid": "只能使用字母和数字。",
+    "pobPort": "请输入 1024 到 65535 之间的整数。"
   },
   "diagnostics": {
     "title": "诊断",
@@ -304,7 +316,7 @@
     "generic": "缺少权限：{{permission}}"
   },
   "tray": {
-    "priceCheck": "查价（固定）",
+    "itemSummary": "物品概览（固定）",
     "settings": "设置…",
     "diagnostics": "诊断",
     "quit": "退出 Divvy",
@@ -364,8 +376,8 @@
       "layerShell": "浮窗会覆盖游戏所在的显示器，因为 Wayland 不允许 Divvy 得知游戏窗口的位置。",
       "noTracking": "没有 Divvy 的 Vulkan 层时，Divvy 无法监听发送给游戏的按键，因此只有在浮窗获得焦点后才能用 Esc 关闭它（未固定的浮窗会立即获得焦点）。Divvy 的 Vulkan 层会从游戏转发 Esc，因此有了它，按 Esc 会立即关闭浮窗。",
       "triggerTitle": "如果快捷键不起作用",
-      "triggerBody": "如果以上都不起作用，请添加一个运行 divvy --trigger 的键盘快捷键：它会在正在运行的 Divvy 中对光标下的物品查价。",
-      "pinnedHint": "添加 --pinned 可进行固定查价；divvy --settings 会打开设置。",
+      "triggerBody": "如果以上都不起作用，请添加一个运行 divvy --trigger 的键盘快捷键：它会在正在运行的 Divvy 中显示光标下物品的概览。",
+      "pinnedHint": "添加 --pinned 可固定物品概览；divvy --settings 可打开设置。",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -457,5 +469,94 @@
     "remove": "移除{{what}}",
     "ctrlScroll": "使用 Ctrl+鼠标滚轮切换仓库标签页",
     "ctrlScrollHelp": "在游戏上方每滚动一格滚轮，就按一次左方向键或右方向键。重启 Divvy 后生效。"
+  },
+  "pob": {
+    "title": "与你的构筑对比",
+    "loading": "正在与你的构筑对比…",
+    "heading": "构筑",
+    "buildLevel": "{{name}}（等级 {{level}}）",
+    "replaces": "替换 {{item}}",
+    "empty": "空栏位",
+    "noChange": "你的属性没有变化。",
+    "unclearHelp": "此构筑的大部分伤害是持续伤害，而 PoB Redux 在此对比中不计入持续伤害。",
+    "unclearMinions": "此构筑的大部分伤害来自召唤生物，而 PoB Redux 在此对比中不计入召唤生物的伤害。",
+    "requires": "未满足需求：{{list}}",
+    "othersShort": "{{item}} 需要 {{required}} {{attribute}}，更换后你只有 {{have}}。",
+    "notCounted": "未计入：{{list}}",
+    "equip": "在 PoB 中装备",
+    "equipHelp": "会更改 PoB Redux 中打开的构筑。如需保留更改，请在 PoB Redux 中保存。",
+    "unavailable": "无法连接 PoB Redux。请打开它，并在其设置中启用 MCP 服务器。",
+    "verdict": {
+      "upgrade": "提升",
+      "downgrade": "下降",
+      "trade_off": "有得有失",
+      "similar": "相近",
+      "equipped": "已装备",
+      "unclear": "无法判断"
+    },
+    "stat": {
+      "TotalDPS": "击中 DPS",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "持续伤害 DPS",
+      "TotalEHP": "EHP",
+      "Life": "生命",
+      "EnergyShield": "能量护盾",
+      "Mana": "魔力",
+      "Spirit": "精魂",
+      "FireResist": "火焰",
+      "ColdResist": "冰霜",
+      "LightningResist": "闪电",
+      "ChaosResist": "混沌",
+      "Armour": "护甲",
+      "Evasion": "闪避",
+      "Str": "力量",
+      "Dex": "敏捷",
+      "Int": "智慧",
+      "EffectiveMovementSpeedMod": "移动速度"
+    },
+    "enable": "用 PoB Redux 对比物品",
+    "enableHelp": "将鼠标悬停在物品上并按 {{hotkey}}，即可查看它会给 PoB Redux 中打开的构筑带来哪些变化。允许 Divvy 读取 PoB Redux 的访问令牌；任何数据都不会离开这台电脑。",
+    "port": "MCP 服务器端口",
+    "portHelp": "显示在 PoB Redux 设置中启用服务器的位置。",
+    "build": "用于对比的构筑",
+    "buildHelp": "PoB Redux 会与其中打开的构筑对比。选择其他构筑会在 PoB Redux 中打开它。",
+    "buildOption": "{{name}}（{{class}} {{level}}）",
+    "noBuild": "没有打开的构筑",
+    "unsavedTitle": "打开“{{name}}”？",
+    "unsavedText": "“{{name}}”有未在 PoB Redux 中保存的更改。打开其他构筑会丢失这些更改。",
+    "cancel": "取消",
+    "discard": "放弃更改并打开",
+    "classes": "与你的构筑对比的物品",
+    "bothSlots": "完整显示两个栏位",
+    "bothSlotsHelp": "适用于戒指等可装备在两个栏位的物品。关闭时，只显示较好栏位的属性。",
+    "class": {
+      "weapon": "武器",
+      "shield": "盾牌",
+      "buckler": "小圆盾",
+      "focus": "法器",
+      "quiver": "箭袋",
+      "helmet": "头盔",
+      "body_armour": "胸甲",
+      "gloves": "手套",
+      "boots": "鞋子",
+      "amulet": "项链",
+      "ring": "戒指",
+      "belt": "腰带",
+      "jewel": "珠宝",
+      "life_flask": "生命药剂",
+      "mana_flask": "魔力药剂",
+      "charm": "护符"
+    }
+  },
+  "summary": {
+    "help": "在物品上按 {{hotkey}}，即可在一个面板中查看此处开启的所有内容。查价和构筑对比也有各自的快捷键。",
+    "sections": "显示内容（从上到下）",
+    "moveUp": "上移{{section}}",
+    "moveDown": "下移{{section}}",
+    "about": {
+      "price_check": "价格和在售物品，以及用于重新搜索的筛选条件。",
+      "compare_build": "该物品会给 PoB Redux 中打开的构筑带来哪些变化。"
+    },
+    "needsPob": "在“{{tab}}”选项卡中开启“{{setting}}”后显示。"
   }
 }

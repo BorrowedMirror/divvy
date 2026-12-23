@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/BorrowedMirror/divvy/internal/platform"
+	"github.com/BorrowedMirror/divvy/internal/pob"
 )
 
 // modifierKeyCodes are `KeyboardEvent.code` names (and common aliases) that are modifiers,
@@ -116,10 +117,18 @@ func Validate(s *Settings) error {
 		chord platform.Chord
 	}
 	hotkeys := []hotkey{
+		{"hotkeys.item_summary", s.Hotkeys.ItemSummary},
+		{"hotkeys.item_summary_pinned", s.Hotkeys.PinnedChord(s.Hotkeys.ItemSummaryPinned, s.Hotkeys.ItemSummary)},
 		{"hotkeys.price_check", s.Hotkeys.PriceCheck},
-		{"hotkeys.price_check_pinned", s.Hotkeys.PriceCheckPinned},
+		{"hotkeys.price_check_pinned", s.Hotkeys.PinnedChord(s.Hotkeys.PriceCheckPinned, s.Hotkeys.PriceCheck)},
 		{"hotkeys.open_settings", s.Hotkeys.OpenSettings},
 		{"hotkeys.open_trade", s.Hotkeys.OpenTrade},
+	}
+	if s.Pob.Enabled {
+		// Off, they are not registered, so their defaults must not clash with a hotkey the user chose.
+		hotkeys = append(hotkeys,
+			hotkey{"hotkeys.compare_build", s.Hotkeys.CompareBuild},
+			hotkey{"hotkeys.compare_build_pinned", s.Hotkeys.PinnedChord(s.Hotkeys.CompareBuildPinned, s.Hotkeys.CompareBuild)})
 	}
 	for i, c := range s.Chat.Commands {
 		hotkeys = append(hotkeys, hotkey{fmt.Sprintf("chat.commands[%d]", i), c.Chord})
@@ -169,6 +178,26 @@ func Validate(s *Settings) error {
 	for i, col := range cols {
 		if slices.Contains(cols[:i], col) {
 			return invalid("overlay.listing_columns", "a column is listed twice")
+		}
+	}
+	sections := s.Summary.Sections
+	if len(sections) == 0 {
+		return invalid("summary.sections", "must show at least one section")
+	}
+	for i, section := range sections {
+		if slices.Contains(sections[:i], section) {
+			return invalid("summary.sections", "a section is listed twice")
+		}
+	}
+	if s.Pob.Port < 1024 {
+		return invalidf("pob.port", "%d is not within 1024..=65535", s.Pob.Port)
+	}
+	for i, k := range s.Pob.Classes {
+		if !slices.Contains(pob.Comparable, k) {
+			return invalidf("pob.classes", "`%s` cannot be compared", k)
+		}
+		if slices.Contains(s.Pob.Classes[:i], k) {
+			return invalid("pob.classes", "a class is listed twice")
 		}
 	}
 	if !(s.Trade.WidenPct >= 0 && s.Trade.WidenPct <= 100) {

@@ -16,10 +16,10 @@ import (
 func TestSignalsMapToActions(t *testing.T) {
 	a, ok := actionForSignal(syscall.SIGUSR2)
 	assert.True(t, ok)
-	assert.Equal(t, Action(PriceCheck), a)
+	assert.Equal(t, Action(ItemSummary), a)
 	a, ok = actionForSignal(syscall.SIGUSR1)
 	assert.True(t, ok)
-	assert.Equal(t, Action(PriceCheckPinned), a)
+	assert.Equal(t, Action(ItemSummaryPinned), a)
 	_, ok = actionForSignal(syscall.SIGTERM)
 	assert.False(t, ok)
 }
@@ -47,15 +47,15 @@ func raise(t *testing.T, sig syscall.Signal) {
 func TestSignalTriggers(t *testing.T) {
 	keep := SignalTriggers(t.Context())
 
-	t.Run("SIGUSR2ChecksAndSIGUSR1Pins", func(t *testing.T) {
+	t.Run("SIGUSR2ShowsAndSIGUSR1Pins", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		events := SignalTriggers(ctx)
 		raise(t, syscall.SIGUSR2)
-		assert.Equal(t, Action(PriceCheck), recvTrigger(t, events).Action)
-		assert.Equal(t, Action(PriceCheck), recvTrigger(t, keep).Action)
+		assert.Equal(t, Action(ItemSummary), recvTrigger(t, events).Action)
+		assert.Equal(t, Action(ItemSummary), recvTrigger(t, keep).Action)
 		raise(t, syscall.SIGUSR1)
-		assert.Equal(t, Action(PriceCheckPinned), recvTrigger(t, events).Action)
-		assert.Equal(t, Action(PriceCheckPinned), recvTrigger(t, keep).Action)
+		assert.Equal(t, Action(ItemSummaryPinned), recvTrigger(t, events).Action)
+		assert.Equal(t, Action(ItemSummaryPinned), recvTrigger(t, keep).Action)
 
 		cancel()
 		select {
