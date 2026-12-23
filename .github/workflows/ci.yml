@@ -139,7 +139,9 @@ jobs:
             label: macOS
           - os: windows-latest
             label: Windows
-    runs-on: ${{ matrix.os }}
+    # Even attempts use macos-15: when macos-latest is short of runners, retry-runner-capacity.yml's
+    # rerun then tries the other image.
+    runs-on: ${{ matrix.os == 'macos-latest' && contains(fromJSON('["2","4","6"]'), github.run_attempt) && 'macos-15' || matrix.os }}
     defaults:
       run:
         shell: bash
@@ -399,7 +401,9 @@ jobs:
           - name: macos
             label: macOS
             os: macos-latest
-    runs-on: ${{ matrix.os }}
+    # Even attempts use macos-15: when macos-latest is short of runners, retry-runner-capacity.yml's
+    # rerun then tries the other image.
+    runs-on: ${{ matrix.os == 'macos-latest' && contains(fromJSON('["2","4","6"]'), github.run_attempt) && 'macos-15' || matrix.os }}
     timeout-minutes: 60
     steps:
       - name: Harden the runner (audit all outbound calls)
