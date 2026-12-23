@@ -8,7 +8,7 @@
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
     "sha256": "[sha256]",
-    "records": 9470
+    "records": 9477
   },
   "bases": {
     "file": "bases.json.zst",
