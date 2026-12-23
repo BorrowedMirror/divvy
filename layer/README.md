@@ -47,7 +47,7 @@ out of a game, launch it with `DIVVY_LAYER_DISABLE=1`.
 
 ```sh
 task layer        # bash layer/build.sh: target/layer, and the stripped copy in layer/dist that Divvy embeds
-task layer:test   # also runs keys_test and scroll_test under ASan and UBSan
+task layer:test   # also runs keys_test, scroll_test and watch_test under ASan and UBSan
 ```
 
 The build downloads a pinned copy of the Vulkan headers, so it needs no Vulkan SDK, but it does need

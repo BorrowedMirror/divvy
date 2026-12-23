@@ -24,6 +24,7 @@
 #define DL_MAX_HOOKS 16
 #define DL_RECONNECT_MS 2000
 #define DL_SCAN_MS 1000
+#define DL_MAX_RECENT 64
 // The newest wl_keyboard and wl_pointer whose events the hook listeners cover.
 #define DL_MAX_INPUT_VERSION 10
 
@@ -47,6 +48,11 @@ struct window {
 	bool covers;
 };
 
+struct recent_event {
+	uint32_t serial;
+	bool taken;
+};
+
 static struct watch {
 	struct wl_display *display;
 	struct wl_event_queue *queue;
@@ -65,6 +71,10 @@ static struct watch {
 	// The game's own keyboards carry the keys once hooked, and Divvy's chords are taken from them.
 	bool hooked;
 	uint8_t swallowed[DL_MAX_CODE / 8];
+	// A compositor sends each keyboard event to every wl_keyboard of the game with one serial, and
+	// GE-Proton's Steam overlay has one of its own on its own queue, whose copy can come late.
+	struct recent_event recent[DL_MAX_RECENT];
+	size_t n_recent;
 	struct dl_scroll_last last_scroll;
 	struct window window, sent;
 	bool sent_window;
@@ -482,6 +492,19 @@ static void set_swallowed(struct watch *w, uint32_t code, bool on)
 		w->swallowed[code / 8] &= ~(1u << (code % 8));
 }
 
+static const struct recent_event *find_recent(const struct watch *w, uint32_t serial)
+{
+	for (size_t i = 0; i < DL_MAX_RECENT && i < w->n_recent; i++)
+		if (w->recent[i].serial == serial)
+			return &w->recent[i];
+	return NULL;
+}
+
+static void add_recent(struct watch *w, uint32_t serial, bool taken)
+{
+	w->recent[w->n_recent++ % DL_MAX_RECENT] = (struct recent_event){serial, taken};
+}
+
 // take_key follows a key of the game's keyboard and reports whether to keep it from the game: a
 // press that starts one of Divvy's chords, and what follows it until its release.
 static bool take_key(struct watch *w, uint32_t key, uint32_t state)
@@ -519,7 +542,8 @@ static void hook_enter(void *data, struct wl_keyboard *kb, uint32_t serial, stru
 			struct wl_array *keys)
 {
 	pthread_mutex_lock(&g_lock);
-	if (g.running) {
+	if (g.running && !find_recent(&g, serial)) {
+		add_recent(&g, serial, false);
 		memset(g.swallowed, 0, sizeof(g.swallowed));
 		follow_enter(&g, keys);
 	}
@@ -531,7 +555,8 @@ static void hook_enter(void *data, struct wl_keyboard *kb, uint32_t serial, stru
 static void hook_leave(void *data, struct wl_keyboard *kb, uint32_t serial, struct wl_surface *surface)
 {
 	pthread_mutex_lock(&g_lock);
-	if (g.running) {
+	if (g.running && !find_recent(&g, serial)) {
+		add_recent(&g, serial, false);
 		memset(g.swallowed, 0, sizeof(g.swallowed));
 		follow_leave(&g);
 	}
@@ -544,7 +569,10 @@ static void hook_key(void *data, struct wl_keyboard *kb, uint32_t serial, uint32
 			uint32_t state)
 {
 	pthread_mutex_lock(&g_lock);
-	bool taken = take_key(&g, key, state);
+	const struct recent_event *copy = find_recent(&g, serial);
+	bool taken = copy ? copy->taken : take_key(&g, key, state);
+	if (!copy)
+		add_recent(&g, serial, taken);
 	pthread_mutex_unlock(&g_lock);
 	if (!taken && hook_of(kb) && GAME(wl_keyboard_listener, kb)->key)
 		GAME(wl_keyboard_listener, kb)->key(data, kb, serial, time, key, state);

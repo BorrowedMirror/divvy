@@ -261,6 +261,26 @@ func TestStashSearchHotkeyPastesTheSearchAndRestoresTheClipboard(t *testing.T) {
 	})
 }
 
+func TestMacroSetsTheClipboardBeforeTheFirstKey(t *testing.T) {
+	st := newTestState(t)
+	synctest.Test(t, func(t *testing.T) {
+		a, _, h := newTestAppOn(t, st, platformtest.Options{Window: game()})
+		a.runMacro(func() ([]macroStep, error) { return chatSteps("/invite @last now", true, chatContext{}) })
+		synctest.Wait()
+		text, _ := h.Clipboard.Peek()
+		assert.Equal(t, "/invite ", text)
+		assert.Empty(t, h.InputSimulator.Sent())
+
+		wait(time.Second)
+		assert.Equal(t, []platform.Chord{
+			platform.NewChord("Enter", platform.Ctrl), platform.NewChord("Home"), platform.NewChord("Delete"),
+			platform.NewChord("KeyV", platform.Ctrl), platform.NewChord("End"),
+			platform.NewChord("KeyV", platform.Ctrl), platform.NewChord("Enter"),
+		}, h.InputSimulator.Sent())
+		assert.Contains(t, h.Clipboard.History(), platformtest.ClipboardOp{Kind: platformtest.OpSet, Text: "now"})
+	})
+}
+
 func TestChatHotkeyClearsAClipboardThatHeldNothing(t *testing.T) {
 	st := newTestState(t)
 	withSettings(st, func(s *config.Settings) {
@@ -389,10 +409,7 @@ func TestMacroStopsWhenTheAppShutsDown(t *testing.T) {
 		synctest.Wait()
 		cancel()
 		synctest.Wait()
-		assert.Equal(t, []platform.Chord{platform.NewChord("KeyF", platform.Ctrl)}, h.InputSimulator.Sent(), "stopped after the first step")
-
-		f.runMacro(func() ([]macroStep, error) { return []macroStep{pasteStep("x")}, nil })
-		synctest.Wait()
-		assert.Len(t, h.InputSimulator.Sent(), 1, "the paste waits for the game, and the app is gone")
+		assert.Empty(t, h.InputSimulator.Sent(), "no key goes out once the app is gone")
+		assert.Empty(t, st.recentErrors())
 	})
 }

@@ -32,6 +32,9 @@ cp layer/divvy_layer.json layer/dist/
 if [[ ${1:-} == test ]]; then
   ${CC:-cc} "${cflags[@]}" -fsanitize=address,undefined -o "$out/keys_test" layer/keys_test.c layer/keys.c
   ${CC:-cc} "${cflags[@]}" -fsanitize=address,undefined -o "$out/scroll_test" layer/scroll_test.c layer/scroll.c
+  ${CC:-cc} "${cflags[@]}" -fsanitize=address,undefined -o "$out/watch_test" \
+    layer/watch_test.c layer/keys.c layer/scroll.c "${wayland[@]}" -lpthread -ldl
   "$out/keys_test"
   "$out/scroll_test"
+  "$out/watch_test"
 fi
