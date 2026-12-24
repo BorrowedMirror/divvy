@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T00:27:08.058197589Z",
-  "game_version": "1.0.0.5.3",
+  "generated_at": "2026-12-24T11:35:59.813135756Z",
+  "game_version": "1.0.1.1.2",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
-    "sha256": "7c9abdb49dd7257bea1497912308e11b84b7adbf6e02294923e47f2a79f18eb4",
-    "records": 9517
+    "sha256": "a9a262c356d1ec2cd5c00350af02c6d9a0dcca0a666cac83df1e6006765469f8",
+    "records": 9532
   },
   "bases": {
     "file": "bases.json.zst",
@@ -17,16 +17,16 @@
       "https://repoe-fork.github.io/poe2/base_items.min.json",
       "https://repoe-fork.github.io/poe2/item_classes.min.json"
     ],
-    "sha256": "b18fdb99bb269ab8a19edab7af4184ac7fabe8b116e495ceb3dcdb4f596be399",
-    "records": 3561
+    "sha256": "15115a1df84dcc8ecb7307cd0748a36a738e738c16f3a551ae5a39d8e9e12800",
+    "records": 3566
   },
   "uniques": {
     "file": "uniques.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/items"
     ],
-    "sha256": "d3f436c7e99095d5b89195b8b202c524e8665c9c427f1fdaba6aabd36e8da809",
-    "records": 857
+    "sha256": "299281b944b247795c7846c53e28233adfd85ed4d1283fccf1f61ff495bc707c",
+    "records": 860
   },
   "statics": {
     "file": "statics.json.zst",
@@ -41,7 +41,7 @@
     "sources": [
       "PoE2 client: ClientStrings, ItemClasses, BaseItemTypes, Words and stat descriptions per language"
     ],
-    "sha256": "28b65bd9fb7c4bd955ad3c3b17126d77c6e3d37af51053f6c60044592c37c2a5",
+    "sha256": "58c96967c209093709544decee5b60ba95a4bb509d08764946c7936b8c0ebc8a",
     "records": 8
   }
 }
