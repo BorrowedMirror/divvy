@@ -228,6 +228,7 @@ describe("OverlayView", () => {
     const snap = itemCopied();
     snap.filters.stats.push({
       stat_id: "rune.stat_1",
+      alt_stat_ids: [],
       text: "Minions deal 40% increased Damage with Command Skills",
       enabled: false,
       min: 36,

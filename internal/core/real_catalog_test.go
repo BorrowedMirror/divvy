@@ -163,6 +163,207 @@ func TestGlobalSpiritOnAmuletsStaysGlobal(t *testing.T) {
 	assert.Equal(t, new("explicit.stat_1416406066"), statOf(amulet, "20% increased Spirit"))
 }
 
+func TestAmbiguousStatsFollowTheItem(t *testing.T) {
+	d := bundled(t)
+	for _, c := range []struct{ class, rarity, name, line, want string }{
+		{"Helmets", "Rare", "", "20% increased Critical Hit Chance", "explicit.stat_587431675"},
+		{"Gloves", "Rare", "", "20% increased Critical Hit Chance (fractured)", "fractured.stat_587431675"},
+		{"Rings", "Rare", "", "20% increased Critical Hit Chance", "explicit.stat_587431675"},
+		{"Daggers", "Rare", "", "20% increased Critical Hit Chance", "explicit.stat_2375316951"},
+		{"Amulets", "Rare", "", "+42 to Spirit", "explicit.stat_3981240776"},
+		{"Body Armours", "Rare", "", "+42 to Spirit (fractured)", "fractured.stat_3981240776"},
+		{"Body Armours", "Rare", "", "+10 to Spirit (rune)", "rune.stat_2704225257"},
+		{"Bows", "Rare", "", "+10 to Spirit (rune)", "rune.stat_3981240776"},
+		{"Shields", "Rare", "", "+30 to maximum Runic Ward", "explicit.stat_774059442"},
+		{"Rings", "Rare", "", "+30 to maximum Runic Ward", "explicit.stat_3336230913"},
+		{"Quarterstaves", "Rare", "", "+30 to maximum Runic Ward", "explicit.stat_3336230913"},
+		{"Quarterstaves", "Rare", "", "+30 to maximum Runic Ward (implicit)", "implicit.stat_3336230913"},
+		{"Staves", "Rare", "", "30% more Spell Damage", "explicit.stat_2886964002"},
+		{"Staves", "Unique", "Dusk Vigil", "57% more Spell Damage", "explicit.stat_586295982"},
+		{"Wands", "Rare", "", "30% more Spell Damage", "explicit.stat_586295982"},
+		{"Foci", "Rare", "", "30% more Spell Damage", "explicit.stat_3217704906"},
+		{"Staves", "Unique", "", "30% more Spell Fire Damage", "explicit.stat_2819922232"},
+		{"Wands", "Unique", "", "30% more Spell Fire Damage", "explicit.stat_1727490735"},
+		{"Amulets", "Rare", "", "+10 to all Attributes", "explicit.stat_1379411836"},
+		{"Helmets", "Rare", "", "+10 to all Attributes (rune)", "rune.stat_1379411836 rune.stat_2897413282"},
+		{"Bows", "Rare", "", "+10 to all Attributes", "explicit.stat_1379411836 explicit.stat_2897413282"},
+		{"Amulets", "Rare", "", "Allocates Devastation (enchant)", "enchant.stat_2954116742|1155 enchant.stat_2954116742|48006"},
+		{"Amulets", "Rare", "", "Allocates Strike True (enchant)", "enchant.stat_2954116742|19183 enchant.stat_2954116742|45177"},
+		{"Bows", "Rare", "", "Forgemark", "explicit.forgemarked|1"},
+		{"Helmets", "Rare", "", "Greater Forgemark", "explicit.forgemarked|5"},
+		{"Rings", "Rare", "", "Perfect Forgemark", "explicit.forgemarked|9"},
+		{"Jewels", "Rare", "", "Forgemark", "explicit.forgemarked|10"},
+		{"Amulets", "Rare", "", "Forgemark (fractured)", "fractured.forgemarked|7"},
+		{"Bows", "Rare", "", "Upgrading Forgemark", "explicit.forgemarked|16 explicit.forgemarked|17"},
+		{"Belts", "Rare", "", "Upgrading Forgemark", "explicit.forgemarked|18"},
+		{"Rings", "Rare", "", "Upgrading Forgemark", "explicit.forgemarked|19"},
+		{"Quarterstaves", "Unique", "", "Dazes on Hit", "explicit.stat_2933846633"},
+		{"Quarterstaves", "Rare", "", "Dazes on Hit", "explicit.stat_3146310524"},
+		{"Belts", "Unique", "", "Has 2 Charm Slot", "explicit.stat_2582079000"},
+		{"Charms", "Magic", "", "Has 1 Charm Slot", "explicit.stat_1416292992"},
+		{"Body Armours", "Unique", "Loreweave", "50% increased Rarity of Items found\nYour other Modifiers to Rarity of Items found do not apply", "explicit.stat_2261942307"},
+		{"Gloves", "Unique", "Gravebind", "50% increased Rarity of Items found\nYour other Modifiers to Rarity of Items found do not apply", "explicit.stat_1602191394"},
+		{"Mana Flasks", "Unique", "", "20% increased Duration", "explicit.stat_1256719186"},
+		{"Life Flasks", "Unique", "", "20% increased Duration", "explicit.stat_1256719186"},
+		{"Charms", "Magic", "", "20% increased Duration", "explicit.stat_2541588185"},
+		{"Tablet", "Magic", "", "10% increased Experience gain", "explicit.stat_57434274"},
+		{"Helmets", "Unique", "", "5% increased Experience gain", "explicit.stat_3666934677"},
+		{"Tablet", "Magic", "", "10% increased Gold found in this Area", "explicit.stat_1276056105"},
+		{"Tablet", "Magic", "", "Map contains an additional Essence", "explicit.stat_395808938"},
+		{"Tablet", "Magic", "", "Delirium Fog in Area lasts 5 additional seconds before dissipating", "explicit.stat_3226351972"},
+		{"Helmets", "Unique", "Sandstorm Visage", "Enemies in your Presence are Blinded", "explicit.stat_1464727508"},
+		{"Body Armours", "Unique", "Gloomform", "Enemies in your Presence are Blinded", "explicit.stat_2080373320"},
+		{"Gloves", "Unique", "", "2% increased Attack Speed per 20 Dexterity", "explicit.stat_720908147"},
+		{"Quarterstaves", "Unique", "", "1% increased Attack Speed per 10 Dexterity", "explicit.stat_889691035"},
+		{"Two Hand Maces", "Unique", "", "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds", "explicit.stat_2879778895"},
+		{"Jewels", "Unique", "", "+1 to Level of all Herald of Blood Skills", "explicit.stat_448592698|199"},
+		{"Jewels", "Unique", "", "+1 to Level of all Tamed Companion Skills", "explicit.stat_448592698|201"},
+		{"Jewels", "Unique", "", "+1 to Level of all Skeletal Sniper Skills", "explicit.stat_448592698|161"},
+		{"Helmets", "Unique", "", "Pain Attunement", "explicit.stat_98977150"},
+		{"Jewels", "Unique", "Flesh Crucible", "Pain Attunement", "explicit.stat_3831171903|7 explicit.stat_98977150"},
+		{"Jewels", "Unique", "Flesh Crucible", "Iron Reflexes", "explicit.stat_3831171903|21"},
+	} {
+		name := c.name
+		if name == "" {
+			name = "Gale Charm"
+		}
+		item, err := core.ParseItem("Item Class: " + c.class + "\nRarity: " + c.rarity + "\n" + name + "\nSome Base\n--------\nItem Level: 80\n--------\n" + c.line + "\n")
+		require.NoError(t, err)
+		core.MatchStats(item, d)
+		require.Len(t, item.Modifiers, 1, c.line)
+		f := core.BuildFilters(item, stdOpts(core.StatusAny))
+		var ids []string
+		for _, s := range f.Stats {
+			if strings.HasPrefix(s.StatID, "pseudo.") {
+				continue
+			}
+			ids = append(append(ids, s.StatID), s.AltStatIDs...)
+		}
+		assert.Equal(t, c.want, strings.Join(ids, " "), "%s %s: %s", c.rarity, c.class, c.line)
+	}
+}
+
+func TestEveryMultiLineStatMatches(t *testing.T) {
+	d := bundled(t)
+	texts := map[string]string{}
+	for _, s := range d.Bundle().Stats {
+		texts[s.ID] = s.Text
+	}
+	n := 0
+	for _, s := range d.Bundle().Stats {
+		if !strings.Contains(s.Text, "\n") {
+			continue
+		}
+		n++
+		text := strings.ReplaceAll(s.Text, "#", "7")
+		var lines []string
+		for l := range strings.Lines(text) {
+			l = strings.TrimSpace(l)
+			if s.Kind != "explicit" {
+				l += " (" + s.Kind + ")"
+			}
+			lines = append(lines, l)
+		}
+		item, err := core.ParseItem("Item Class: Rings\nRarity: Rare\nGale Charm\nSome Base\n--------\nItem Level: 80\n--------\n" + strings.Join(lines, "\n") + "\n+12 to Dexterity\n")
+		require.NoError(t, err)
+		core.MatchStats(item, d)
+		require.Len(t, item.Modifiers, 2, s.ID)
+		require.NotNil(t, item.Modifiers[0].StatID, s.ID)
+		assert.Equal(t, s.Text, texts[*item.Modifiers[0].StatID], s.ID)
+	}
+	assert.Positive(t, n)
+}
+
+func TestMultiLineModifierIsOneFilter(t *testing.T) {
+	const second = "Your other Modifiers to Rarity of Items found do not apply"
+	match := func(class, lines string) *core.ParsedItem {
+		item, err := core.ParseItem("Item Class: " + class + "\nRarity: Unique\nGravebind\nRope Cuffs\n--------\nItem Level: 80\n--------\n" + lines + "\n")
+		require.NoError(t, err)
+		core.MatchStats(item, bundled(t))
+		return item
+	}
+
+	item := match("Gloves", "{ Unique Modifier }\n50(40-60)% increased Rarity of Items found\n"+second+"\n{ Unique Modifier }\n+12(10-15) to Dexterity")
+	require.Len(t, item.Modifiers, 2)
+	assert.Equal(t, "50% increased Rarity of Items found\n"+second, item.Modifiers[0].Text)
+	assert.Equal(t, []core.ValueRange{{Min: 40, Max: 60}}, item.Modifiers[0].Advanced.Ranges)
+	f := core.BuildFilters(item, stdOpts(core.StatusAny))
+	require.Len(t, f.Stats, 2)
+	assert.Equal(t, []float64{50}, f.Stats[0].ItemValues)
+	assert.Equal(t, new(45.0), f.Stats[0].Min)
+
+	assert.Len(t, match("Gloves", "50% increased Rarity of Items found (fractured)\n"+second).Modifiers, 2, "two kinds of modifier")
+	assert.Len(t, match("Waystones", "50% increased Rarity of Items found\n"+second).Modifiers, 2, "waystone")
+}
+
+func TestOverseerTabletStatFollowsTheAffix(t *testing.T) {
+	d := bundled(t)
+	for _, c := range []struct{ base, header, line, want string }{
+		{"Overseer Tablet", "{ Prefix Modifier \"Crystallised\" (Tier: 1) }\n", "Essence", "explicit.stat_395808938"},
+		{"Overseer Tablet", "{ Suffix Modifier \"of Crystals\" (Tier: 1) }\n", "Essence", "explicit.stat_2162684861"},
+		{"Overseer Tablet", "", "Essence", "explicit.stat_2162684861 explicit.stat_395808938"},
+		{"Breach Tablet", "", "Essence", "explicit.stat_395808938"},
+		{"Overseer Tablet", "{ Suffix Modifier \"of Worship\" (Tier: 1) }\n", "Shrine", "explicit.stat_3042527515"},
+		{"Breach Tablet", "", "Shrine", "explicit.stat_1468737867"},
+		{"Overseer Tablet", "", "Shrine", "explicit.stat_1468737867 explicit.stat_3042527515"},
+	} {
+		item, err := core.ParseItem("Item Class: Tablet\nRarity: Magic\n" + c.base + "\n--------\nItem Level: 80\n--------\n" + c.header + "Map contains an additional " + c.line + "\n")
+		require.NoError(t, err)
+		core.MatchStats(item, d)
+		f := core.BuildFilters(item, stdOpts(core.StatusAny))
+		require.Len(t, f.Stats, 1)
+		assert.Equal(t, c.want, strings.Join(append([]string{f.Stats[0].StatID}, f.Stats[0].AltStatIDs...), " "), "%+v", c)
+	}
+}
+
+func TestEitherStatIsSearchedWhenTheTextFitsBoth(t *testing.T) {
+	item, err := core.ParseItem("Item Class: Bows\nRarity: Rare\nGale Charm\nSome Base\n--------\nItem Level: 80\n--------\n+10 to all Attributes\n")
+	require.NoError(t, err)
+	core.MatchStats(item, bundled(t))
+	f := core.BuildFilters(item, stdOpts(core.StatusAny))
+	row := slices.IndexFunc(f.Stats, func(s core.StatFilter) bool { return len(s.AltStatIDs) > 0 })
+	require.GreaterOrEqual(t, row, 0)
+	f.Stats = f.Stats[row : row+1]
+
+	f.Stats[0].Enabled = true
+	bounds := core.Bounds{Min: f.Stats[0].Min}
+	assert.Equal(t, []core.StatGroup{
+		{Type: "and", Filters: []core.StatCondition{}},
+		{Type: "count", Value: &core.Bounds{Min: new(1.0)}, Filters: []core.StatCondition{
+			{ID: "explicit.stat_1379411836", Value: bounds}, {ID: "explicit.stat_2897413282", Value: bounds},
+		}},
+	}, f.ToTradeQuery().Query.Stats)
+
+	f.Stats[0].Enabled = false
+	assert.Equal(t, []core.StatGroup{
+		{Type: "and", Filters: []core.StatCondition{{ID: "explicit.stat_1379411836", Value: bounds, Disabled: true}}},
+	}, f.ToTradeQuery().Query.Stats)
+}
+
+func TestFixedNumbersStayOutOfTheSearchValue(t *testing.T) {
+	d := bundled(t)
+	for _, c := range []struct {
+		lines  string
+		text   string
+		values []float64
+		minV   *float64
+	}{
+		{"8% increased Attack Speed per 10 Dexterity", "8% increased Attack Speed per 10 Dexterity", []float64{8}, new(7.0)},
+		{"8% increased Attack Speed per 10 Dexterity\n4% increased Attack Speed per 10 Dexterity (desecrated)", "12% increased Attack Speed per 10 Dexterity", []float64{12}, new(10.0)},
+		{"Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds", "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds", []float64{}, nil},
+		{"Adds 10 to 20 Physical Damage", "Adds 10 to 20 Physical Damage", []float64{10, 20}, new(13.0)},
+	} {
+		item, err := core.ParseItem("Item Class: Quarterstaves\nRarity: Rare\nGale Charm\nSome Base\n--------\nItem Level: 80\n--------\n" + c.lines + "\n")
+		require.NoError(t, err)
+		core.MatchStats(item, d)
+		f := core.BuildFilters(item, stdOpts(core.StatusAny))
+		require.NotEmpty(t, f.Stats)
+		assert.Equal(t, c.text, f.Stats[0].Text)
+		assert.Equal(t, c.values, f.Stats[0].ItemValues)
+		assert.Equal(t, c.minV, f.Stats[0].Min, c.lines)
+	}
+}
+
 func TestStatFiltersCarryModTiersFromAdvancedCopies(t *testing.T) {
 	sceptre := matched(t, "weapon/rare-sceptre-spirit-advanced")
 	f := core.BuildFilters(sceptre, stdOpts(core.StatusAny))

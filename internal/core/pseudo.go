@@ -142,6 +142,7 @@ func pseudoFilters(mods []Modifier, class ItemClass, widenPct float64) ([]StatFi
 			Min:        minV,
 			Max:        maxV,
 			ItemValues: []float64{total},
+			AltStatIDs: []string{},
 			Tiers:      []int{},
 		})
 	}

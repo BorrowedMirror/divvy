@@ -41,6 +41,9 @@ func (s *OnlineStatus) UnmarshalText(text []byte) error {
 // StatFilter is one editable stat row in the price panel.
 type StatFilter struct {
 	StatID string `json:"stat_id"`
+	// Further stats with the same text; an item with any of them matches. May be missing when
+	// decoding.
+	AltStatIDs []string `json:"alt_stat_ids"`
 	// Display text from the item.
 	Text    string   `json:"text"`
 	Enabled bool     `json:"enabled"`
@@ -190,6 +193,28 @@ func renderTemplate(template string, values []float64) string {
 	return out.String()
 }
 
+// rolledValues returns the values the trade site searches by, and the template for them:
+// numbers that are part of the stat's wording stay in the text.
+func rolledValues(m *Modifier) ([]float64, string) {
+	if m.fixed == nil {
+		return slices.Clone(m.Values), m.Template
+	}
+	values := []float64{}
+	parts := strings.Split(m.Template, "#")
+	var template strings.Builder
+	template.WriteString(parts[0])
+	for i, v := range m.Values {
+		if m.fixed[i] {
+			template.WriteString(formatNumber(math.Abs(v)))
+		} else {
+			values = append(values, v)
+			template.WriteByte('#')
+		}
+		template.WriteString(parts[i+1])
+	}
+	return values, template.String()
+}
+
 type templatedRow struct {
 	row      StatFilter
 	template string
@@ -309,7 +334,12 @@ func BuildFilters(item *ParsedItem, opts *QueryOptions) FilterSet {
 				enabled = explicitSeen <= defaultEnabledStats
 			}
 		}
-		minV, maxV := widenBounds(m.Values, opts.WidenPct)
+		values, template := rolledValues(&m)
+		minV, maxV := widenBounds(values, opts.WidenPct)
+		altIDs := []string{}
+		for _, id := range m.altStatIDs {
+			altIDs = append(altIDs, searchStatID(id))
+		}
 		tiers := []int{}
 		if m.Advanced != nil && m.Advanced.Tier != nil {
 			tiers = append(tiers, int(*m.Advanced.Tier))
@@ -317,14 +347,15 @@ func BuildFilters(item *ParsedItem, opts *QueryOptions) FilterSet {
 		rows = append(rows, templatedRow{
 			row: StatFilter{
 				StatID:     searchStatID(*m.StatID),
+				AltStatIDs: altIDs,
 				Text:       m.Text,
 				Enabled:    enabled,
 				Min:        minV,
 				Max:        maxV,
-				ItemValues: slices.Clone(m.Values),
+				ItemValues: values,
 				Tiers:      tiers,
 			},
-			template: m.Template,
+			template: template,
 		})
 	}
 	stats := mergeSameStats(rows, opts.WidenPct)

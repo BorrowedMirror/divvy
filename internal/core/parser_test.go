@@ -343,3 +343,15 @@ func TestParseAdvancedHeaderRejectsOtherLines(t *testing.T) {
 	_, ok := parseAdvancedHeader("+5 to Strength")
 	assert.False(t, ok)
 }
+
+func TestRequirementsAreNotModifiers(t *testing.T) {
+	parse := func(requires, mods string) *ParsedItem {
+		return mustParse(t, "Item Class: Charms\nRarity: Unique\nNascent Hope\nThawing Charm\n--------\n"+requires+"\n--------\nItem Level: 80\n--------\n"+mods)
+	}
+	for _, requires := range []string{"Requires: Level 65", "Requires Level 65", "Requirements:\nLevel: 65"} {
+		item := parse(requires, "Requires no charge to use\nCannot be used more than once per second")
+		assert.Equal(t, new(uint32(65)), item.Requirements.Level, requires)
+		require.Len(t, item.Modifiers, 2, requires)
+		assert.Equal(t, "Requires no charge to use", item.Modifiers[0].Text)
+	}
+}

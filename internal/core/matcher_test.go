@@ -272,3 +272,11 @@ func TestTemplatizeIsIdempotent(t *testing.T) {
 		}
 	})
 }
+
+func TestSameNumbers(t *testing.T) {
+	per10 := &StatDef{Text: "#% increased Attack Speed per 10 Dexterity"}
+	assert.True(t, sameNumbers(per10, &Modifier{Text: "8% increased Attack Speed per 10 Dexterity"}))
+	assert.False(t, sameNumbers(per10, &Modifier{Text: "8% increased Attack Speed per 25 Dexterity"}))
+	// An alias with other numbers says nothing about the stat.
+	assert.True(t, sameNumbers(per10, &Modifier{Text: "8% increased Attack Speed"}))
+}

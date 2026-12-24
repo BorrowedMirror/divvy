@@ -55,13 +55,23 @@ describe("rewiden", () => {
   });
 
   test("rewidenStat leaves stats without values alone", () => {
-    const s = { stat_id: "x", text: "x", enabled: true, min: 3, max: null, item_values: [], tiers: [] };
+    const s = {
+      stat_id: "x",
+      alt_stat_ids: [],
+      text: "x",
+      enabled: true,
+      min: 3,
+      max: null,
+      item_values: [],
+      tiers: [],
+    };
     expect(rewidenStat(s, 10)).toBe(s);
   });
 
   test("reduced (negative) stats get an upper bound instead", () => {
     const s = {
       stat_id: "x",
+      alt_stat_ids: [],
       text: "30% reduced Attribute Requirements",
       enabled: true,
       min: -33,
@@ -74,7 +84,16 @@ describe("rewiden", () => {
   });
 
   test("rewidenStat clears an explicit max and never exceeds the value", () => {
-    const s = { stat_id: "x", text: "x", enabled: true, min: 1, max: 50, item_values: [5.5], tiers: [] };
+    const s = {
+      stat_id: "x",
+      alt_stat_ids: [],
+      text: "x",
+      enabled: true,
+      min: 1,
+      max: 50,
+      item_values: [5.5],
+      tiers: [],
+    };
     expect(rewidenStat(s, 10)).toMatchObject({ min: 4.95, max: null });
     expect(widenValue([3, 4], 0)).toBe(3.5);
   });

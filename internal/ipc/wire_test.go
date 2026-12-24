@@ -144,7 +144,7 @@ func TestPayloadsPopulated(t *testing.T) {
 		`"corrupted":false,"unidentified":false,"mirrored":false,"sanctified":false,"note":null,"advanced":false,`+
 		`"raw":"Item Class: Rings\nRarity: Rare\nGale Loop\nSapphire Ring\n--------\nItem Level: 75\n--------\n+52 to maximum Life\n+12% to <Fire> & Resistance"},`+
 		`"filters":{"league":"Standard","status":"online","name":null,"base_type":"Sapphire Ring",`+
-		`"category":"accessory.ring","rarity":"nonunique","stats":[{"stat_id":"pseudo.pseudo_total_life",`+
+		`"category":"accessory.ring","rarity":"nonunique","stats":[{"stat_id":"pseudo.pseudo_total_life", "alt_stat_ids": [],`+
 		`"text":"+52 total maximum Life","enabled":true,"min":46,"max":null,"item_values":[52],"tiers":[]}],`+
 		`"misc":{"item_level":{"enabled":false,"min":75,"max":null},"quality":`+zeroRange+`,"gem_level":`+zeroRange+
 		`,"waystone_tier":`+zeroRange+`,"sockets":`+zeroRange+`,"corrupted":null,"identified":null},`+
