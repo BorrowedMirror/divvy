@@ -285,7 +285,7 @@ func parseSection(item *ParsedItem, state *parserState, lines []string) {
 		item.Note = new(note)
 		return
 	}
-	if strings.HasPrefix(first, "Requires") || strings.HasPrefix(first, "Requirements") {
+	if isRequirements(first) {
 		for _, l := range lines {
 			parseRequirementLine(&item.Requirements, l)
 		}
@@ -311,6 +311,15 @@ func parseSection(item *ParsedItem, state *parserState, lines []string) {
 		}
 	}
 	parseModSection(item, state, lines)
+}
+
+func isRequirements(line string) bool {
+	if strings.HasPrefix(line, "Requires:") || strings.HasPrefix(line, "Requirements") {
+		return true
+	}
+	// "Requires no charge to use" is a modifier, "Requires Level 65" is not.
+	_, hasNumber := firstNumberStr(line)
+	return strings.HasPrefix(line, "Requires ") && hasNumber
 }
 
 func parseRequirementLine(req *Requirements, line string) {
