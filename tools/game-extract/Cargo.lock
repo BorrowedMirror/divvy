@@ -272,9 +272,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "oozextract"
-version = "0.5.7"
+version = "0.5.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "890a74cc43300b8e482f62f989bcab89ec760921b0cea87aa5bbb7fdfef1c013"
+checksum = "df732fee7a2c1896251517570b2504b4724069397ef83bbf019652b8851e0e53"
 dependencies = [
  "bytemuck",
  "bytes",
