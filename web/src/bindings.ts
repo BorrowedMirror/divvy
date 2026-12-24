@@ -1156,6 +1156,11 @@ export type StashSettings_Deserialize = {
 export type StatFilter = StatFilter_Serialize | StatFilter_Deserialize;
 export type StatFilter_Serialize = {
 	stat_id: string,
+	/**
+	 * Further stats with the same text; an item with any of them matches. May be missing when
+	 * decoding.
+	 */
+	alt_stat_ids: string[],
 	/** Display text from the item. */
 	text: string,
 	enabled: boolean,
@@ -1171,6 +1176,11 @@ export type StatFilter_Serialize = {
 };
 export type StatFilter_Deserialize = {
 	stat_id: string,
+	/**
+	 * Further stats with the same text; an item with any of them matches. May be missing when
+	 * decoding.
+	 */
+	alt_stat_ids: string[],
 	/** Display text from the item. */
 	text: string,
 	enabled: boolean,

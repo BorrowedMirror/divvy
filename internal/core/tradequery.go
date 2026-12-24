@@ -61,9 +61,11 @@ type Bounds struct {
 	Max *float64 `json:"max,omitzero"`
 }
 
-// StatGroup is one `stats` entry: a group of stat filters combined by Type (`and`).
+// StatGroup is one `stats` entry: a group of stat filters combined by Type (`and`, or
+// `count` for at least Value.Min of them).
 type StatGroup struct {
 	Type    string          `json:"type"`
+	Value   *Bounds         `json:"value,omitzero"`
 	Filters []StatCondition `json:"filters"`
 }
 
@@ -147,7 +149,16 @@ func (f *FilterSet) ToTradeQuery() TradeQuery {
 		status = f.Status
 	}
 	conditions := make([]StatCondition, 0, len(f.Stats))
+	var either []StatGroup
 	for _, s := range f.Stats {
+		if s.Enabled && len(s.AltStatIDs) > 0 {
+			group := StatGroup{Type: "count", Value: &Bounds{Min: new(1.0)}}
+			for _, id := range append([]string{s.StatID}, s.AltStatIDs...) {
+				group.Filters = append(group.Filters, StatCondition{ID: id, Value: Bounds{Min: s.Min, Max: s.Max}})
+			}
+			either = append(either, group)
+			continue
+		}
 		conditions = append(conditions, StatCondition{
 			ID:       s.StatID,
 			Value:    Bounds{Min: s.Min, Max: s.Max},
@@ -160,7 +171,7 @@ func (f *FilterSet) ToTradeQuery() TradeQuery {
 			Status: Option{string(status)},
 			Name:   f.Name,
 			Type:   f.BaseType,
-			Stats:  []StatGroup{{Type: "and", Filters: conditions}},
+			Stats:  append([]StatGroup{{Type: "and", Filters: conditions}}, either...),
 			Filters: SearchFilters{
 				Type: FilterGroup[TypeFilters]{TypeFilters{
 					Category:  stringOption(f.Category),

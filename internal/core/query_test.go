@@ -271,10 +271,14 @@ func TestModsWithTheSameStatMergeIntoOneSummedFilter(t *testing.T) {
 
 func TestStatFilterJSON(t *testing.T) {
 	f := StatFilter{StatID: "a", Text: "b", Tiers: []int{3, 7}}
-	assert.JSONEq(t, `{"stat_id":"a","text":"b","enabled":false,"min":null,"max":null,"item_values":[],"tiers":[3,7]}`, marshal(t, f))
+	assert.JSONEq(t, `{"stat_id":"a","alt_stat_ids":[],"text":"b","enabled":false,"min":null,"max":null,"item_values":[],"tiers":[3,7]}`, marshal(t, f))
 	var back StatFilter
 	require.NoError(t, json.Unmarshal([]byte(marshal(t, f)), &back))
 	assert.Equal(t, []int{3, 7}, back.Tiers)
+	either := StatFilter{StatID: "a", AltStatIDs: []string{"c"}}
+	back = StatFilter{}
+	require.NoError(t, json.Unmarshal([]byte(marshal(t, either)), &back))
+	assert.Equal(t, []string{"c"}, back.AltStatIDs)
 	// `tiers` may be missing.
 	var noTiers StatFilter
 	require.NoError(t, json.Unmarshal([]byte(`{"stat_id":"a","text":"b","enabled":true,"min":1.5,"max":null,"item_values":[1.5]}`), &noTiers))

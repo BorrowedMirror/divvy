@@ -71,6 +71,7 @@ export function filterSet(overrides: Partial<FilterSet_Serialize> = {}): FilterS
     stats: [
       {
         stat_id: "explicit.stat_3299347043",
+        alt_stat_ids: [],
         text: "+85 to maximum Life",
         enabled: true,
         min: 76,
@@ -80,6 +81,7 @@ export function filterSet(overrides: Partial<FilterSet_Serialize> = {}): FilterS
       },
       {
         stat_id: "explicit.stat_4220027924",
+        alt_stat_ids: [],
         text: "+32% to Cold Resistance",
         enabled: false,
         min: 28,

@@ -66,6 +66,12 @@ type Modifier struct {
 	// Trade stat id once matched (e.g. `explicit.stat_3299347043`).
 	StatID   *string          `json:"stat_id"`
 	Advanced *AdvancedModInfo `json:"advanced"`
+
+	// altStatIDs are further stats the line may be, when nothing on the item tells them apart.
+	altStatIDs []string
+	// fixed marks the Values that are part of the stat's wording, like the 10 in
+	// `8% increased Attack Speed per 10 Dexterity`; nil when there are none.
+	fixed []bool
 }
 
 // Property is a generic `Name: value` property in the properties block.
