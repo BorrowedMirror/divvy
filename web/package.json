@@ -41,7 +41,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
     "lefthook": "2.3.3",
-    "sort-package-json": "4.2.0",
+    "sort-package-json": "4.2.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
