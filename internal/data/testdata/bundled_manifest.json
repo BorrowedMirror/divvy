@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "generated_at": "[generated_at]",
-  "game_version": "1.0.1.1.2",
+  "game_version": "1.0.1.2.2",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
     "sha256": "[sha256]",
-    "records": 9532
+    "records": 9537
   },
   "bases": {
     "file": "bases.json.zst",
