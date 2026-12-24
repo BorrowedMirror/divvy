@@ -76,6 +76,7 @@ func newGameData(m Manifest, bundle Bundle) *GameData {
 	}
 	stats := make(statIndex, len(sizes))
 	add := func(kind, template string, i int, negate bool) {
+		template = trimLines(template)
 		byTemplate, ok := stats[kind]
 		if !ok {
 			byTemplate = make(map[string][]statHit, sizes[kind])
@@ -105,6 +106,18 @@ func newGameData(m Manifest, bundle Bundle) *GameData {
 		translator: core.NewTranslator(bundle.Languages),
 		bundle:     bundle,
 	}
+}
+
+// trimLines drops the stray spaces some multi-line stat texts have around their line breaks.
+func trimLines(text string) string {
+	if !strings.Contains(text, "\n") {
+		return text
+	}
+	lines := strings.Split(text, "\n")
+	for i, l := range lines {
+		lines[i] = strings.TrimSpace(l)
+	}
+	return strings.Join(lines, "\n")
 }
 
 func firstIndex[T any](items []T, key func(*T) string) map[string]int {

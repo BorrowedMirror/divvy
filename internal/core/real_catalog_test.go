@@ -201,6 +201,8 @@ func TestAmbiguousStatsFollowTheItem(t *testing.T) {
 		{"Quarterstaves", "Rare", "", "Dazes on Hit", "explicit.stat_3146310524"},
 		{"Belts", "Unique", "", "Has 2 Charm Slot", "explicit.stat_2582079000"},
 		{"Charms", "Magic", "", "Has 1 Charm Slot", "explicit.stat_1416292992"},
+		{"Body Armours", "Unique", "Loreweave", "50% increased Rarity of Items found\nYour other Modifiers to Rarity of Items found do not apply", "explicit.stat_2261942307"},
+		{"Gloves", "Unique", "Gravebind", "50% increased Rarity of Items found\nYour other Modifiers to Rarity of Items found do not apply", "explicit.stat_1602191394"},
 		{"Mana Flasks", "Unique", "", "20% increased Duration", "explicit.stat_1256719186"},
 		{"Life Flasks", "Unique", "", "20% increased Duration", "explicit.stat_1256719186"},
 		{"Charms", "Magic", "", "20% increased Duration", "explicit.stat_2541588185"},
@@ -239,6 +241,59 @@ func TestAmbiguousStatsFollowTheItem(t *testing.T) {
 		}
 		assert.Equal(t, c.want, strings.Join(ids, " "), "%s %s: %s", c.rarity, c.class, c.line)
 	}
+}
+
+func TestEveryMultiLineStatMatches(t *testing.T) {
+	d := bundled(t)
+	texts := map[string]string{}
+	for _, s := range d.Bundle().Stats {
+		texts[s.ID] = s.Text
+	}
+	n := 0
+	for _, s := range d.Bundle().Stats {
+		if !strings.Contains(s.Text, "\n") {
+			continue
+		}
+		n++
+		text := strings.ReplaceAll(s.Text, "#", "7")
+		var lines []string
+		for l := range strings.Lines(text) {
+			l = strings.TrimSpace(l)
+			if s.Kind != "explicit" {
+				l += " (" + s.Kind + ")"
+			}
+			lines = append(lines, l)
+		}
+		item, err := core.ParseItem("Item Class: Rings\nRarity: Rare\nGale Charm\nSome Base\n--------\nItem Level: 80\n--------\n" + strings.Join(lines, "\n") + "\n+12 to Dexterity\n")
+		require.NoError(t, err)
+		core.MatchStats(item, d)
+		require.Len(t, item.Modifiers, 2, s.ID)
+		require.NotNil(t, item.Modifiers[0].StatID, s.ID)
+		assert.Equal(t, s.Text, texts[*item.Modifiers[0].StatID], s.ID)
+	}
+	assert.Positive(t, n)
+}
+
+func TestMultiLineModifierIsOneFilter(t *testing.T) {
+	const second = "Your other Modifiers to Rarity of Items found do not apply"
+	match := func(class, lines string) *core.ParsedItem {
+		item, err := core.ParseItem("Item Class: " + class + "\nRarity: Unique\nGravebind\nRope Cuffs\n--------\nItem Level: 80\n--------\n" + lines + "\n")
+		require.NoError(t, err)
+		core.MatchStats(item, bundled(t))
+		return item
+	}
+
+	item := match("Gloves", "{ Unique Modifier }\n50(40-60)% increased Rarity of Items found\n"+second+"\n{ Unique Modifier }\n+12(10-15) to Dexterity")
+	require.Len(t, item.Modifiers, 2)
+	assert.Equal(t, "50% increased Rarity of Items found\n"+second, item.Modifiers[0].Text)
+	assert.Equal(t, []core.ValueRange{{Min: 40, Max: 60}}, item.Modifiers[0].Advanced.Ranges)
+	f := core.BuildFilters(item, stdOpts(core.StatusAny))
+	require.Len(t, f.Stats, 2)
+	assert.Equal(t, []float64{50}, f.Stats[0].ItemValues)
+	assert.Equal(t, new(45.0), f.Stats[0].Min)
+
+	assert.Len(t, match("Gloves", "50% increased Rarity of Items found (fractured)\n"+second).Modifiers, 2, "two kinds of modifier")
+	assert.Len(t, match("Waystones", "50% increased Rarity of Items found\n"+second).Modifiers, 2, "waystone")
 }
 
 func TestOverseerTabletStatFollowsTheAffix(t *testing.T) {

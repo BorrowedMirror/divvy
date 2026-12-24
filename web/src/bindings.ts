@@ -597,7 +597,7 @@ export type ModFlag = "danger" | "warn" | "good";
 /** ModKind says which block of the item the modifier came from. */
 export type ModKind = "implicit" | "explicit" | "enchant" | "rune" | "crafted" | "fractured" | "desecrated" | "sanctified" | "skill";
 
-/** Modifier is one modifier line. */
+/** Modifier is one modifier: a line, or several when they are a single trade stat. */
 export type Modifier = Modifier_Serialize | Modifier_Deserialize;
 export type Modifier_Serialize = {
 	/** Line text exactly as copied (minus `(implicit)`-style suffix markers). */

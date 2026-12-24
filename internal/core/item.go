@@ -54,7 +54,7 @@ type ValueRange struct {
 	Max float64 `json:"max"`
 }
 
-// Modifier is one modifier line.
+// Modifier is one modifier: a line, or several when they are a single trade stat.
 type Modifier struct {
 	// Line text exactly as copied (minus `(implicit)`-style suffix markers).
 	Text string `json:"text"`

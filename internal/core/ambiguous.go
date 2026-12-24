@@ -40,6 +40,9 @@ var ambiguousStats = map[string]statFits{
 	// Has # Charm Slot
 	"stat_2582079000": onClass(ClassBelt),
 	"stat_1416292992": not(onClass(ClassBelt)),
+	// #% increased Rarity of Items found / Your other Modifiers to Rarity ... do not apply
+	"stat_2261942307": onClass(ClassBodyArmour),
+	"stat_1602191394": not(onClass(ClassBodyArmour)),
 	// #% increased Experience gain
 	"stat_57434274":   onClass(ClassTablet),
 	"stat_3666934677": not(onClass(ClassTablet)),

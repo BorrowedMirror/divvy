@@ -50,6 +50,7 @@ func MatchStats(item *ParsedItem, catalog Catalog) {
 		}
 	}
 	m := matcher{catalog: catalog, item: item, local: prefersLocal(item.Class)}
+	m.joinLines()
 	for i := range item.Modifiers {
 		mod := &item.Modifiers[i]
 		mod.altStatIDs, mod.fixed = nil, nil
@@ -81,6 +82,53 @@ type matcher struct {
 	item    *ParsedItem
 	// local: the item prefers the `(Local)` variants of stats (weapons and armour).
 	local bool
+}
+
+// maxStatLines is the most lines a trade stat has.
+const maxStatLines = 4
+
+// joinLines makes one modifier of neighbouring lines that are a single trade stat, such as
+// `50% increased Rarity of Items found` / `Your other Modifiers to Rarity of Items found do
+// not apply`: the item text does not mark where a modifier ends.
+func (m *matcher) joinLines() {
+	if m.item.Class.Kind == ClassWaystone {
+		// The saved waystone warnings are keyed by the template of a single line.
+		return
+	}
+	for i := 0; i < len(m.item.Modifiers); i++ {
+		mods := m.item.Modifiers[i:]
+		for n := min(maxStatLines, len(mods)); n > 1; n-- {
+			joined, ok := joinModifiers(mods[:n])
+			if !ok {
+				continue
+			}
+			if _, ok := m.matchOne(joined.Template, &joined); ok {
+				m.item.Modifiers = slices.Replace(m.item.Modifiers, i, i+n, joined)
+				break
+			}
+		}
+	}
+}
+
+func joinModifiers(mods []Modifier) (Modifier, bool) {
+	out := mods[0]
+	out.Values = slices.Clone(out.Values)
+	if out.Advanced != nil {
+		out.Advanced = new(*out.Advanced)
+		out.Advanced.Ranges = slices.Clone(out.Advanced.Ranges)
+	}
+	for _, next := range mods[1:] {
+		if next.Kind != out.Kind {
+			return Modifier{}, false
+		}
+		out.Text += "\n" + next.Text
+		out.Template += "\n" + next.Template
+		out.Values = append(out.Values, next.Values...)
+		if out.Advanced != nil && next.Advanced != nil {
+			out.Advanced.Ranges = append(out.Advanced.Ranges, next.Advanced.Ranges...)
+		}
+	}
+	return out, true
 }
 
 func (m *matcher) matchOne(template string, mod *Modifier) (StatMatch, bool) {
