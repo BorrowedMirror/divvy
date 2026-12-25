@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T18:50:37.050743183Z",
+  "generated_at": "2026-12-25T18:46:32.426521003Z",
   "game_version": "1.0.1.2.2",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
-    "sha256": "a914c09e2c29c0e3b08db2e5bc25d9248e875da31398425e55073ae3dced5650",
-    "records": 9537
+    "sha256": "d5407efbdf8dcc09a836a9cca15794690da1734cd75579d9d6601d4676626c2e",
+    "records": 9548
   },
   "bases": {
     "file": "bases.json.zst",
@@ -41,7 +41,7 @@
     "sources": [
       "PoE2 client: ClientStrings, ItemClasses, BaseItemTypes, Words and stat descriptions per language"
     ],
-    "sha256": "58c96967c209093709544decee5b60ba95a4bb509d08764946c7936b8c0ebc8a",
+    "sha256": "7050cb8715a09f5b88c155d27641da118365c69cfd34f596f57a962b66d30ce7",
     "records": 8
   }
 }
