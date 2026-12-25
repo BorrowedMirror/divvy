@@ -114,7 +114,7 @@ jobs:
       - name: trufflehog
         run: |
           docker run --rm -v "$PWD:/repo:ro" -w /repo \
-            trufflesecurity/trufflehog:3.100.2@sha256:95a65156437eb1a8c5504806f2cea2052a2d0ca08d105a44eae22017fe979332 \
+            trufflesecurity/trufflehog:3.101.0@sha256:690ced359cf0dbb746e191ec3e418e0624aeb7af919944128137ce5220e0bdbf \
             --fail --no-update --log-level=-1 filesystem -x .trufflehog .
       # Only what ships: go.mod and the web app's production dependencies (see .osv-scanner.toml).
       - name: osv-scanner
