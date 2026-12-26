@@ -220,7 +220,7 @@ jobs:
           "$wails" task coverage:native
       - name: Upload coverage (core)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/core.out
@@ -230,7 +230,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (data)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/data.out
@@ -240,7 +240,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (trade)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/trade.out
@@ -250,7 +250,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (platform)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/platform.out
@@ -260,7 +260,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (config)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/config.out
@@ -270,7 +270,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (app)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/app.out
@@ -280,7 +280,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (ipc)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/ipc.out
@@ -290,7 +290,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (autostart)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/autostart.out
@@ -300,7 +300,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (bindgen)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/bindgen.out
@@ -310,7 +310,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (enum)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/enum.out
@@ -320,7 +320,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (gamelog)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/gamelog.out
@@ -330,7 +330,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (pob)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/pob.out
@@ -340,7 +340,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (shell)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/shell.out
@@ -350,7 +350,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (app, test hook)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/app-testhook.out
@@ -360,7 +360,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (platform, x11test and waylandtest)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/platform-x11.out,target/go/coverage/platform-wayland.out,target/go/coverage/platform-wailsproto.out
@@ -370,7 +370,7 @@ jobs:
           fail_ci_if_error: false
       - name: Upload coverage (platform, wintest or mactest)
         if: ${{ !cancelled() && runner.os != 'Linux' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: target/go/coverage/platform-native.out
@@ -519,7 +519,7 @@ jobs:
       - run: pnpm --dir web coverage
       - name: Upload coverage (web)
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           files: web/coverage/lcov.info
