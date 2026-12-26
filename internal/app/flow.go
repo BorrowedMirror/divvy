@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/BorrowedMirror/divvy/internal/config"
 	"github.com/BorrowedMirror/divvy/internal/core"
 	"github.com/BorrowedMirror/divvy/internal/gamelog"
 	"github.com/BorrowedMirror/divvy/internal/ipc"
@@ -197,6 +198,28 @@ func MustShowSettings(trayOK, hotkeysOK bool) bool { return !trayOK && !hotkeysO
 
 // handleItemText parses text, remembers it, emits `item-copied` and shows the overlay.
 func (f *Flow) handleItemText(text string, pinned bool) (*core.ParsedItem, core.FilterSet, error) {
+	return f.showItem(text, pinned, pricesOnly)
+}
+
+var (
+	pricesOnly = []config.SummarySection{config.SectionPriceCheck}
+	buildOnly  = []config.SummarySection{config.SectionCompareBuild}
+)
+
+// summarySections are the parts the item summary shows for an item of this class: the prices when
+// none of the chosen ones apply.
+func summarySections(s *config.Settings, class core.ItemClassKind) []config.SummarySection {
+	sections := slices.DeleteFunc(slices.Clone(s.Summary.Sections), func(section config.SummarySection) bool {
+		return section == config.SectionCompareBuild && (!s.Pob.Enabled || !slices.Contains(s.Pob.Classes, class))
+	})
+	if len(sections) == 0 {
+		return pricesOnly
+	}
+	return sections
+}
+
+// showItem shows the given sections, or for nil the item summary.
+func (f *Flow) showItem(text string, pinned bool, sections []config.SummarySection) (*core.ParsedItem, core.FilterSet, error) {
 	st := f.st
 	settings := st.Settings()
 	opts := queryOptions(&settings, st.league())
@@ -219,14 +242,21 @@ func (f *Flow) handleItemText(text string, pinned bool) (*core.ParsedItem, core.
 	if settings.Trade.RememberFilters {
 		st.applyFilterMemory(&filters)
 	}
-	st.setLastItem(copiedItem{item: *item, filters: filters, text: text})
+	if sections == nil {
+		sections = summarySections(&settings, item.Class.Kind)
+	}
+	st.setLastItem(copiedItem{item: *item, filters: filters, text: text, sections: sections})
 	f.setPinned(pinned)
 	f.showOverlay()
-	f.emit(ipc.EventItemCopied, ipc.ItemCopied{Item: *item, Filters: filters, Pinned: pinned})
+	f.emit(ipc.EventItemCopied, ipc.ItemCopied{Item: *item, Filters: filters, Pinned: pinned, Sections: sections})
 	return item, filters, nil
 }
 
 func (f *Flow) runPriceCheck(ctx context.Context, pinned bool) (*core.ParsedItem, core.FilterSet, error) {
+	return f.copyItem(ctx, pinned, pricesOnly)
+}
+
+func (f *Flow) copyItem(ctx context.Context, pinned bool, sections []config.SummarySection) (*core.ParsedItem, core.FilterSet, error) {
 	st := f.st
 	// One copy at a time: an overlapping run would capture the other's item text as the
 	// "previous" clipboard and restore it. The permit is held until the copy has finished.
@@ -258,13 +288,15 @@ func (f *Flow) runPriceCheck(ctx context.Context, pinned bool) (*core.ParsedItem
 	if err := ctx.Err(); err != nil {
 		return nil, core.FilterSet{}, err
 	}
-	return f.handleItemText(text, pinned)
+	return f.showItem(text, pinned, sections)
 }
 
-// Trigger runs a price check without waiting (hotkey, signal, tray, test hook).
-func (f *Flow) Trigger(pinned bool) {
+// Trigger shows the item summary without waiting (hotkey, signal, tray, test hook).
+func (f *Flow) Trigger(pinned bool) { f.trigger(pinned, nil) }
+
+func (f *Flow) trigger(pinned bool, sections []config.SummarySection) {
 	f.goSafe("price check", func() {
-		_, _, err := f.runPriceCheck(f.ctx, pinned)
+		_, _, err := f.copyItem(f.ctx, pinned, sections)
 		switch {
 		case err == nil:
 			return

@@ -328,6 +328,16 @@ jobs:
           name: gamelog-${{ matrix.os }}
           disable_search: true
           fail_ci_if_error: false
+      - name: Upload coverage (pob)
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: target/go/coverage/pob.out
+          flags: pob
+          name: pob-${{ matrix.os }}
+          disable_search: true
+          fail_ci_if_error: false
       - name: Upload coverage (shell)
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

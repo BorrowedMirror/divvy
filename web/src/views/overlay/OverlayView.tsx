@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,7 @@ import type {
 } from "@src/bindings";
 import { commands, events } from "@src/bindings";
 import { useOverlayStore } from "@stores/overlay";
+import { BuildCompare } from "@views/overlay/BuildCompare";
 import { EDGE, cardPosition } from "@views/overlay/cardPosition";
 import { MiscFilters, StatFilters } from "@views/overlay/Filters";
 import { ItemHeader } from "@views/overlay/ItemHeader";
@@ -73,6 +74,7 @@ export function OverlayView() {
   const summary = useOverlayStore((s) => s.summary);
   const error = useOverlayStore((s) => s.error);
   const phase = useOverlayStore((s) => s.phase);
+  const sections = useOverlayStore((s) => s.sections);
   const pinned = useOverlayStore((s) => s.pinned);
   const retryAt = useOverlayStore((s) => s.retryAt);
   const secondsLeft = useCountdown(retryAt);
@@ -85,9 +87,10 @@ export function OverlayView() {
   const onItemCopied = useCallback(
     (p: ItemCopied_Serialize) => {
       useOverlayStore.getState().itemCopied(p);
-      run(p.filters);
+      if (p.sections.includes("price_check")) run(p.filters);
+      else invalidate();
     },
-    [run],
+    [run, invalidate],
   );
   // `item-copied` is emitted once; a hotkey pressed before this listener was registered (first
   // second after launch) would be lost, so catch up from the backend's snapshot once listening.
@@ -133,7 +136,8 @@ export function OverlayView() {
   const stacked = resultsSetting === "above" || resultsSetting === "below";
   const resultsAt: ResultsLayout =
     stacked && overflow !== "none" && (filters?.stats.length ?? 0) > AUTO_SIDE_STATS ? overflow : resultsSetting;
-  const side = (resultsAt === "left" || resultsAt === "right") && !!item && !!filters;
+  const side =
+    (resultsAt === "left" || resultsAt === "right") && !!item && !!filters && sections.includes("price_check");
   const resultsFirst = resultsAt === "above" || resultsAt === "left";
   const layout = useOverlayLayout();
   const dragHandlers = useCardDrag();
@@ -154,6 +158,50 @@ export function OverlayView() {
   // A clear covering window (Wayland-native, pinned) has no backdrop and takes input only on
   // the card, so it behaves like a card-sized window.
   const backdrop = layout.cover && !layout.clear;
+
+  const priceCheck =
+    !item || !filters ? (
+      <div className="flex flex-col gap-3 py-4" aria-live="polite">
+        {error && <ErrorNotice error={error} secondsLeft={secondsLeft} />}
+        <p className="py-4 text-center text-sm text-muted">
+          {t("overlay.empty", {
+            hotkey:
+              settings && !isUnbound(settings.hotkeys.item_summary)
+                ? formatChord(settings.hotkeys.item_summary)
+                : "Ctrl+D",
+          })}
+        </p>
+      </div>
+    ) : (
+      <div
+        className={side ? "grid grid-cols-2 items-start gap-4" : "flex flex-col gap-3"}
+        data-testid="panel-body"
+        data-results={resultsAt}
+      >
+        <div className={cx("flex min-w-0 flex-col gap-3", resultsFirst && "order-2")}>
+          <div className="flex flex-col gap-3">
+            {item.category === "waystone" && <WaystoneMods item={item} />}
+            {filters.unique_candidates.length > 0 && <UniquePicker filters={filters} onPick={run} />}
+            <Toolbar filters={filters} />
+            <StatFilters filters={filters} />
+            <MiscFilters filters={filters} item={item} />
+          </div>
+
+          <Button variant="primary" onClick={() => run(filters)} disabled={busy || secondsLeft > 0} className="w-full">
+            {secondsLeft > 0 ? t("errors.retryIn", { count: secondsLeft }) : t("overlay.search")}
+          </Button>
+        </div>
+
+        <div
+          className={cx("flex min-w-0 flex-col gap-2", busy && "opacity-70", resultsFirst && "order-1")}
+          aria-live="polite"
+        >
+          {busy && <Spinner label={t("overlay.loading")} />}
+          {error && !busy && <ErrorNotice error={error} secondsLeft={secondsLeft} />}
+          {summary && !busy && !error && <Results summary={summary} />}
+        </div>
+      </div>
+    );
 
   const card = (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover only starts and stops auto-hide.
@@ -212,53 +260,12 @@ export function OverlayView() {
             </IconButton>
           </header>
           {item && <ItemLinks item={item} />}
-
-          {!item || !filters ? (
-            <div className="flex flex-col gap-3 py-4" aria-live="polite">
-              {error && <ErrorNotice error={error} secondsLeft={secondsLeft} />}
-              <p className="py-4 text-center text-sm text-muted">
-                {t("overlay.empty", {
-                  hotkey:
-                    settings && !isUnbound(settings.hotkeys.price_check)
-                      ? formatChord(settings.hotkeys.price_check)
-                      : "Ctrl+D",
-                })}
-              </p>
-            </div>
-          ) : (
-            <div
-              className={side ? "grid grid-cols-2 items-start gap-4" : "flex flex-col gap-3"}
-              data-testid="panel-body"
-              data-results={resultsAt}
-            >
-              <div className={cx("flex min-w-0 flex-col gap-3", resultsFirst && "order-2")}>
-                <div className="flex flex-col gap-3">
-                  {item.category === "waystone" && <WaystoneMods item={item} />}
-                  {filters.unique_candidates.length > 0 && <UniquePicker filters={filters} onPick={run} />}
-                  <Toolbar filters={filters} />
-                  <StatFilters filters={filters} />
-                  <MiscFilters filters={filters} item={item} />
-                </div>
-
-                <Button
-                  variant="primary"
-                  onClick={() => run(filters)}
-                  disabled={busy || secondsLeft > 0}
-                  className="w-full"
-                >
-                  {secondsLeft > 0 ? t("errors.retryIn", { count: secondsLeft }) : t("overlay.search")}
-                </Button>
-              </div>
-
-              <div
-                className={cx("flex min-w-0 flex-col gap-2", busy && "opacity-70", resultsFirst && "order-1")}
-                aria-live="polite"
-              >
-                {busy && <Spinner label={t("overlay.loading")} />}
-                {error && !busy && <ErrorNotice error={error} secondsLeft={secondsLeft} />}
-                {summary && !busy && !error && <Results summary={summary} />}
-              </div>
-            </div>
+          {sections.map((section) =>
+            section === "price_check" ? (
+              <Fragment key={section}>{priceCheck}</Fragment>
+            ) : (
+              item && <BuildCompare key={section} item={item} asked={sections.length === 1} />
+            ),
           )}
         </div>
       </article>

@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Controllo prezzi",
-    "empty": "Passa il mouse su un oggetto nel gioco e premi {{hotkey}} per controllarne il prezzo.",
+    "empty": "Passa il mouse su un oggetto nel gioco e premi {{hotkey}} per vederne il riepilogo.",
     "openSettings": "Apri impostazioni",
     "pin": "Fissa overlay",
     "unpin": "Sblocca overlay",
@@ -152,11 +152,13 @@
     "tabs": {
       "general": "Generali",
       "hotkeys": "Scorciatoie",
-      "trade": "Scambi",
+      "trade": "Controllo prezzi",
       "overlay": "Overlay",
       "platform": "Piattaforma",
       "waystones": "Waystone",
-      "ingame": "In gioco"
+      "ingame": "In gioco",
+      "pob": "Path of Building",
+      "summary": "Riepilogo oggetto"
     },
     "groups": {
       "appearance": "Aspetto",
@@ -220,7 +222,8 @@
     "itemLinks": "Link dell'oggetto nel pannello",
     "results": "Prezzi e inserzioni",
     "resultsOverflow": "Oggetti con molte statistiche",
-    "resultsOverflowHelp": "Dove vanno prezzi e inserzioni quando un oggetto ha così tante statistiche che il pannello dovrebbe scorrere."
+    "resultsOverflowHelp": "Dove vanno prezzi e inserzioni quando un oggetto ha così tante statistiche che il pannello dovrebbe scorrere.",
+    "resultsPlace": "Posizione nel pannello"
   },
   "theme": {
     "system": "Sistema",
@@ -248,8 +251,16 @@
   },
   "hotkeys": {
     "help": "Fai clic su una scorciatoia, poi premi la nuova combinazione di tasti. Esc annulla, Cancella la rimuove. Premendo di nuovo una scorciatoia si chiude la finestra che ha aperto.",
+    "item_summary": "Riepilogo oggetto",
+    "item_summary_pinned": "Riepilogo oggetto (fissato)",
     "price_check": "Controllo prezzi",
     "price_check_pinned": "Controllo prezzi (fissato)",
+    "compare_build": "Confronta con la build",
+    "compare_build_pinned": "Confronta con la build (fissato)",
+    "hold": "Tieni premuto per aprire fissato",
+    "holdHelp": "Compila le scorciatoie fissate qui sopra. Fai clic su una per usare un altro tasto.",
+    "holdOff": "No",
+    "addPinned": "Aggiungi tasto",
     "open_settings": "Apri impostazioni",
     "pressKeys": "Premi i tasti…",
     "notSet": "Non impostata",
@@ -270,7 +281,8 @@
     "panelWidth": "Inserisci un numero intero tra 360 e 960.",
     "panelMaxHeight": "Inserisci un numero intero tra 200 e 4000, oppure lascia vuoto per adattarlo allo schermo.",
     "hotkeyClash": "Questa scorciatoia è già usata da un'altra azione.",
-    "poesessid": "Usa solo lettere e cifre."
+    "poesessid": "Usa solo lettere e cifre.",
+    "pobPort": "Inserisci un numero intero tra 1024 e 65535."
   },
   "diagnostics": {
     "title": "Diagnostica",
@@ -314,7 +326,7 @@
     "generic": "Autorizzazione mancante: {{permission}}"
   },
   "tray": {
-    "priceCheck": "Controllo prezzi (fissato)",
+    "itemSummary": "Riepilogo oggetto (fissato)",
     "settings": "Impostazioni…",
     "diagnostics": "Diagnostica",
     "quit": "Esci da Divvy",
@@ -374,8 +386,8 @@
       "layerShell": "L'overlay copre il monitor su cui si trova il gioco, perché Wayland non permette a Divvy di vedere dove si trova la finestra di gioco.",
       "noTracking": "Senza il layer Vulkan di Divvy, Divvy non può sentire i tasti inviati al gioco, quindi Esc chiude l'overlay solo quando ha il focus (un overlay non fissato lo prende subito). Il layer Vulkan di Divvy inoltra Esc dal gioco, quindi con esso Esc chiude subito l'overlay.",
       "triggerTitle": "Se le scorciatoie non funzionano",
-      "triggerBody": "Se niente di tutto ciò funziona, aggiungi una scorciatoia da tastiera che esegua divvy --trigger: controlla il prezzo dell'oggetto sotto il cursore nell'istanza di Divvy in esecuzione.",
-      "pinnedHint": "Aggiungi --pinned per un controllo prezzi fissato; divvy --settings apre le impostazioni.",
+      "triggerBody": "Se niente di tutto ciò funziona, aggiungi una scorciatoia da tastiera che esegua divvy --trigger: mostra il riepilogo dell'oggetto sotto il cursore nell'istanza di Divvy in esecuzione.",
+      "pinnedHint": "Aggiungi --pinned per un riepilogo oggetto fissato; divvy --settings apre le impostazioni.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -479,5 +491,94 @@
     "remove": "Rimuovi {{what}}",
     "ctrlScroll": "Cambia scheda del deposito con Ctrl + rotellina",
     "ctrlScrollHelp": "Ogni scatto della rotellina sopra il gioco preme una volta la freccia sinistra o destra. Ha effetto dopo il riavvio di Divvy."
+  },
+  "pob": {
+    "title": "Confronto con la tua build",
+    "loading": "Confronto con la tua build…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (livello {{level}})",
+    "replaces": "sostituisce {{item}}",
+    "empty": "slot vuoto",
+    "noChange": "Nessuna modifica alle tue statistiche.",
+    "unclearHelp": "La maggior parte dei danni di questa build è nel tempo, e PoB Redux li esclude da questo confronto.",
+    "unclearMinions": "La maggior parte dei danni di questa build viene dalle creature, che PoB Redux esclude da questo confronto.",
+    "requires": "Requisiti mancanti: {{list}}",
+    "othersShort": "{{item}} richiede {{required}} {{attribute}}; ne avresti {{have}}.",
+    "notCounted": "Non conteggiato: {{list}}",
+    "equip": "Equipaggia in PoB",
+    "equipHelp": "Modifica la build aperta in PoB Redux. Salvala lì per mantenere la modifica.",
+    "unavailable": "PoB Redux non è raggiungibile. Aprilo e attiva il server MCP nelle sue impostazioni.",
+    "verdict": {
+      "upgrade": "Miglioramento",
+      "downgrade": "Peggioramento",
+      "trade_off": "Equivalente",
+      "similar": "Simile",
+      "equipped": "Equipaggiato",
+      "unclear": "Incerto"
+    },
+    "stat": {
+      "TotalDPS": "DPS dei colpi",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "DPS nel tempo",
+      "TotalEHP": "EHP",
+      "Life": "Vita",
+      "EnergyShield": "Scudo di energia",
+      "Mana": "Mana",
+      "Spirit": "Spirito",
+      "FireResist": "Fuoco",
+      "ColdResist": "Freddo",
+      "LightningResist": "Fulmine",
+      "ChaosResist": "Caos",
+      "Armour": "Armatura",
+      "Evasion": "Evasione",
+      "Str": "For",
+      "Dex": "Des",
+      "Int": "Int",
+      "EffectiveMovementSpeedMod": "Velocità"
+    },
+    "enable": "Confronta gli oggetti con PoB Redux",
+    "enableHelp": "Premi {{hotkey}} su un oggetto per vedere cosa cambierebbe nella build aperta in PoB Redux. Consente a Divvy di leggere il token di accesso di PoB Redux; nulla lascia questo computer.",
+    "port": "Porta del server MCP",
+    "portHelp": "Come indicata nelle impostazioni di PoB Redux, dove si attiva il server.",
+    "build": "Build con cui confrontare",
+    "buildHelp": "PoB Redux confronta con la build che ha aperta. Se ne scegli un'altra, viene aperta lì.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "Nessuna build aperta",
+    "unsavedTitle": "Aprire \"{{name}}\"?",
+    "unsavedText": "\"{{name}}\" ha modifiche non salvate in PoB Redux. Aprendo un'altra build andranno perse.",
+    "cancel": "Annulla",
+    "discard": "Scarta e apri",
+    "classes": "Oggetti da confrontare con la tua build",
+    "bothSlots": "Mostra entrambi gli slot per intero",
+    "bothSlotsHelp": "Per gli anelli e gli altri oggetti adatti a due slot. Se disattivato, solo lo slot migliore mostra le statistiche.",
+    "class": {
+      "weapon": "Armi",
+      "shield": "Scudi",
+      "buckler": "Bucklers",
+      "focus": "Foci",
+      "quiver": "Faretre",
+      "helmet": "Elmi",
+      "body_armour": "Armature",
+      "gloves": "Guanti",
+      "boots": "Stivali",
+      "amulet": "Amuleti",
+      "ring": "Anelli",
+      "belt": "Cinture",
+      "jewel": "Jewels",
+      "life_flask": "Life Flasks",
+      "mana_flask": "Mana Flasks",
+      "charm": "Charms"
+    }
+  },
+  "summary": {
+    "help": "Premi {{hotkey}} su un oggetto per vedere in un solo pannello tutto ciò che è attivo qui. Il controllo prezzi e il confronto con la build hanno anche scorciatoie proprie.",
+    "sections": "Mostrati, dall'alto in basso",
+    "moveUp": "Sposta {{section}} in alto",
+    "moveDown": "Sposta {{section}} in basso",
+    "about": {
+      "price_check": "Prezzi e inserzioni, con i filtri per cercare di nuovo.",
+      "compare_build": "Cosa cambierebbe l'oggetto nella build aperta in PoB Redux."
+    },
+    "needsPob": "Appare quando \"{{setting}}\" è attivo, nella scheda {{tab}}."
   }
 }

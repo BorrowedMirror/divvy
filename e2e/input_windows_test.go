@@ -22,7 +22,7 @@ const (
 	wheelDelta       = 120
 )
 
-// pressHotkey presses the default price check hotkey, Ctrl+D or (pinned) Ctrl+Alt+D.
+// pressHotkey presses the default item summary hotkey, Ctrl+D or (pinned) Ctrl+Alt+D.
 func pressHotkey(pinned bool) error {
 	keys := []uintptr{vkControl}
 	if pinned {

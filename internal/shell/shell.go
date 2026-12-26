@@ -157,10 +157,10 @@ func New(opts Options) *Shell {
 
 // TrayActions are what the tray menu items do.
 type TrayActions struct {
-	PriceCheck, Settings, Diagnostics func()
+	ItemSummary, Settings, Diagnostics func()
 }
 
-// BuildTray adds the tray icon and its menu: price check, settings, diagnostics, quit.
+// BuildTray adds the tray icon and its menu: item summary, settings, diagnostics, quit.
 func (s *Shell) BuildTray(icons Icons, labels app.TrayLabels, actions TrayActions) {
 	s.trayActions = actions
 	s.Tray = s.App.SystemTray.New()
@@ -192,7 +192,7 @@ func (s *Shell) SetTrayLabels(labels app.TrayLabels) {
 func (s *Shell) trayMenu(labels app.TrayLabels) *application.Menu {
 	a := s.trayActions
 	menu := s.App.NewMenu()
-	menu.Add(labels.PriceCheck).OnClick(func(*application.Context) { call(a.PriceCheck) })
+	menu.Add(labels.ItemSummary).OnClick(func(*application.Context) { call(a.ItemSummary) })
 	menu.Add(labels.Settings).OnClick(func(*application.Context) { call(a.Settings) })
 	menu.Add(labels.Diagnostics).OnClick(func(*application.Context) { call(a.Diagnostics) })
 	menu.AddSeparator()

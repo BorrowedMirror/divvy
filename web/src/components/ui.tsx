@@ -117,11 +117,13 @@ export function SwitchField({
   onChange,
   label,
   description,
+  disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
   description?: string;
+  disabled?: boolean;
 }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: Base UI's Switch.Root inside is the control.
@@ -132,10 +134,11 @@ export function SwitchField({
       </span>
       <Switch.Root
         checked={checked}
+        disabled={disabled}
         onCheckedChange={(v) => onChange(v)}
         className={cx(
           "relative inline-flex h-5 w-9 shrink-0 rounded-full border border-line-strong bg-surface-3 transition-colors",
-          "data-[checked]:border-accent data-[checked]:bg-accent-fill",
+          "data-[checked]:border-accent data-[checked]:bg-accent-fill data-[disabled]:opacity-50",
           focusRing,
         )}
       >
@@ -225,9 +228,11 @@ export function NumberInput({
   disabled,
   className,
   invalid,
+  format,
   id,
 }: {
   id?: string;
+  format?: Intl.NumberFormatOptions;
   value: number | null;
   onChange: (v: number | null) => void;
   label: string;
@@ -246,6 +251,7 @@ export function NumberInput({
       min={min}
       max={max}
       step={step}
+      format={format}
       disabled={disabled}
       className={className}
       id={id}

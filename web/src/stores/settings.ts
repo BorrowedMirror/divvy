@@ -35,7 +35,7 @@ export function changeCount(a: unknown, b: unknown): number {
 }
 
 type Section = Exclude<keyof Settings_Serialize, "version">;
-const SECTIONS: Section[] = ["league", "hotkeys", "trade", "overlay", "ui", "platform"];
+const SECTIONS: Section[] = ["league", "hotkeys", "trade", "overlay", "summary", "pob", "ui", "platform"];
 
 /**
  * Three-way merge per field: fields the user hasn't touched (draft == base) take the incoming

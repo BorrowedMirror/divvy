@@ -14,7 +14,7 @@
   },
   "overlay": {
     "title": "Vérification de prix",
-    "empty": "Survolez un objet en jeu et appuyez sur {{hotkey}} pour vérifier son prix.",
+    "empty": "Survolez un objet en jeu et appuyez sur {{hotkey}} pour voir son résumé.",
     "openSettings": "Ouvrir les paramètres",
     "pin": "Épingler l'overlay",
     "unpin": "Détacher l'overlay",
@@ -152,11 +152,13 @@
     "tabs": {
       "general": "Général",
       "hotkeys": "Raccourcis",
-      "trade": "Échange",
+      "trade": "Vérification de prix",
       "overlay": "Overlay",
       "platform": "Plateforme",
       "waystones": "Pierres",
-      "ingame": "En jeu"
+      "ingame": "En jeu",
+      "pob": "Path of Building",
+      "summary": "Résumé de l'objet"
     },
     "groups": {
       "appearance": "Apparence",
@@ -220,7 +222,8 @@
     "itemLinks": "Liens de l'objet dans le panneau",
     "results": "Prix et annonces",
     "resultsOverflow": "Objets avec beaucoup de stats",
-    "resultsOverflowHelp": "Où placer les prix et les annonces quand un objet a tant de stats que le panneau devrait défiler."
+    "resultsOverflowHelp": "Où placer les prix et les annonces quand un objet a tant de stats que le panneau devrait défiler.",
+    "resultsPlace": "Position dans le panneau"
   },
   "theme": {
     "system": "Système",
@@ -248,8 +251,16 @@
   },
   "hotkeys": {
     "help": "Cliquez sur un raccourci, puis appuyez sur la nouvelle combinaison de touches. Échap pour annuler, Effacer pour le supprimer. Appuyer à nouveau sur un raccourci ferme la fenêtre qu'il a ouverte.",
+    "item_summary": "Résumé de l'objet",
+    "item_summary_pinned": "Résumé de l'objet (épinglé)",
     "price_check": "Vérification de prix",
     "price_check_pinned": "Vérification de prix (épinglée)",
+    "compare_build": "Comparer avec le build",
+    "compare_build_pinned": "Comparer avec le build (épinglé)",
+    "hold": "Maintenir pour ouvrir épinglé",
+    "holdHelp": "Remplit les raccourcis épinglés ci-dessus. Cliquez sur l'un d'eux pour utiliser une autre touche.",
+    "holdOff": "Désactivé",
+    "addPinned": "Ajouter une touche",
     "open_settings": "Ouvrir les paramètres",
     "pressKeys": "Appuyez sur des touches…",
     "notSet": "Non défini",
@@ -270,7 +281,8 @@
     "panelWidth": "Saisissez un nombre entier entre 360 et 960.",
     "panelMaxHeight": "Saisissez un nombre entier entre 200 et 4000, ou laissez vide pour l'adapter à l'écran.",
     "hotkeyClash": "Ce raccourci est déjà utilisé par une autre action.",
-    "poesessid": "Utilisez uniquement des lettres et des chiffres."
+    "poesessid": "Utilisez uniquement des lettres et des chiffres.",
+    "pobPort": "Saisissez un nombre entier entre 1024 et 65535."
   },
   "diagnostics": {
     "title": "Diagnostics",
@@ -314,7 +326,7 @@
     "generic": "Autorisation manquante : {{permission}}"
   },
   "tray": {
-    "priceCheck": "Vérification de prix (épinglée)",
+    "itemSummary": "Résumé de l'objet (épinglé)",
     "settings": "Paramètres…",
     "diagnostics": "Diagnostics",
     "quit": "Quitter Divvy",
@@ -374,8 +386,8 @@
       "layerShell": "L'overlay couvre l'écran sur lequel se trouve le jeu, car Wayland ne permet pas à Divvy de savoir où se trouve la fenêtre du jeu.",
       "noTracking": "Sans la couche Vulkan de Divvy, Divvy ne peut pas entendre les touches envoyées au jeu ; Échap ferme donc l'overlay une fois qu'il a le focus (un overlay non épinglé le prend immédiatement). La couche Vulkan de Divvy transmet Échap depuis le jeu : avec elle, Échap ferme l'overlay tout de suite.",
       "triggerTitle": "Si les raccourcis ne fonctionnent pas",
-      "triggerBody": "Si rien de cela ne fonctionne, ajoutez un raccourci clavier qui exécute divvy --trigger : il vérifie le prix de l'objet sous le curseur dans l'instance de Divvy en cours.",
-      "pinnedHint": "Ajoutez --pinned pour une vérification de prix épinglée ; divvy --settings ouvre les paramètres.",
+      "triggerBody": "Si rien de cela ne fonctionne, ajoutez un raccourci clavier qui exécute divvy --trigger : il affiche le résumé de l'objet sous le curseur dans l'instance de Divvy en cours.",
+      "pinnedHint": "Ajoutez --pinned pour un résumé de l'objet épinglé ; divvy --settings ouvre les paramètres.",
       "example": {
         "niri": "niri",
         "labwc": "labwc (rc.xml)",
@@ -479,5 +491,94 @@
     "remove": "Supprimer {{what}}",
     "ctrlScroll": "Changer d'onglet du coffre avec Ctrl + molette",
     "ctrlScrollHelp": "Chaque cran de molette au-dessus du jeu appuie une fois sur la flèche gauche ou droite. Prend effet après le redémarrage de Divvy."
+  },
+  "pob": {
+    "title": "Comparaison avec votre build",
+    "loading": "Comparaison avec votre build…",
+    "heading": "Build",
+    "buildLevel": "{{name}} (niveau {{level}})",
+    "replaces": "remplace {{item}}",
+    "empty": "emplacement vide",
+    "noChange": "Aucun changement de vos statistiques.",
+    "unclearHelp": "La plupart des dégâts de ce build sont des dégâts sur la durée, que PoB Redux ne prend pas en compte dans cette comparaison.",
+    "unclearMinions": "La plupart des dégâts de ce build viennent des créatures, que PoB Redux ne prend pas en compte dans cette comparaison.",
+    "requires": "Prérequis manquants : {{list}}",
+    "othersShort": "{{item}} requiert {{required}} {{attribute}} ; vous auriez {{have}}.",
+    "notCounted": "Non pris en compte : {{list}}",
+    "equip": "Équiper dans PoB",
+    "equipHelp": "Modifie le build ouvert dans PoB Redux. Enregistrez-le là-bas pour conserver le changement.",
+    "unavailable": "PoB Redux est injoignable. Ouvrez-le et activez son serveur MCP dans ses paramètres.",
+    "verdict": {
+      "upgrade": "Amélioration",
+      "downgrade": "Régression",
+      "trade_off": "Équivalent",
+      "similar": "Similaire",
+      "equipped": "Équipé",
+      "unclear": "Incertain"
+    },
+    "stat": {
+      "TotalDPS": "DPS des coups",
+      "CombinedDPS": "DPS",
+      "TotalDotDPS": "DPS sur la durée",
+      "TotalEHP": "EHP",
+      "Life": "Vie",
+      "EnergyShield": "Bouclier d'énergie",
+      "Mana": "Mana",
+      "Spirit": "Esprit",
+      "FireResist": "Feu",
+      "ColdResist": "Froid",
+      "LightningResist": "Foudre",
+      "ChaosResist": "Chaos",
+      "Armour": "Armure",
+      "Evasion": "Évasion",
+      "Str": "For",
+      "Dex": "Dex",
+      "Int": "Int",
+      "EffectiveMovementSpeedMod": "Vitesse"
+    },
+    "enable": "Comparer les objets avec PoB Redux",
+    "enableHelp": "Appuyez sur {{hotkey}} au-dessus d'un objet pour voir ce qu'il changerait dans le build ouvert dans PoB Redux. Autorise Divvy à lire le jeton d'accès de PoB Redux ; rien ne quitte cet ordinateur.",
+    "port": "Port du serveur MCP",
+    "portHelp": "Tel qu'affiché dans les paramètres de PoB Redux, où le serveur s'active.",
+    "build": "Build de comparaison",
+    "buildHelp": "PoB Redux compare avec le build qui y est ouvert. En choisir un autre l'ouvre là-bas.",
+    "buildOption": "{{name}} ({{class}} {{level}})",
+    "noBuild": "Aucun build ouvert",
+    "unsavedTitle": "Ouvrir « {{name}} » ?",
+    "unsavedText": "« {{name}} » a des modifications non enregistrées dans PoB Redux. Ouvrir un autre build les supprime.",
+    "cancel": "Annuler",
+    "discard": "Ignorer et ouvrir",
+    "classes": "Objets à comparer avec votre build",
+    "bothSlots": "Afficher les deux emplacements en entier",
+    "bothSlotsHelp": "Pour les bagues et les autres objets qui vont dans deux emplacements. Si désactivé, seul le meilleur emplacement affiche ses statistiques.",
+    "class": {
+      "weapon": "Armes",
+      "shield": "Boucliers",
+      "buckler": "Bocles",
+      "focus": "Foci",
+      "quiver": "Carquois",
+      "helmet": "Casques",
+      "body_armour": "Armures",
+      "gloves": "Gants",
+      "boots": "Bottes",
+      "amulet": "Amulettes",
+      "ring": "Bagues",
+      "belt": "Ceintures",
+      "jewel": "Joyaux",
+      "life_flask": "Flacons de Vie",
+      "mana_flask": "Flacons de Mana",
+      "charm": "Charmes"
+    }
+  },
+  "summary": {
+    "help": "Appuyez sur {{hotkey}} sur un objet pour voir dans un seul panneau tout ce qui est activé ici. La vérification de prix et la comparaison avec le build ont aussi leurs propres raccourcis.",
+    "sections": "Affiché, de haut en bas",
+    "moveUp": "Monter {{section}}",
+    "moveDown": "Descendre {{section}}",
+    "about": {
+      "price_check": "Prix et annonces, avec les filtres pour relancer la recherche.",
+      "compare_build": "Ce que l'objet changerait dans le build ouvert dans PoB Redux."
+    },
+    "needsPob": "Affiché lorsque « {{setting}} » est activé, dans l'onglet {{tab}}."
   }
 }

@@ -413,3 +413,23 @@ func TestMacroStopsWhenTheAppShutsDown(t *testing.T) {
 		assert.Empty(t, st.recentErrors())
 	})
 }
+
+func TestATakenNewHotkeyDoesNotCostTheOthers(t *testing.T) {
+	a, _, h := newTestApp(t, platformtest.Options{Window: game()})
+	h.Hotkeys.Block(platform.NewChord("KeyP", platform.Ctrl))
+	require.Error(t, a.RegisterSettingsHotkeys())
+	bound := h.Hotkeys.Registered()
+	for _, action := range []platform.HotkeyAction{
+		platform.Action(platform.ItemSummary), platform.Action(platform.OpenSettings), platform.ChatAction(0),
+	} {
+		assert.Contains(t, bound, action)
+	}
+}
+
+func TestHotkeysAreReleasedOutsideTheGameAfterAConflict(t *testing.T) {
+	a, _, h := newTestApp(t, platformtest.Options{})
+	a.st.followFocus.Store(true)
+	h.Hotkeys.Block(platform.NewChord("KeyP", platform.Ctrl))
+	require.Error(t, a.RegisterSettingsHotkeys())
+	assert.Empty(t, h.Hotkeys.Registered())
+}

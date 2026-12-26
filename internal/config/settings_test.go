@@ -251,8 +251,11 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 		Version: SettingsVersion,
 		League:  LeagueSettings{AutoDetect: false, League: new(`Hardcore "Quoted"`)},
 		Hotkeys: HotkeySettings{
+			ItemSummary:      chord("KeyD", platform.Ctrl),
 			PriceCheck:       chord("KeyD", platform.Alt),
-			PriceCheckPinned: chord("KeyD", platform.Ctrl, platform.Shift),
+			PriceCheckPinned: new(chord("KeyD", platform.Ctrl, platform.Shift)),
+			CompareBuild:     chord("KeyB", platform.Ctrl),
+			PinnedModifier:   PinnedAlt,
 			OpenSettings:     chord("F5", platform.Meta),
 			OpenTrade:        chord("KeyT", platform.Ctrl),
 			AdvancedCopy:     false,
@@ -289,6 +292,8 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 			Searches:       []StashSearch{{Chord: chord("Digit1", platform.Alt), Text: `"Rarity: Rare"`}},
 			CtrlScrollTabs: true,
 		},
+		Summary: DefaultSettings().Summary,
+		Pob:     DefaultSettings().Pob,
 		UI: UISettings{
 			Language: "de", Theme: ThemeLight, Palette: PaletteEmber, StartMinimised: false, CheckUpdates: false,
 			OnboardingDone: true, Autostart: true,
@@ -308,10 +313,12 @@ func TestEarlierCustomFileLoads(t *testing.T) {
 
 // defaultSettingsJSON is the JSON the frontend gets for [DefaultSettings]: snake_case keys
 // and enum values, unset options as null.
-const defaultSettingsJSON = `{"version":2,` +
+const defaultSettingsJSON = `{"version":3,` +
 	`"league":{"auto_detect":true,"league":null},` +
-	`"hotkeys":{"price_check":{"modifiers":["ctrl"],"key":"KeyD"},` +
-	`"price_check_pinned":{"modifiers":["ctrl","alt"],"key":"KeyD"},` +
+	`"hotkeys":{"item_summary":{"modifiers":["ctrl"],"key":"KeyD"},` +
+	`"price_check":{"modifiers":["ctrl"],"key":"KeyP"},` +
+	`"compare_build":{"modifiers":["ctrl"],"key":"KeyB"},` +
+	`"item_summary_pinned":null,"price_check_pinned":null,"compare_build_pinned":null,"pinned_modifier":"alt",` +
 	`"open_settings":{"modifiers":["ctrl"],"key":"Space"},` +
 	`"open_trade":{"modifiers":[],"key":""},"advanced_copy":true},` +
 	`"trade":{"source":"trade","sellers":"any","widen_pct":10,"enable_all_stats":false,` +
@@ -333,6 +340,9 @@ const defaultSettingsJSON = `{"version":2,` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/tradewith @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/hideout @last","send":true}],"game_log":""},` +
 	`"stash":{"searches":[],"ctrl_scroll_tabs":false},` +
+	`"summary":{"sections":["compare_build","price_check"]},` +
+	`"pob":{"enabled":false,"port":7315,"classes":["weapon","shield","buckler","focus","quiver",` +
+	`"helmet","body_armour","gloves","boots","amulet","ring","belt","jewel"],"both_slots":true},` +
 	`"ui":{"language":"en","theme":"system","palette":"ember","start_minimised":true,"check_updates":true,` +
 	`"onboarding_done":false,"autostart":false},` +
 	`"platform":{"backend_override":null}}`
@@ -439,7 +449,7 @@ func TestMigrateV0FullFixture(t *testing.T) {
 	doc, err := migrated(fixture(t, "v0_full.toml"))
 	require.NoError(t, err)
 	expected := table(t, `
-		version = 2
+		version = 3
 		[league]
 		auto_detect = false
 		league = "Rise of the Abyssal"
@@ -488,17 +498,17 @@ func TestMigrateEmptyDocumentGetsCurrentVersion(t *testing.T) {
 }
 
 func TestMigrateCurrentVersionIsIdentity(t *testing.T) {
-	text := "version = 2\n[ui]\nlanguage = \"de\"\n"
+	text := "version = 3\n[ui]\nlanguage = \"de\"\n"
 	doc, err := migrated(text)
 	require.NoError(t, err)
 	assert.Equal(t, table(t, text), doc)
 }
 
 func TestMigrateRejectsNewerVersion(t *testing.T) {
-	_, err := migrated("version = 3")
+	_, err := migrated("version = 4")
 	tooNew, ok := errors.AsType[*TooNewError](err)
 	require.True(t, ok, "%v", err)
-	assert.Equal(t, uint32(3), tooNew.Found)
+	assert.Equal(t, uint32(4), tooNew.Found)
 	assert.ErrorContains(t, err, "newer")
 }
 
@@ -560,47 +570,47 @@ func TestMigrateV0Steps(t *testing.T) {
 		{
 			"MigratesLeagueString",
 			`league = "Standard"`,
-			"version = 2\n[league]\nauto_detect = false\nleague = \"Standard\"\n",
+			"version = 3\n[league]\nauto_detect = false\nleague = \"Standard\"\n",
 		},
 		{
 			"BlankLeagueAutoDetects",
 			`league = "  "`,
-			"version = 2\n[league]\nauto_detect = true\n",
+			"version = 3\n[league]\nauto_detect = true\n",
 		},
 		{
 			"KeepsSectionedLeague",
 			"[league]\nleague = \"X\"\n",
-			"version = 2\n[league]\nleague = \"X\"\n",
+			"version = 3\n[league]\nleague = \"X\"\n",
 		},
 		{
 			"MigratesHotkey",
 			`hotkey = "ctrl+a"`,
-			"version = 2\n[hotkeys.price_check]\nmodifiers = [\"ctrl\"]\nkey = \"KeyA\"\n",
+			"version = 3\n[hotkeys.price_check]\nmodifiers = [\"ctrl\"]\nkey = \"KeyA\"\n",
 		},
 		{
 			"HotkeyReplacesPriceCheckTable",
 			"hotkey = \"F2\"\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = [\"alt\"]\nkey = \"KeyX\"\nextra = 1\n",
-			"version = 2\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = []\nkey = \"F2\"\n",
+			"version = 3\n[hotkeys]\nadvanced_copy = false\n[hotkeys.price_check]\nmodifiers = []\nkey = \"F2\"\n",
 		},
 		{
 			"MigratesOnlineOnlyTrue",
 			"online_only = true\n[trade]\nwiden_pct = 5.0\n",
-			"version = 2\n[trade]\nwiden_pct = 5.0\nsellers = \"online\"\n",
+			"version = 3\n[trade]\nwiden_pct = 5.0\nsellers = \"online\"\n",
 		},
 		{
 			"MigratesOnlineOnlyFalse",
 			"online_only = false",
-			"version = 2\n[trade]\nsellers = \"any\"\n",
+			"version = 3\n[trade]\nsellers = \"any\"\n",
 		},
 		{
 			"TreatsVersionZeroAsV0",
 			"version = 0\nleague = \"A\"",
-			"version = 2\n[league]\nauto_detect = false\nleague = \"A\"\n",
+			"version = 3\n[league]\nauto_detect = false\nleague = \"A\"\n",
 		},
 		{
 			"V1KeepsLegacyLookingKeys",
 			"version = 1\nhotkey = \"F2\"",
-			"version = 2\nhotkey = \"F2\"\n",
+			"version = 3\nhotkey = \"F2\"\n",
 		},
 	}
 
@@ -650,11 +660,25 @@ func TestValidateHotkeysDistinctIgnoringModifierOrder(t *testing.T) {
 	s := DefaultSettings()
 	s.Hotkeys.OpenSettings = chord("KeyD", platform.Alt, platform.Ctrl)
 	inv := requireInvalid(t, Validate(&s), "hotkeys.open_settings")
-	assert.Equal(t, "`Alt+Ctrl+D` is already bound to hotkeys.price_check_pinned", inv.Reason)
+	assert.Equal(t, "`Alt+Ctrl+D` is already bound to hotkeys.item_summary_pinned", inv.Reason)
 
 	s = DefaultSettings()
-	s.Hotkeys.PriceCheckPinned = cloneChord(s.Hotkeys.PriceCheck)
+	s.Hotkeys.PriceCheckPinned = cloneOptionalChord(&s.Hotkeys.PriceCheck)
 	requireInvalid(t, Validate(&s), "hotkeys.price_check_pinned")
+}
+
+func TestCompareHotkeyOnlyClashesWhileInUse(t *testing.T) {
+	s := DefaultSettings()
+	s.Hotkeys.PriceCheck = cloneChord(s.Hotkeys.CompareBuild)
+	require.NoError(t, Validate(&s))
+	s.Pob.Enabled = true
+	requireInvalid(t, Validate(&s), "hotkeys.compare_build")
+
+	s = DefaultSettings()
+	s.Hotkeys.PriceCheck = chord("KeyB", platform.Ctrl, platform.Alt)
+	require.NoError(t, Validate(&s))
+	s.Pob.Enabled = true
+	requireInvalid(t, Validate(&s), "hotkeys.compare_build_pinned")
 }
 
 func TestValidateChordNeedsNonModifierKey(t *testing.T) {
@@ -861,17 +885,17 @@ func TestMigrateV1AutoResults(t *testing.T) {
 		{
 			"AutoBecomesBelowWithRightOverflow",
 			"version = 1\n[overlay]\nresults = \"auto\"\n",
-			"version = 2\n[overlay]\nresults = \"below\"\nresults_overflow = \"right\"\n",
+			"version = 3\n[overlay]\nresults = \"below\"\nresults_overflow = \"right\"\n",
 		},
 		{
 			"OtherPlacementsAreKept",
 			"version = 1\n[overlay]\nresults = \"left\"\n",
-			"version = 2\n[overlay]\nresults = \"left\"\n",
+			"version = 3\n[overlay]\nresults = \"left\"\n",
 		},
 		{
 			"NoOverlaySection",
 			"version = 1\n",
-			"version = 2\n",
+			"version = 3\n",
 		},
 	}
 
@@ -882,4 +906,87 @@ func TestMigrateV1AutoResults(t *testing.T) {
 			assert.Equal(t, table(t, tc.expected), got)
 		})
 	}
+}
+
+func TestPobValidation(t *testing.T) {
+	for doc, field := range map[string]string{
+		"[pob]\nport = 80\n":                      "pob.port",
+		"[pob]\nclasses = [\"ring\", \"ring\"]\n": "pob.classes",
+		"[pob]\nclasses = [\"waystone\"]\n":       "pob.classes",
+	} {
+		s := mustFromTOML(t, doc)
+		require.ErrorContains(t, Validate(&s), field)
+	}
+	s := mustFromTOML(t, "[pob]\nclasses = []\n")
+	require.NoError(t, Validate(&s))
+	assert.Empty(t, s.Pob.Classes)
+}
+
+func TestSummarySectionsAreValidated(t *testing.T) {
+	s := DefaultSettings()
+	s.Summary.Sections = []SummarySection{SectionPriceCheck}
+	require.NoError(t, Validate(&s))
+	for _, bad := range [][]SummarySection{nil, {SectionPriceCheck, SectionPriceCheck}} {
+		s.Summary.Sections = bad
+		requireInvalid(t, Validate(&s), "summary.sections")
+	}
+	_, err := fromTOML("[summary]\nsections = [\"crafting\"]\n")
+	require.ErrorContains(t, err, "sections")
+}
+
+func TestPinnedChord(t *testing.T) {
+	ctrlD := chord("KeyD", platform.Ctrl)
+	testCases := []struct {
+		name     string
+		mod      PinnedModifier
+		own      *platform.Chord
+		hotkey   platform.Chord
+		expected platform.Chord
+	}{
+		{"Alt", PinnedAlt, nil, ctrlD, chord("KeyD", platform.Ctrl, platform.Alt)},
+		{"Shift", PinnedShift, nil, ctrlD, chord("KeyD", platform.Ctrl, platform.Shift)},
+		{"Off", PinnedOff, nil, ctrlD, platform.UnboundChord()},
+		{"HotkeyUnbound", PinnedAlt, nil, platform.UnboundChord(), platform.UnboundChord()},
+		{"HotkeyHasTheModifier", PinnedAlt, nil, chord("KeyD", platform.Alt), platform.UnboundChord()},
+		{"NotAltF4", PinnedAlt, nil, chord("F4"), platform.UnboundChord()},
+		{"CtrlAltF4", PinnedAlt, nil, chord("F4", platform.Ctrl), chord("F4", platform.Ctrl, platform.Alt)},
+		{"Own", PinnedAlt, new(chord("F6")), ctrlD, chord("F6")},
+		{"OwnWhileOff", PinnedOff, new(chord("F6")), ctrlD, chord("F6")},
+		{"None", PinnedAlt, new(platform.UnboundChord()), ctrlD, platform.UnboundChord()},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := HotkeySettings{PinnedModifier: tc.mod}
+			assert.Equal(t, tc.expected, h.PinnedChord(tc.own, tc.hotkey))
+		})
+	}
+}
+
+func TestOwnPinnedChordFollowsAgain(t *testing.T) {
+	h := HotkeySettings{PinnedModifier: PinnedAlt}
+	ctrlD := chord("KeyD", platform.Ctrl)
+	assert.Nil(t, h.OwnPinnedChord(chord("KeyD", platform.Alt, platform.Ctrl), ctrlD))
+	assert.Equal(t, new(chord("F6")), h.OwnPinnedChord(chord("F6"), ctrlD))
+	h.PinnedModifier = PinnedOff
+	assert.Equal(t, new(platform.UnboundChord()), h.OwnPinnedChord(platform.UnboundChord(), ctrlD))
+}
+
+func TestPinnedChordsRoundtrip(t *testing.T) {
+	for _, own := range []*platform.Chord{nil, new(platform.UnboundChord()), new(chord("F6"))} {
+		s := DefaultSettings()
+		s.Hotkeys.ItemSummaryPinned, s.Hotkeys.PriceCheckPinned, s.Hotkeys.CompareBuildPinned = own, own, own
+		s.Hotkeys.PinnedModifier = PinnedShift
+		assertSettings(t, mustFromTOML(t, toTOML(t, s)), s)
+	}
+	_, err := fromTOML("[hotkeys]\npinned_modifier = \"meta\"\n")
+	require.ErrorContains(t, err, "pinned_modifier")
+}
+
+func TestFollowingPinnedChordsAreCheckedForClashes(t *testing.T) {
+	s := DefaultSettings()
+	s.Hotkeys.OpenTrade = chord("KeyP", platform.Alt, platform.Ctrl)
+	requireInvalid(t, Validate(&s), "hotkeys.open_trade")
+	s.Hotkeys.PinnedModifier = PinnedShift
+	require.NoError(t, Validate(&s))
 }

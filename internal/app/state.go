@@ -22,9 +22,10 @@ import (
 const maxErrors = 50
 
 type copiedItem struct {
-	item    core.ParsedItem
-	filters core.FilterSet
-	text    string // the item text exactly as the game copied it
+	item     core.ParsedItem
+	filters  core.FilterSet
+	text     string                  // the item text exactly as the game copied it
+	sections []config.SummarySection // what the overlay shows for it
 }
 
 // cursorX, cursorY and card are physical px.
@@ -101,6 +102,7 @@ type State struct {
 	resizingCard    atomic.Bool // the user is resizing the card by its grip
 	showSeq         atomic.Uint64
 	followFocus     atomic.Bool // hotkeys are grabbed only while the game has focus
+	pobDetected     atomic.Bool // PoB Redux comparing is on and its MCP server is listening
 
 	macroMu sync.Mutex // serialises chat commands and stash searches (they borrow the clipboard)
 	applyMu sync.Mutex // held for a whole settings apply or hotkey (re)registration

@@ -11,6 +11,7 @@ import type {
   PriceSummary_Serialize,
   RangeFilter_Serialize,
   StatFilter_Serialize,
+  SummarySection,
 } from "@src/bindings";
 
 export type Phase = "idle" | "loading" | "ready" | "error";
@@ -25,6 +26,8 @@ export type OverlayStore = {
   /** Epoch ms after which a rate-limited query may be retried. */
   retryAt: number | null;
   phase: Phase;
+  /** What the panel shows for the item, in order. */
+  sections: SummarySection[];
   pinned: boolean;
   visible: boolean;
   itemCopied: (payload: ItemCopied_Serialize) => void;
@@ -47,7 +50,7 @@ export type OverlayStore = {
 
 const initial: Pick<
   OverlayStore,
-  "item" | "filters" | "summary" | "error" | "retryAt" | "phase" | "pinned" | "visible"
+  "item" | "filters" | "summary" | "error" | "retryAt" | "phase" | "sections" | "pinned" | "visible"
 > = {
   item: null,
   filters: null,
@@ -55,6 +58,7 @@ const initial: Pick<
   error: null,
   retryAt: null,
   phase: "idle",
+  sections: ["price_check"],
   pinned: false,
   visible: true,
 };
@@ -65,8 +69,8 @@ export const useOverlayStore = create<OverlayStore>()((set) => {
 
   return {
     ...initial,
-    itemCopied: ({ item, filters, pinned }) =>
-      set({ item, filters, pinned, summary: null, error: null, retryAt: null, phase: "idle" }),
+    itemCopied: ({ item, filters, pinned, sections }) =>
+      set({ item, filters, pinned, sections, summary: null, error: null, retryAt: null, phase: "idle" }),
     updateStat: (index, patch) =>
       patchFilters((f) => ({ ...f, stats: f.stats.map((s, i) => (i === index ? { ...s, ...patch } : s)) })),
     updateRange: (key, patch) =>
@@ -80,11 +84,13 @@ export const useOverlayStore = create<OverlayStore>()((set) => {
     queryStarted: () => set({ phase: "loading", error: null }),
     priceReady: (summary) => set({ summary, phase: "ready", error: null, retryAt: null }),
     priceFailed: (error, now = Date.now()) =>
-      set({
+      set((s) => ({
         error,
         phase: "error",
+        // The price check is where the error shows.
+        sections: s.sections.includes("price_check") ? s.sections : ["price_check"],
         retryAt: error.kind === "rate_limited" && error.retry_after_ms ? now + error.retry_after_ms : null,
-      }),
+      })),
     setPinned: (pinned) => set({ pinned }),
     setOverlayState: ({ visible, pinned }) => set({ visible, pinned }),
     reset: () => set(initial),

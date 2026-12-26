@@ -8,7 +8,9 @@ type hotkeyEffectKind int
 // The zero value is not an effect.
 const (
 	effectNone hotkeyEffectKind = iota
+	effectItemSummary
 	effectPriceCheck
+	effectCompareBuild
 	effectHideOverlay
 	effectShowSettings
 	effectHideSettings
@@ -20,7 +22,7 @@ const (
 // hotkeyEffect is what a global hotkey press does.
 type hotkeyEffect struct {
 	kind   hotkeyEffectKind
-	pinned bool  // effectPriceCheck
+	pinned bool  // effectItemSummary, effectPriceCheck, effectCompareBuild
 	index  uint8 // effectRunChat, effectRunStash
 }
 
@@ -28,11 +30,21 @@ func hotkeyEffectFor(action platform.HotkeyAction, overlayOpen, settingsOpen boo
 	// Every hotkey toggles: pressing it while its window is open closes it (like Esc), otherwise
 	// it opens it.
 	switch action.Kind {
+	case platform.ItemSummary, platform.ItemSummaryPinned:
+		if overlayOpen {
+			return hotkeyEffect{kind: effectHideOverlay}
+		}
+		return hotkeyEffect{kind: effectItemSummary, pinned: action.Kind == platform.ItemSummaryPinned}
 	case platform.PriceCheck, platform.PriceCheckPinned:
 		if overlayOpen {
 			return hotkeyEffect{kind: effectHideOverlay}
 		}
 		return hotkeyEffect{kind: effectPriceCheck, pinned: action.Kind == platform.PriceCheckPinned}
+	case platform.CompareBuild, platform.CompareBuildPinned:
+		if overlayOpen {
+			return hotkeyEffect{kind: effectHideOverlay}
+		}
+		return hotkeyEffect{kind: effectCompareBuild, pinned: action.Kind == platform.CompareBuildPinned}
 	case platform.OpenSettings:
 		if settingsOpen {
 			return hotkeyEffect{kind: effectHideSettings}

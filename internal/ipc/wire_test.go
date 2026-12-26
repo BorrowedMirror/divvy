@@ -75,7 +75,7 @@ func TestPayloadsZeroValues(t *testing.T) {
 		{
 			"ItemCopied",
 			ItemCopied{},
-			`{"item":` + zeroItem + `,"filters":` + zeroFilters + `,"pinned":false}`,
+			`{"item":` + zeroItem + `,"filters":` + zeroFilters + `,"pinned":false,"sections":[]}`,
 		},
 		{
 			"NilItemCopiedPointer",
@@ -131,7 +131,7 @@ func TestPayloadsPopulated(t *testing.T) {
 		"Item Level: 75\n--------\n+52 to maximum Life\n+12% to <Fire> & Resistance")
 	require.NoError(t, err)
 	filters := core.BuildFilters(item, &core.QueryOptions{League: "Standard", Status: core.StatusOnline, WidenPct: 10})
-	got := wailsJSON(t, ItemCopied{Item: *item, Filters: filters, Pinned: true})
+	got := wailsJSON(t, ItemCopied{Item: *item, Filters: filters, Pinned: true, Sections: config.DefaultSettings().Summary.Sections})
 	assert.JSONEq(t, `{"item":{"class":{"type":"ring"},"category":"equipment","rarity":"rare","name":"Gale Loop",`+
 		`"base_type":"Sapphire Ring","item_level":75,"quality":null,"stack_size":null,"gem_level":null,`+
 		`"waystone_tier":null,"area_level":null,"sockets":0,`+
@@ -148,7 +148,7 @@ func TestPayloadsPopulated(t *testing.T) {
 		`"text":"+52 total maximum Life","enabled":true,"min":46,"max":null,"item_values":[52],"tiers":[]}],`+
 		`"misc":{"item_level":{"enabled":false,"min":75,"max":null},"quality":`+zeroRange+`,"gem_level":`+zeroRange+
 		`,"waystone_tier":`+zeroRange+`,"sockets":`+zeroRange+`,"corrupted":null,"identified":null},`+
-		`"widen_pct":10,"route":"search","unique_candidates":[]},"pinned":true}`, got)
+		`"widen_pct":10,"route":"search","unique_candidates":[]},"pinned":true,"sections":["compare_build","price_check"]}`, got)
 
 	summary := core.Summarise(core.SourceTrade, 2, []core.Listing{
 		{ID: "a", Price: core.Price{Amount: 1.5, Currency: "divine"}, Seller: new("seller#1"), Online: true},

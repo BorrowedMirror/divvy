@@ -19,7 +19,7 @@ func TestTrayEveryLocaleResolvesNonEmptyLabels(t *testing.T) {
 		_, err := fs.Stat(web.Locales(), code+"/translation.json")
 		require.NoError(t, err, code)
 		l := LoadTrayLabels(code)
-		for _, s := range []string{l.PriceCheck, l.Settings, l.Diagnostics, l.Quit, l.Tooltip} {
+		for _, s := range []string{l.ItemSummary, l.Settings, l.Diagnostics, l.Quit, l.Tooltip} {
 			assert.NotEmpty(t, strings.TrimSpace(s), "%s: empty tray label", code)
 		}
 	}
@@ -49,7 +49,7 @@ func TestTrayFallsBackKeyByKey(t *testing.T) {
 	assert.Equal(t, "Quit", l.Quit, "an empty string falls back")
 	assert.Equal(t, "Diag", l.Diagnostics)
 	assert.Equal(t, "divvy", l.Tooltip, "missing everywhere: built-in English")
-	assert.Equal(t, "Price check (pinned)", resolveTrayLabels(nil, nil).PriceCheck)
+	assert.Equal(t, "Item summary (pinned)", resolveTrayLabels(nil, nil).ItemSummary)
 }
 
 func TestTrayBaseLanguageAndCaseInsensitiveMatch(t *testing.T) {

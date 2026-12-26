@@ -245,8 +245,12 @@ func TestRebindHotkeyChangesOneHotkey(t *testing.T) {
 			key    string
 			got    func(s *config.Settings) platform.Chord
 		}{
+			{platform.Action(platform.ItemSummary), "F8", func(s *config.Settings) platform.Chord { return s.Hotkeys.ItemSummary }},
+			{platform.Action(platform.ItemSummaryPinned), "F9", func(s *config.Settings) platform.Chord { return *s.Hotkeys.ItemSummaryPinned }},
 			{platform.Action(platform.PriceCheck), "F1", func(s *config.Settings) platform.Chord { return s.Hotkeys.PriceCheck }},
-			{platform.Action(platform.PriceCheckPinned), "F2", func(s *config.Settings) platform.Chord { return s.Hotkeys.PriceCheckPinned }},
+			{platform.Action(platform.PriceCheckPinned), "F2", func(s *config.Settings) platform.Chord { return *s.Hotkeys.PriceCheckPinned }},
+			{platform.Action(platform.CompareBuild), "F7", func(s *config.Settings) platform.Chord { return s.Hotkeys.CompareBuild }},
+			{platform.Action(platform.CompareBuildPinned), "F10", func(s *config.Settings) platform.Chord { return *s.Hotkeys.CompareBuildPinned }},
 			{platform.Action(platform.OpenSettings), "F3", func(s *config.Settings) platform.Chord { return s.Hotkeys.OpenSettings }},
 			{platform.Action(platform.OpenTrade), "F4", func(s *config.Settings) platform.Chord { return s.Hotkeys.OpenTrade }},
 			{platform.ChatAction(0), "F5", func(s *config.Settings) platform.Chord { return s.Chat.Commands[0].Chord }},
@@ -382,4 +386,13 @@ func TestDataVersionPrefersTheGameVersion(t *testing.T) {
 			assert.Equal(t, tc.expected, *v)
 		})
 	}
+}
+
+func TestRecordingTheSharedPinnedChordFollowsItAgain(t *testing.T) {
+	a, _, _ := newTestApp(t, platformtest.Options{})
+	pinned := platform.Action(platform.ItemSummaryPinned)
+	require.NoError(t, a.rebindHotkey(pinned, platform.NewChord("F6")))
+	require.NotNil(t, a.st.Settings().Hotkeys.ItemSummaryPinned)
+	require.NoError(t, a.rebindHotkey(pinned, platform.NewChord("KeyD", platform.Ctrl, platform.Alt)))
+	assert.Nil(t, a.st.Settings().Hotkeys.ItemSummaryPinned)
 }

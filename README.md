@@ -4,7 +4,7 @@
 
 <h1 align="center">Divvy</h1>
 
-<p align="center">An open-source price-check overlay for <b>Path of Exile 2</b>. Go + <a href="https://v3.wails.io">Wails</a> + React.</p>
+<p align="center">An open-source item overlay for <b>Path of Exile 2</b>: check prices, compare gear with your build, and more. Go + <a href="https://v3.wails.io">Wails</a> + React.</p>
 
 <p align="center">
   <a href="https://github.com/BorrowedMirror/divvy/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fimg.shields.io%2Fgithub%2Factions%2Fworkflow%2Fstatus%2FBorrowedMirror%2Fdivvy%2Fci.yml.json%3Fbranch%3Dmaster%26cacheSeconds%3D300&query=%24.message&label=build&logo=githubactions&logoColor=%232088ff&mode=dark&size=sm&variant=outline"><img alt="Build" src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fimg.shields.io%2Fgithub%2Factions%2Fworkflow%2Fstatus%2FBorrowedMirror%2Fdivvy%2Fci.yml.json%3Fbranch%3Dmaster%26cacheSeconds%3D300&query=%24.message&label=build&logo=githubactions&logoColor=%232088ff&mode=light&size=sm&variant=outline"></picture></a>
@@ -29,8 +29,9 @@
 ---
 
 Hover an item in game, press **Ctrl+D**, and Divvy copies the item text, parses it, queries the official trade API and
-shows a price panel beside your cursor. **Ctrl+Alt+D** opens a pinned panel that does not auto-hide; **Ctrl+Space**
-opens the settings. All three can be rebound.
+shows a summary beside your cursor: its prices and, with PoB Redux, what it would change in your build. **Ctrl+P** shows
+only the price check and **Ctrl+B** only the build comparison. Add **Alt** to any of them for a pinned panel that does not
+auto-hide. **Ctrl+Space** opens the settings, where every hotkey can be rebound and the summary arranged.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -40,13 +41,13 @@ opens the settings. All three can be rebound.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/price-check.png" width="420" alt="The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then the item's stats and properties as editable trade filters">
+  <img src="docs/images/item-summary.png" width="420" alt="The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters">
 </p>
-<p align="center"><sub>A price check: the prices and the cheapest listings, with the item's stats below as editable trade filters.</sub></p>
+<p align="center"><sub>The item summary: what the item would change in your build, then its prices, with its stats as editable trade filters.</sub></p>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/readme-hotkeys.png" alt="The Hotkeys tab of the settings window: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space and open on trade site, each rebindable"></td>
+    <td width="50%" valign="top"><img src="docs/images/readme-hotkeys.png" alt="The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td>
     <td width="50%" valign="top"><img src="docs/images/readme-update.png" alt="The update banner above the settings: Divvy 0.2.0 is available, with Later and Install and restart"></td>
   </tr>
   <tr>
@@ -54,12 +55,20 @@ opens the settings. All three can be rebound.
     <td align="center"><sub>Signed updates, installed only when you choose.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/readme-trade.png" alt="The Trade tab of the settings window: price source, league detection, default sellers, stat range widening, listings to fetch and currency comparison"></td>
-    <td width="50%" valign="top"><img src="docs/images/readme-overlay.png" alt="The Overlay tab of the settings window: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td>
+    <td width="50%" valign="top"><img src="docs/images/readme-item-summary.png" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td>
+    <td width="50%" valign="top"><img src="docs/images/readme-path-of-building.png" alt="The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Price source, league, sellers and filters.</sub></td>
-    <td align="center"><sub>Where the panel goes and what it shows.</sub></td>
+    <td align="center"><sub>The summary shows what you choose, in your order.</sub></td>
+    <td align="center"><sub>Compares items with the build open in PoB Redux.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/readme-price-check.png" alt="The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td>
+    <td width="50%" valign="top"><img src="docs/images/readme-overlay.png" alt="The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Price source, league, sellers and listings.</sub></td>
+    <td align="center"><sub>Where the panel goes and when it hides.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/readme-diagnostics-linux.png" alt="Diagnostics on Linux through XWayland: version, backend, game data, league, settings and log files, and every capability ticked"></td>
@@ -78,6 +87,8 @@ Every other view, including diagnostics and setup on Windows, macOS and Linux, i
 
 - Every PoE2 item class: currency, gems, uniques, rares, magic, waystones, tablets, jewels, flasks and charms.
 - Editable filters: per-stat min/max, global ±% widening, online-only, league; "open on trade".
+- Compare an item with your build in [PoB Redux](https://github.com/pobredux/pob-redux) with **Ctrl+B**, when it is open on
+  the same computer (Settings → Path of Building; turn on the MCP server in PoB Redux). The item summary can show it too.
 - Price sources: official trade2 API (default), poe.ninja, poe2scout.
 - Header-driven rate limiting that respects GGG's `X-Rate-Limit-*` and `Retry-After` headers.
 - Settings window, tray icon, hotkey rebinding, league auto-detect, diagnostics page.
@@ -150,8 +161,8 @@ presses that hotkey in the running Divvy and exits.
 
 | Hotkey | Command |
 | --- | --- |
-| Price check | `divvy --trigger` |
-| Pinned price check | `divvy --trigger --pinned` |
+| Item summary | `divvy --trigger` |
+| Pinned item summary | `divvy --trigger --pinned` |
 | Settings | `divvy --settings` |
 
 Packages (the AUR's `divvy`, `divvy-bin` or `divvy-git`) and the tar.gz put `divvy` on `PATH`. For the AppImage, give

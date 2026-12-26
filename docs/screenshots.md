@@ -5,9 +5,28 @@ the test fixtures). Text is in Geist and Geist Mono, which Divvy bundles, so the
 Thai and CJK text falls back to the system's own UI font.
 
 Retake them all after a web change with `make screenshots` (it needs Chromium), or only some with
-`make screenshots NAMES="price-check settings-trade"`. `web/scripts/screenshots.mjs` lists them; it also makes the
+`make screenshots NAMES="price-check settings-price-check"`. `web/scripts/screenshots.mjs` lists them; it also makes the
 README's `readme-*.png`, the same views framed in pairs of one height so its table cells match. Each view is shown
 in Ember dark, the default, with every palette in dark and light under it.
+
+## Item summary
+
+<img src="images/item-summary.png" width="420" alt="The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/item-summary.png" alt="Ember dark: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td><td width="50%" valign="top"><img src="images/item-summary-ember-light.png" alt="Ember light: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/item-summary-graphite-dark.png" alt="Graphite dark: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td><td width="50%" valign="top"><img src="images/item-summary-graphite-light.png" alt="Graphite light: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/item-summary-abyss-dark.png" alt="Abyss dark: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td><td width="50%" valign="top"><img src="images/item-summary-abyss-light.png" alt="Abyss light: The item summary for a rare helmet: a sidegrade for the open build, with the stats it would change and the requirements it would leave unmet, then its prices, cheapest listings and editable trade filters"></td></tr>
+</table>
+
+</details>
 
 ## Price check
 
@@ -24,6 +43,25 @@ in Ember dark, the default, with every palette in dark and light under it.
 <tr><td width="50%" valign="top"><img src="images/price-check-graphite-dark.png" alt="Graphite dark: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td><td width="50%" valign="top"><img src="images/price-check-graphite-light.png" alt="Graphite light: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
 <tr><td width="50%" valign="top"><img src="images/price-check-abyss-dark.png" alt="Abyss dark: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td><td width="50%" valign="top"><img src="images/price-check-abyss-light.png" alt="Abyss light: The price check panel for a rare helmet: the minimum, median and maximum prices and the cheapest listings, then its stats and properties as editable trade filters"></td></tr>
+</table>
+
+</details>
+
+## Build comparison
+
+<img src="images/compare-build.png" width="420" alt="The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/compare-build.png" alt="Ember dark: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td><td width="50%" valign="top"><img src="images/compare-build-ember-light.png" alt="Ember light: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/compare-build-graphite-dark.png" alt="Graphite dark: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td><td width="50%" valign="top"><img src="images/compare-build-graphite-light.png" alt="Graphite light: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/compare-build-abyss-dark.png" alt="Abyss dark: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td><td width="50%" valign="top"><img src="images/compare-build-abyss-light.png" alt="Abyss light: The build comparison for a rare helmet: a sidegrade for the open build, with the stats it would change, the requirements it would leave unmet, and a link to equip it in PoB"></td></tr>
 </table>
 
 </details>
@@ -51,7 +89,7 @@ in Ember dark, the default, with every palette in dark and light under it.
 
 ### Hotkeys
 
-<img src="images/settings-hotkeys.png" width="896" alt="The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy">
+<img src="images/settings-hotkeys.png" width="896" alt="The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy">
 
 <details>
 <summary>Every palette, dark and light</summary>
@@ -59,18 +97,18 @@ in Ember dark, the default, with every palette in dark and light under it.
 <table>
 <tr><th>Dark</th><th>Light</th></tr>
 <tr><th colspan="2">Ember</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-hotkeys.png" alt="Ember dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-ember-light.png" alt="Ember light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys.png" alt="Ember dark: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-ember-light.png" alt="Ember light: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
 <tr><th colspan="2">Graphite</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-dark.png" alt="Graphite dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-light.png" alt="Graphite light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-dark.png" alt="Graphite dark: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-graphite-light.png" alt="Graphite light: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-dark.png" alt="Abyss dark: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-light.png" alt="Abyss light: The Hotkeys tab: price check Ctrl+D, pinned price check Ctrl+Alt+D, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-dark.png" alt="Abyss dark: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td><td width="50%" valign="top"><img src="images/settings-hotkeys-abyss-light.png" alt="Abyss light: The Hotkeys tab: item summary Ctrl+D, price check Ctrl+P and compare with build Ctrl+B, each with its pinned key, the key to hold for a pinned panel, open settings Ctrl+Space, open on trade site, and advanced item copy"></td></tr>
 </table>
 
 </details>
 
-### In game
+### Item summary
 
-<img src="images/settings-in-game.png" width="896" alt="The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel">
+<img src="images/settings-item-summary.png" width="896" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build">
 
 <details>
 <summary>Every palette, dark and light</summary>
@@ -78,18 +116,18 @@ in Ember dark, the default, with every palette in dark and light under it.
 <table>
 <tr><th>Dark</th><th>Light</th></tr>
 <tr><th colspan="2">Ember</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-in-game.png" alt="Ember dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-ember-light.png" alt="Ember light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary.png" alt="Ember dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-ember-light.png" alt="Ember light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
 <tr><th colspan="2">Graphite</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-in-game-graphite-dark.png" alt="Graphite dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-graphite-light.png" alt="Graphite light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-dark.png" alt="Graphite dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-light.png" alt="Graphite light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-in-game-abyss-dark.png" alt="Abyss dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-abyss-light.png" alt="Abyss light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-dark.png" alt="Abyss dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-light.png" alt="Abyss light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
 </table>
 
 </details>
 
-### Trade
+### Price check
 
-<img src="images/settings-trade.png" width="896" alt="The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail">
+<img src="images/settings-price-check.png" width="896" alt="The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go">
 
 <details>
 <summary>Every palette, dark and light</summary>
@@ -97,18 +135,18 @@ in Ember dark, the default, with every palette in dark and light under it.
 <table>
 <tr><th>Dark</th><th>Light</th></tr>
 <tr><th colspan="2">Ember</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-trade.png" alt="Ember dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-ember-light.png" alt="Ember light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-price-check.png" alt="Ember dark: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td><td width="50%" valign="top"><img src="images/settings-price-check-ember-light.png" alt="Ember light: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td></tr>
 <tr><th colspan="2">Graphite</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-trade-graphite-dark.png" alt="Graphite dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-graphite-light.png" alt="Graphite light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-price-check-graphite-dark.png" alt="Graphite dark: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td><td width="50%" valign="top"><img src="images/settings-price-check-graphite-light.png" alt="Graphite light: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-trade-abyss-dark.png" alt="Abyss dark: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td><td width="50%" valign="top"><img src="images/settings-trade-abyss-light.png" alt="Abyss light: The Trade tab: price source, league detection, default sellers, stat range widening, listings to fetch, remembered stat choices, currency comparison and a contact e-mail"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-price-check-abyss-dark.png" alt="Abyss dark: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td><td width="50%" valign="top"><img src="images/settings-price-check-abyss-light.png" alt="Abyss light: The Price check tab: price source, league detection, default sellers, a contact e-mail, stat range widening, listings to fetch, remembered stat choices, currency comparison, and where prices and listings go"></td></tr>
 </table>
 
 </details>
 
-### Overlay
+### Path of Building
 
-<img src="images/settings-overlay.png" width="896" alt="The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns">
+<img src="images/settings-path-of-building.png" width="896" alt="The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full">
 
 <details>
 <summary>Every palette, dark and light</summary>
@@ -116,11 +154,11 @@ in Ember dark, the default, with every palette in dark and light under it.
 <table>
 <tr><th>Dark</th><th>Light</th></tr>
 <tr><th colspan="2">Ember</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-overlay.png" alt="Ember dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-ember-light.png" alt="Ember light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-path-of-building.png" alt="Ember dark: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td><td width="50%" valign="top"><img src="images/settings-path-of-building-ember-light.png" alt="Ember light: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td></tr>
 <tr><th colspan="2">Graphite</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-overlay-graphite-dark.png" alt="Graphite dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-graphite-light.png" alt="Graphite light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-path-of-building-graphite-dark.png" alt="Graphite dark: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td><td width="50%" valign="top"><img src="images/settings-path-of-building-graphite-light.png" alt="Graphite light: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-overlay-abyss-dark.png" alt="Abyss dark: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td><td width="50%" valign="top"><img src="images/settings-overlay-abyss-light.png" alt="Abyss light: The Overlay tab: auto-hide delay, opacity, position, panel size, backdrop, item links, where prices and listings go, and listing columns"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-path-of-building-abyss-dark.png" alt="Abyss dark: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td><td width="50%" valign="top"><img src="images/settings-path-of-building-abyss-light.png" alt="Abyss light: The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td></tr>
 </table>
 
 </details>
@@ -140,6 +178,44 @@ in Ember dark, the default, with every palette in dark and light under it.
 <tr><td width="50%" valign="top"><img src="images/settings-waystones-graphite-dark.png" alt="Graphite dark: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td><td width="50%" valign="top"><img src="images/settings-waystones-graphite-light.png" alt="Graphite light: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
 <tr><td width="50%" valign="top"><img src="images/settings-waystones-abyss-dark.png" alt="Abyss dark: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td><td width="50%" valign="top"><img src="images/settings-waystones-abyss-light.png" alt="Abyss light: The Waystones tab: waystone mods grouped into player penalties, monsters and area rewards, each flagged danger, warn, good or ignore"></td></tr>
+</table>
+
+</details>
+
+### Overlay
+
+<img src="images/settings-overlay.png" width="896" alt="The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay.png" alt="Ember dark: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td><td width="50%" valign="top"><img src="images/settings-overlay-ember-light.png" alt="Ember light: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay-graphite-dark.png" alt="Graphite dark: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td><td width="50%" valign="top"><img src="images/settings-overlay-graphite-light.png" alt="Graphite light: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-overlay-abyss-dark.png" alt="Abyss dark: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td><td width="50%" valign="top"><img src="images/settings-overlay-abyss-light.png" alt="Abyss light: The Overlay tab: position, panel size and width, opacity, backdrop, auto-hide delay, the notice when Divvy finds the game, and item links"></td></tr>
+</table>
+
+</details>
+
+### In game
+
+<img src="images/settings-in-game.png" width="896" alt="The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel">
+
+<details>
+<summary>Every palette, dark and light</summary>
+
+<table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><th colspan="2">Ember</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game.png" alt="Ember dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-ember-light.png" alt="Ember light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><th colspan="2">Graphite</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game-graphite-dark.png" alt="Graphite dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-graphite-light.png" alt="Graphite light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
+<tr><th colspan="2">Abyss</th></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-in-game-abyss-dark.png" alt="Abyss dark: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td><td width="50%" valign="top"><img src="images/settings-in-game-abyss-light.png" alt="Abyss light: The In game tab: chat command hotkeys such as /hideout on F5, the game log file, stash searches and switching stash tabs with Ctrl and the mouse wheel"></td></tr>
 </table>
 
 </details>

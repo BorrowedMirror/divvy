@@ -49,6 +49,9 @@ coverage:
       gamelog:
         flags: [gamelog]
         target: 96%
+      pob:
+        flags: [pob]
+        target: 96%
       bindgen:
         flags: [bindgen]
         target: 97%
@@ -84,6 +87,8 @@ flag_management:
       paths: [internal/shell/]
     - name: gamelog
       paths: [internal/gamelog/]
+    - name: pob
+      paths: [internal/pob/]
     - name: autostart
       paths: [internal/autostart/]
     - name: bindgen

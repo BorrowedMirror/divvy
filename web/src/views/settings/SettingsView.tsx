@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Slider } from "@base-ui/react/slider";
 import { Tabs } from "@base-ui/react/tabs";
 import { Toast } from "@base-ui/react/toast";
@@ -9,54 +10,85 @@ import { useTranslation } from "react-i18next";
 
 import { BrandMark } from "@components/BrandMark";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   ChatIcon,
   DiamondIcon,
   KeyboardIcon,
   LayersIcon,
+  ListIcon,
   MonitorIcon,
   PulseIcon,
+  ScaleIcon,
   SlidersIcon,
   TradeIcon,
 } from "@components/icons";
-import { Button, CheckboxField, ChipToggle, NumberInput, Segmented, SelectField, SwitchField } from "@components/ui";
-import { keys, useDiagnostics, useLeagues, useSaveSettings, useSettingsQuery } from "@hooks/queries";
+import {
+  Button,
+  CheckboxField,
+  ChipToggle,
+  IconButton,
+  NumberInput,
+  Segmented,
+  SelectField,
+  SwitchField,
+} from "@components/ui";
+import { keys, useDiagnostics, useLeagues, usePobBuilds, useSaveSettings, useSettingsQuery } from "@hooks/queries";
 import { useBackendEvent } from "@hooks/useBackendEvent";
+import { useCommand } from "@hooks/useCommand";
 import { LANGUAGES } from "@i18n/index";
-import { formatChord } from "@lib/chord";
+import {
+  MOD_LABEL,
+  type NamedHotkey,
+  followedChord,
+  formatChord,
+  hotkeyChord,
+  isPinned,
+  isUnbound,
+  needsPob,
+  pinnedOf,
+  sameChord,
+} from "@lib/chord";
 import { cx } from "@lib/cx";
 import { toIpcError, unwrap } from "@lib/ipc";
 import { PANEL_MAX_HEIGHT, PANEL_WIDTH } from "@lib/panelSize";
-import { HOTKEY_ACTIONS, type ValidationErrors, validateSettings } from "@lib/validate";
+import { CLASS_GROUPS, COMPARABLE } from "@lib/pob";
+import { HOTKEY_ACTIONS, type ValidationErrors, namedHotkeys, validateSettings } from "@lib/validate";
 import { toggleFlag } from "@lib/waystone";
 import type {
   BackendKind,
+  Builds_Serialize,
   Chord,
   ListingColumn,
   ModFlag,
   OnlineStatus,
   OverlaySide,
   Palette,
+  PinnedModifier,
   PriceSourceKind,
   ResultsLayout,
   ResultsOverflow,
   Settings_Serialize,
+  SummarySection,
   Theme,
 } from "@src/bindings";
 import { commands, events } from "@src/bindings";
 import { changeCount, isDirty, useSettingsStore } from "@stores/settings";
 import { CAPABILITY_KEYS } from "@views/diagnostics/report";
-import { HotkeyRecorder } from "@views/settings/HotkeyRecorder";
+import { HotkeyRecorder, PinnedRecorder } from "@views/settings/HotkeyRecorder";
 
 type Update = (fn: (s: Settings_Serialize) => Settings_Serialize) => void;
 type TabProps = { s: Settings_Serialize; update: Update; errors: ValidationErrors };
 
-const TABS = ["general", "hotkeys", "ingame", "trade", "overlay", "waystones", "platform"] as const;
+const TABS = ["general", "hotkeys", "summary", "trade", "pob", "waystones", "overlay", "ingame", "platform"] as const;
 const TAB_ICONS: Record<(typeof TABS)[number], () => ReactNode> = {
   general: SlidersIcon,
   hotkeys: KeyboardIcon,
+  summary: ListIcon,
   ingame: ChatIcon,
   trade: TradeIcon,
   overlay: LayersIcon,
+  pob: ScaleIcon,
   waystones: DiamondIcon,
   platform: MonitorIcon,
 };
@@ -78,7 +110,13 @@ const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
     "settings.startMinimised",
     "settings.checkUpdates",
   ],
-  hotkeys: [...HOTKEY_ACTIONS.map((a) => `hotkeys.${a}`), "hotkeys.advancedCopy"],
+  hotkeys: [
+    // Listed only while PoB Redux is there.
+    ...HOTKEY_ACTIONS.filter((a) => !needsPob(a)).map((a) => `hotkeys.${a}`),
+    "hotkeys.hold",
+    "hotkeys.advancedCopy",
+  ],
+  summary: ["summary.sections", "hotkeys.price_check", "hotkeys.compare_build", "pob.classes"],
   ingame: ["ingame.chat", "ingame.gameLog", "ingame.stash", "ingame.ctrlScroll"],
   trade: [
     "settings.source",
@@ -91,6 +129,11 @@ const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
     "settings.listingCount",
     "settings.rememberFilters",
     "settings.convertPrices",
+    "settings.results",
+    "settings.resultsPlace",
+    "settings.resultsOverflow",
+    "settings.groupBySeller",
+    "settings.listingColumns",
   ],
   overlay: [
     "settings.side",
@@ -102,12 +145,9 @@ const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
     "settings.autoHide",
     "settings.closePinnedOnGameFocus",
     "settings.readyNotice",
-    "settings.results",
-    "settings.resultsOverflow",
-    "settings.groupBySeller",
     "settings.itemLinks",
-    "settings.listingColumns",
   ],
+  pob: ["pob.enable", "pob.port", "pob.build", "pob.bothSlots"],
   waystones: [],
   platform: ["settings.backend"],
 };
@@ -308,6 +348,9 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
           <Tabs.Panel value="hotkeys">
             <HotkeysTab s={draft} update={update} errors={errors} />
           </Tabs.Panel>
+          <Tabs.Panel value="summary">
+            <SummaryTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
           <Tabs.Panel value="ingame">
             <InGameTab s={draft} update={update} errors={errors} />
           </Tabs.Panel>
@@ -316,6 +359,9 @@ export function SettingsView({ onOpenDiagnostics }: { onOpenDiagnostics?: () => 
           </Tabs.Panel>
           <Tabs.Panel value="overlay">
             <OverlayTab s={draft} update={update} errors={errors} />
+          </Tabs.Panel>
+          <Tabs.Panel value="pob">
+            <PobTab s={draft} update={update} errors={errors} />
           </Tabs.Panel>
           <Tabs.Panel value="waystones">
             <WaystonesTab s={draft} update={update} errors={errors} />
@@ -481,21 +527,64 @@ function HotkeysTab({ s, update, errors }: TabProps) {
   const { t } = useTranslation();
   // rebind_hotkey validates, persists and emits settings-changed, so apply it to base too.
   const persisted = useSettingsStore((st) => st.persisted);
+  const { data: builds } = usePobBuilds(s.pob.port, s.pob.enabled && !errors["pob.port"]);
+  const pobDetected =
+    builds?.status === "ok" || (builds?.status === "error" && builds.error.kind !== "pob_unavailable");
+  const rows = namedHotkeys(s).filter(
+    (a) => !isPinned(a) && (!needsPob(a) || pobDetected || [a, pinnedOf(a)].some((x) => errors[`hotkeys.${x}`])),
+  );
+  const base = useSettingsStore((st) => st.base) ?? s;
+  // The other hotkeys' chords; a pinned one that follows this hotkey changes with it.
+  const others = (action: NamedHotkey) => {
+    const pinned = pinnedOf(action);
+    return allChords(s, (a) => a !== action && !(a === pinned && s.hotkeys[pinned] === null));
+  };
+  const bound = (action: NamedHotkey, chord: Chord | null) =>
+    persisted((d) => ({ ...d, hotkeys: { ...d.hotkeys, [action]: chord } }));
+  const row = (action: NamedHotkey) => {
+    const pinned = pinnedOf(action);
+    return (
+      <HotkeyRecorder
+        key={action}
+        className="px-4 py-2.5"
+        action={action}
+        chord={hotkeyChord(s.hotkeys, action)}
+        others={others(action)}
+        error={errors[`hotkeys.${action}`]}
+        onBound={(chord) => bound(action, chord)}
+      >
+        {pinned && (
+          <PinnedRecorder
+            action={pinned}
+            chord={hotkeyChord(s.hotkeys, pinned)}
+            follows={s.hotkeys[pinned] === null}
+            others={others(pinned)}
+            error={errors[`hotkeys.${pinned}`]}
+            // As the backend does, which has the saved modifier.
+            onBound={(chord) => bound(pinned, sameChord(chord, followedChord(base.hotkeys, pinned)) ? null : chord)}
+          />
+        )}
+      </HotkeyRecorder>
+    );
+  };
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted">{t("hotkeys.help")}</p>
       <Group>
-        {HOTKEY_ACTIONS.map((action) => (
-          <HotkeyRecorder
-            key={action}
-            className="px-4 py-3"
-            action={action}
-            chord={s.hotkeys[action]}
-            others={allChords(s).filter((c) => c !== s.hotkeys[action])}
-            error={errors[`hotkeys.${action}`]}
-            onBound={(chord) => persisted((d) => ({ ...d, hotkeys: { ...d.hotkeys, [action]: chord } }))}
+        {rows.filter((a) => pinnedOf(a)).map(row)}
+        <Row label={t("hotkeys.hold")} description={t("hotkeys.holdHelp")} fit>
+          <Segmented<PinnedModifier>
+            label={t("hotkeys.hold")}
+            value={s.hotkeys.pinned_modifier}
+            options={[
+              { value: "off", label: t("hotkeys.holdOff") },
+              { value: "alt", label: MOD_LABEL.alt },
+              { value: "shift", label: MOD_LABEL.shift },
+            ]}
+            onChange={(pinned_modifier) => update((d) => ({ ...d, hotkeys: { ...d.hotkeys, pinned_modifier } }))}
           />
-        ))}
+        </Row>
+        {rows.filter((a) => !pinnedOf(a)).map(row)}
         <SwitchField
           label={t("hotkeys.advancedCopy")}
           description={t("hotkeys.advancedCopyHelp")}
@@ -508,9 +597,11 @@ function HotkeysTab({ s, update, errors }: TabProps) {
 }
 
 /** Every hotkey chord in the settings, for clash checks. */
-function allChords(s: Settings_Serialize): Chord[] {
+function allChords(s: Settings_Serialize, include: (a: NamedHotkey) => boolean = () => true): Chord[] {
   return [
-    ...HOTKEY_ACTIONS.map((a) => s.hotkeys[a]),
+    ...namedHotkeys(s)
+      .filter(include)
+      .map((a) => hotkeyChord(s.hotkeys, a)),
     ...s.chat.commands.map((c) => c.chord),
     ...s.stash.searches.map((c) => c.chord),
   ];
@@ -692,6 +783,9 @@ function TradeTab({ s, update, errors }: TabProps) {
   const setTrade = (patch: Partial<Settings_Serialize["trade"]>) =>
     update((d) => ({ ...d, trade: { ...d.trade, ...patch } }));
 
+  const setOverlay = (patch: Partial<Settings_Serialize["overlay"]>) =>
+    update((d) => ({ ...d, overlay: { ...d.overlay, ...patch } }));
+
   return (
     <div className={groups}>
       <Group title={t("settings.groups.source")}>
@@ -811,6 +905,61 @@ function TradeTab({ s, update, errors }: TabProps) {
           checked={s.trade.convert_prices}
           onChange={(convert_prices) => setTrade({ convert_prices })}
         />
+      </Group>
+      <Group title={t("settings.results")}>
+        <Row label={t("settings.resultsPlace")} fit>
+          <Segmented<ResultsLayout>
+            label={t("settings.resultsPlace")}
+            value={s.overlay.results}
+            options={(["above", "below", "left", "right"] as const).map((v) => ({
+              value: v,
+              label: t(`resultsLayout.${v}`),
+            }))}
+            onChange={(results) => setOverlay({ results })}
+          />
+        </Row>
+        {(s.overlay.results === "above" || s.overlay.results === "below") && (
+          <Row
+            label={t("settings.resultsOverflow")}
+            htmlFor="set-results-overflow"
+            description={t("settings.resultsOverflowHelp")}
+          >
+            <SelectField<ResultsOverflow>
+              id="set-results-overflow"
+              label={t("settings.resultsOverflow")}
+              hideLabel
+              value={s.overlay.results_overflow}
+              options={(["none", "left", "right"] as const).map((v) => ({
+                value: v,
+                label: t(`resultsOverflow.${v}`),
+              }))}
+              onChange={(results_overflow) => setOverlay({ results_overflow })}
+            />
+          </Row>
+        )}
+        <SwitchField
+          label={t("settings.groupBySeller")}
+          checked={s.overlay.group_by_seller}
+          onChange={(group_by_seller) => setOverlay({ group_by_seller })}
+        />
+        <Row label={t("settings.listingColumns")} fit>
+          <fieldset aria-label={t("settings.listingColumns")} className="flex flex-wrap justify-end gap-1.5">
+            {LISTING_COLUMNS.map((c) => (
+              <ChipToggle
+                key={c}
+                label={t(`results.column.${c}`)}
+                pressed={s.overlay.listing_columns.includes(c)}
+                onChange={(on) =>
+                  setOverlay({
+                    listing_columns: on
+                      ? LISTING_COLUMNS.filter((x) => x === c || s.overlay.listing_columns.includes(x))
+                      : s.overlay.listing_columns.filter((x) => x !== c),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+        </Row>
       </Group>
     </div>
   );
@@ -1070,41 +1219,6 @@ function OverlayTab({ s, update, errors }: TabProps) {
         />
       </Group>
       <Group title={t("settings.groups.content")}>
-        <Row label={t("settings.results")} fit>
-          <Segmented<ResultsLayout>
-            label={t("settings.results")}
-            value={s.overlay.results}
-            options={(["above", "below", "left", "right"] as const).map((v) => ({
-              value: v,
-              label: t(`resultsLayout.${v}`),
-            }))}
-            onChange={(results) => setOverlay({ results })}
-          />
-        </Row>
-        {(s.overlay.results === "above" || s.overlay.results === "below") && (
-          <Row
-            label={t("settings.resultsOverflow")}
-            htmlFor="set-results-overflow"
-            description={t("settings.resultsOverflowHelp")}
-          >
-            <SelectField<ResultsOverflow>
-              id="set-results-overflow"
-              label={t("settings.resultsOverflow")}
-              hideLabel
-              value={s.overlay.results_overflow}
-              options={(["none", "left", "right"] as const).map((v) => ({
-                value: v,
-                label: t(`resultsOverflow.${v}`),
-              }))}
-              onChange={(results_overflow) => setOverlay({ results_overflow })}
-            />
-          </Row>
-        )}
-        <SwitchField
-          label={t("settings.groupBySeller")}
-          checked={s.overlay.group_by_seller}
-          onChange={(group_by_seller) => setOverlay({ group_by_seller })}
-        />
         <Row label={t("settings.itemLinks")} fit>
           <fieldset aria-label={t("settings.itemLinks")} className="flex flex-wrap justify-end gap-1.5">
             {(["poe2db", "wiki", "craft_of_exile"] as const).map((site) => (
@@ -1117,26 +1231,206 @@ function OverlayTab({ s, update, errors }: TabProps) {
             ))}
           </fieldset>
         </Row>
-        <Row label={t("settings.listingColumns")} fit>
-          <fieldset aria-label={t("settings.listingColumns")} className="flex flex-wrap justify-end gap-1.5">
-            {LISTING_COLUMNS.map((c) => (
-              <ChipToggle
-                key={c}
-                label={t(`results.column.${c}`)}
-                pressed={s.overlay.listing_columns.includes(c)}
-                onChange={(on) =>
-                  setOverlay({
-                    listing_columns: on
-                      ? LISTING_COLUMNS.filter((x) => x === c || s.overlay.listing_columns.includes(x))
-                      : s.overlay.listing_columns.filter((x) => x !== c),
-                  })
-                }
-              />
-            ))}
-          </fieldset>
-        </Row>
       </Group>
     </div>
+  );
+}
+
+const SUMMARY_SECTIONS: SummarySection[] = ["price_check", "compare_build"];
+
+function SummaryTab({ s, update }: TabProps) {
+  const { t } = useTranslation();
+  const { sections } = s.summary;
+  const setSections = (next: SummarySection[]) => update((d) => ({ ...d, summary: { ...d.summary, sections: next } }));
+  const swap = (i: number, j: number) =>
+    setSections(sections.map((x, k) => (k === i ? sections[j] : k === j ? sections[i] : x) ?? x));
+  const { classes } = s.pob;
+  const setClasses = (next: Settings_Serialize["pob"]["classes"]) =>
+    update((d) => ({ ...d, pob: { ...d.pob, classes: next } }));
+  const hotkey = s.hotkeys.item_summary;
+  const shown = [...sections, ...SUMMARY_SECTIONS.filter((x) => !sections.includes(x))];
+  return (
+    <div className={groups}>
+      <p className="text-xs text-muted">
+        {t("summary.help", { hotkey: isUnbound(hotkey) ? `"${t("hotkeys.item_summary")}"` : formatChord(hotkey) })}
+      </p>
+      <Group title={t("summary.sections")}>
+        {shown.map((section) => {
+          const i = sections.indexOf(section);
+          const label = t(`hotkeys.${section}`);
+          return (
+            <div key={section} className="flex items-center pl-3" data-testid="summary-section">
+              <IconButton
+                label={t("summary.moveUp", { section: label })}
+                disabled={i <= 0}
+                onClick={() => swap(i, i - 1)}
+                className="disabled:opacity-30"
+              >
+                <ArrowUpIcon />
+              </IconButton>
+              <IconButton
+                label={t("summary.moveDown", { section: label })}
+                disabled={i < 0 || i === sections.length - 1}
+                onClick={() => swap(i, i + 1)}
+                className="disabled:opacity-30"
+              >
+                <ArrowDownIcon />
+              </IconButton>
+              <div className="min-w-0 flex-1">
+                <SwitchField
+                  label={label}
+                  description={
+                    section === "compare_build" && !s.pob.enabled
+                      ? t("summary.needsPob", { setting: t("pob.enable"), tab: t("settings.tabs.pob") })
+                      : t(`summary.about.${section}`)
+                  }
+                  checked={i >= 0}
+                  disabled={i >= 0 && sections.length === 1}
+                  onChange={(on) => setSections(on ? [...sections, section] : sections.filter((x) => x !== section))}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </Group>
+      {s.pob.enabled && sections.includes("compare_build") && (
+        <Group title={t("pob.classes")}>
+          <fieldset aria-label={t("pob.classes")} className="flex flex-col gap-3 px-4 py-3">
+            {Object.entries(CLASS_GROUPS).map(([group, kinds]) => (
+              <div key={group} className="flex flex-wrap gap-1.5">
+                {kinds.map((c) => (
+                  <ChipToggle
+                    key={c}
+                    label={t(`pob.class.${c}`)}
+                    pressed={classes.includes(c)}
+                    onChange={(on) => setClasses(COMPARABLE.filter((x) => (x === c ? on : classes.includes(x))))}
+                  />
+                ))}
+              </div>
+            ))}
+          </fieldset>
+        </Group>
+      )}
+    </div>
+  );
+}
+
+function PobTab({ s, update, errors }: TabProps) {
+  const { t } = useTranslation();
+  const setPob = (patch: Partial<Settings_Serialize["pob"]>) => update((d) => ({ ...d, pob: { ...d.pob, ...patch } }));
+  const { enabled, port, both_slots } = s.pob;
+  const { data: builds } = usePobBuilds(port, enabled && !errors["pob.port"]);
+  const error = builds?.status === "error" ? builds.error : null;
+  const hotkey = s.hotkeys.compare_build;
+  return (
+    <div className={groups}>
+      <Group>
+        <SwitchField
+          label={t("pob.enable")}
+          description={t("pob.enableHelp", {
+            hotkey: isUnbound(hotkey) ? `"${t("hotkeys.compare_build")}"` : formatChord(hotkey),
+          })}
+          checked={enabled}
+          onChange={(on) => setPob({ enabled: on })}
+        />
+        {enabled && (
+          <Row label={t("pob.port")} htmlFor="set-pob-port" description={t("pob.portHelp")} error={errors["pob.port"]}>
+            <NumberInput
+              id="set-pob-port"
+              label={t("pob.port")}
+              format={{ useGrouping: false }}
+              value={port}
+              min={1024}
+              max={65535}
+              invalid={Boolean(errors["pob.port"])}
+              onChange={(v) => v !== null && setPob({ port: v })}
+            />
+          </Row>
+        )}
+        {enabled && error && (
+          <p role="status" className="flex items-center gap-2 px-4 py-3 text-xs text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn-dot" aria-hidden="true" />
+            {error.kind === "pob_unavailable" ? t("pob.unavailable") : error.message}
+          </p>
+        )}
+        {enabled && builds?.status === "ok" && <BuildRow port={port} builds={builds.data} />}
+      </Group>
+      {enabled && (
+        <Group>
+          <SwitchField
+            label={t("pob.bothSlots")}
+            description={t("pob.bothSlotsHelp")}
+            checked={both_slots}
+            onChange={(on) => setPob({ both_slots: on })}
+          />
+        </Group>
+      )}
+    </div>
+  );
+}
+
+/** Opens the chosen build in PoB Redux at once: it is not a Divvy setting, so there is nothing to save. */
+function BuildRow({ port, builds: { open, saved } }: { port: number; builds: Builds_Serialize }) {
+  const { t } = useTranslation();
+  const command = useCommand();
+  const client = useQueryClient();
+  const [opening, setOpening] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState<{ path: string; name: string; open: string } | null>(null);
+
+  const choose = async (path: string, discard: boolean) => {
+    setUnsaved(null);
+    setOpening(path);
+    const res = await command(commands.openPobBuild(port, path, discard));
+    if (res.status === "ok" && !res.data) {
+      setUnsaved({ path, name: saved.find((b) => b.path === path)?.name ?? "", open: open?.name ?? "" });
+    }
+    await client.invalidateQueries({ queryKey: keys.pobBuilds(port) });
+    setOpening(null);
+  };
+
+  const options = saved.map((b) => ({
+    value: b.path,
+    label: b.class ? t("pob.buildOption", { name: b.name, class: b.class, level: b.level }) : b.name,
+  }));
+  const current = open?.path ?? "";
+  if (!saved.some((b) => b.path === current)) {
+    // The open build was never saved, is outside the builds folder, or there is none.
+    options.unshift({
+      value: current,
+      label: open ? t("pob.buildLevel", { name: open.name, level: open.level }) : t("pob.noBuild"),
+    });
+  }
+  return (
+    <Row label={t("pob.build")} htmlFor="set-pob-build" description={t("pob.buildHelp")}>
+      <SelectField<string>
+        id="set-pob-build"
+        label={t("pob.build")}
+        hideLabel
+        disabled={opening !== null}
+        value={opening ?? current}
+        options={options}
+        onChange={(path) => path !== current && void choose(path, false)}
+      />
+      <AlertDialog.Root open={unsaved !== null} onOpenChange={(o) => !o && setUnsaved(null)}>
+        <AlertDialog.Portal>
+          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/60" />
+          <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-96 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-fg shadow-2xl">
+            <AlertDialog.Title className="text-base font-semibold">
+              {t("pob.unsavedTitle", { name: unsaved?.name })}
+            </AlertDialog.Title>
+            <AlertDialog.Description className="text-sm text-muted">
+              {t("pob.unsavedText", { name: unsaved?.open })}
+            </AlertDialog.Description>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button onClick={() => setUnsaved(null)}>{t("pob.cancel")}</Button>
+              <Button variant="primary" onClick={() => unsaved && void choose(unsaved.path, true)}>
+                {t("pob.discard")}
+              </Button>
+            </div>
+          </AlertDialog.Popup>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
+    </Row>
   );
 }
 

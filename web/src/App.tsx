@@ -53,19 +53,19 @@ function SettingsSync() {
  * come from the game (the Vulkan layer), the game does not see keys while a Divvy window has the
  * keyboard. A global grab takes the key before the window would. */
 function WindowHotkeys() {
-  const hotkeys = useSettingsQuery().data?.hotkeys;
+  const settings = useSettingsQuery().data;
   useEffect(() => {
-    if (!hotkeys) return;
+    if (!settings) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat) return;
-      const action = windowHotkey(e, hotkeys);
+      const action = windowHotkey(e, settings);
       if (!action) return;
       e.preventDefault();
       void commands.pressWindowHotkey(action);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hotkeys]);
+  }, [settings]);
   return null;
 }
 

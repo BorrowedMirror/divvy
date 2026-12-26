@@ -55,7 +55,7 @@ func postKey(keycode uint16, down bool, flags uint64) error {
 	return nil
 }
 
-// pressHotkey presses the default price check hotkey, Ctrl+D or (pinned) Ctrl+Alt+D.
+// pressHotkey presses the default item summary hotkey, Ctrl+D or (pinned) Ctrl+Alt+D.
 func pressHotkey(pinned bool) error {
 	if err := loadCG(); err != nil {
 		return err

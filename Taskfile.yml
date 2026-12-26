@@ -183,7 +183,7 @@ tasks:
     cmds:
       - rm -rf {{.OUT}}/coverage && mkdir -p {{.OUT}}/coverage
       - |
-        for pkg in app autostart bindgen config core data enum gamelog ipc platform shell trade; do
+        for pkg in app autostart bindgen config core data enum gamelog ipc platform pob shell trade; do
           go test -tags '{{.TAGS}}' -race -covermode=atomic \
             -coverprofile={{.OUT}}/coverage/$pkg.out ./internal/$pkg/...
         done
@@ -231,7 +231,7 @@ tasks:
       # but it does not always report them on a pull request.
       - |
         status=0
-        for floor in app:98 autostart:90 bindgen:97 config:94 core:99 data:96 enum:95 gamelog:96 ipc:98 platform:95 shell:96 trade:99; do
+        for floor in app:98 autostart:90 bindgen:97 config:94 core:99 data:96 enum:95 gamelog:96 ipc:98 platform:95 pob:96 shell:96 trade:99; do
           pkg=${floor%:*}
           cat {{.OUT}}/coverage/$pkg.out $(ls {{.OUT}}/coverage/$pkg-*.out 2>/dev/null) |
             awk -v pkg=$pkg -v min=${floor#*:} '
@@ -315,7 +315,7 @@ tasks:
       - go run ./cmd/release bump '{{.BUMP}}'
 
   screenshots:
-    desc: 'Retake the docs screenshots (docs/images) from the browser preview; needs Chromium. NAMES="price-check settings-trade" retakes only those.'
+    desc: 'Retake the docs screenshots (docs/images) from the browser preview; needs Chromium. NAMES="price-check settings-price-check" retakes only those.'
     cmds:
       - node web/scripts/screenshots.mjs {{.NAMES}}
 

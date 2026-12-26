@@ -16,8 +16,8 @@ func TestArgsPressTheirHotkey(t *testing.T) {
 		ok       bool
 	}{
 		{"None", nil, platform.HotkeyAction{}, false},
-		{"Trigger", []string{"--trigger"}, platform.Action(platform.PriceCheck), true},
-		{"TriggerPinned", []string{"--trigger", "--pinned"}, platform.Action(platform.PriceCheckPinned), true},
+		{"Trigger", []string{"--trigger"}, platform.Action(platform.ItemSummary), true},
+		{"TriggerPinned", []string{"--trigger", "--pinned"}, platform.Action(platform.ItemSummaryPinned), true},
 		{"Settings", []string{"--settings"}, platform.Action(platform.OpenSettings), true},
 		{"PinnedAlone", []string{"--pinned"}, platform.HotkeyAction{}, false},
 	}

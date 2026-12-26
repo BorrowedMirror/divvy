@@ -1,6 +1,6 @@
 import { mockTransport } from "@lib/mockTransport";
 import { setTransport } from "@src/bindings";
-import { diagnostics, itemCopied, leagues, priceSummary, settings } from "@test/fixtures";
+import { comparison, diagnostics, itemCopied, leagues, pobBuilds, priceSummary, settings } from "@test/fixtures";
 
 declare global {
   interface Window {
@@ -98,6 +98,11 @@ export function installDevMock(route: string, platform: PreviewPlatform = previe
   const theme = /[?&]theme=(dark|light)\b/.exec(hash)?.[1];
   if (palette) current.ui.palette = palette as typeof current.ui.palette;
   if (theme) current.ui.theme = theme as typeof current.ui.theme;
+  current.pob.enabled = true;
+  const view = /[?&]view=(summary|build)\b/.exec(hash)?.[1];
+  const copied = itemCopied({
+    sections: view === "build" ? ["compare_build"] : view === "summary" ? current.summary.sections : ["price_check"],
+  });
   const { transport, emit } = mockTransport((cmd, args) => {
     const a = args as Record<string, unknown> | undefined;
     switch (cmd) {
@@ -113,6 +118,14 @@ export function installDevMock(route: string, platform: PreviewPlatform = previe
       case "get_permissions":
       case "recheck_permissions":
         return system.permissions;
+      case "compare_build":
+        return comparison();
+      case "pob_builds":
+        return pobBuilds();
+      case "open_pob_build":
+        return true;
+      case "equip_in_pob":
+        return null;
       case "query_price":
         return new Promise((r) => setTimeout(() => r(priceSummary()), 400));
       // The bundled data's entries (internal/data statics) for the currencies the fixtures price in.
@@ -151,12 +164,12 @@ export function installDevMock(route: string, platform: PreviewPlatform = previe
         return { cover: false, x: 0, y: 0 };
       // The overlay catches up from this once it listens, so a slow first load still shows the item.
       case "get_overlay_snapshot":
-        return route === "overlay" ? itemCopied() : null;
+        return route === "overlay" ? copied : null;
       default:
         return null;
     }
   });
   setTransport(transport);
   window.divvyPreview = { emit };
-  if (route === "overlay") setTimeout(() => void emit("item-copied", itemCopied()), 300);
+  if (route === "overlay") setTimeout(() => void emit("item-copied", copied), 300);
 }

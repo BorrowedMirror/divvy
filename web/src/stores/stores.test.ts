@@ -61,6 +61,12 @@ describe("overlay store", () => {
     expect(s().error).toBeNull();
   });
 
+  test("a price check failing where no prices were shown shows them, with the error", () => {
+    s().itemCopied(itemCopied({ sections: ["compare_build"] }));
+    s().priceFailed(ipcError("trade"));
+    expect(s().sections).toEqual(["price_check"]);
+  });
+
   test("overlay state + pin", () => {
     s().setPinned(true);
     expect(s().pinned).toBe(true);
@@ -127,6 +133,17 @@ describe("settings store", () => {
     });
     expect(s().base?.ui.language).toBe("de");
     expect(s().externalChange).toBe(false);
+  });
+
+  test("external change keeps unsaved item summary and PoB Redux edits", () => {
+    s().load(settings());
+    s().update((x) => ({ ...x, summary: { sections: ["price_check"] }, pob: { ...x.pob, both_slots: false } }));
+    s().external({ ...settings(), ui: { ...settings().ui, language: "de" } });
+    expect(s().draft).toMatchObject({
+      summary: { sections: ["price_check"] },
+      pob: { both_slots: false },
+      ui: { language: "de" },
+    });
   });
 
   test("external change to a field the user edited flags a conflict", () => {

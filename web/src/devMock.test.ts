@@ -2,12 +2,25 @@ import { expect, test, vi } from "vitest";
 
 import { commands, events } from "@src/bindings";
 import { installDevMock, previewPlatform } from "@src/devMock";
-import { diagnostics, filterSet, itemCopied, leagues, priceSummary, settings } from "@test/fixtures";
+import {
+  comparison,
+  diagnostics,
+  filterSet,
+  itemCopied,
+  leagues,
+  pobBuilds,
+  priceSummary,
+  settings,
+} from "@test/fixtures";
 
-// The fixtures with the settings hotkey the app ships with, as the preview shows them.
+// The fixtures with the settings hotkey the app ships with and PoB Redux on, as the preview shows them.
 function shipped() {
   const s = settings();
-  return { ...s, hotkeys: { ...s.hotkeys, open_settings: { modifiers: ["ctrl" as const], key: "Space" } } };
+  return {
+    ...s,
+    hotkeys: { ...s.hotkeys, open_settings: { modifiers: ["ctrl" as const], key: "Space" } },
+    pob: { ...s.pob, enabled: true },
+  };
 }
 
 test("dev mock answers every command from fixtures", async () => {
@@ -61,6 +74,26 @@ test("dev mock lets scripts send events", async () => {
 test("dev mock hands the overlay its item when it catches up", async () => {
   installDevMock("overlay");
   expect(await commands.getOverlaySnapshot()).toEqual(itemCopied());
+});
+
+test("dev mock picks what the overlay shows from the hash", async () => {
+  for (const [view, sections] of [
+    ["summary", settings().summary.sections],
+    ["build", ["compare_build"]],
+  ] as const) {
+    window.location.hash = `#/overlay?view=${view}`;
+    installDevMock("overlay");
+    expect(await commands.getOverlaySnapshot()).toMatchObject({ sections });
+  }
+  window.location.hash = "";
+});
+
+test("dev mock answers for PoB Redux", async () => {
+  installDevMock("overlay");
+  expect(await commands.compareBuild()).toEqual({ status: "ok", data: comparison() });
+  expect(await commands.pobBuilds(7315)).toEqual({ status: "ok", data: pobBuilds() });
+  expect(await commands.openPobBuild(7315, "/builds/New.xml", false)).toEqual({ status: "ok", data: true });
+  expect(await commands.equipInPob("Helmet")).toEqual({ status: "ok", data: null });
 });
 
 test("dev mock resolves queries and emits an item on the overlay route", async () => {
