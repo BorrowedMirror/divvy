@@ -84,6 +84,15 @@ describe("BuildCompare", () => {
     expect(callsOf(calls, "compare_build")).toHaveLength(1);
   });
 
+  test("a warning about an item without a name names its slot", async () => {
+    await mount(() => {
+      const c = comparison();
+      c.slots = c.slots.map((s) => ({ ...s, others_short: s.others_short.map((o) => ({ ...o, item: null })) }));
+      return c;
+    });
+    expect(await screen.findByText("Boots needs 108 Dex; you would have 101.")).toBeInTheDocument();
+  });
+
   test("the setting leaves the stats of the other slot out", async () => {
     await mount(() => rings("upgrade", "downgrade"), { both_slots: false });
     const [better, other] = await screen.findAllByTestId("slot-comparison");

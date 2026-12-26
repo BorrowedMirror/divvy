@@ -200,9 +200,7 @@ func migrateV2ToV3(doc *koanf.Koanf) error {
 	if err := section(doc, "hotkeys"); err != nil {
 		return err
 	}
-	unbind := func(field string) error {
-		return set(doc, key("hotkeys", field), chordMap(platform.UnboundChord()))
-	}
+	chords := map[string]platform.Chord{}
 	// free drops a price check key the summary takes, and reports whether it did.
 	free := func(field string, taken platform.Chord) bool {
 		path := key("hotkeys", field)
@@ -224,35 +222,30 @@ func migrateV2ToV3(doc *koanf.Koanf) error {
 	if free("price_check", summary) {
 		if hasChord(doc.Raw(), price) {
 			price = platform.UnboundChord()
-			if err := unbind("price_check"); err != nil {
-				return err
-			}
+			chords["price_check"] = price
 		}
 	} else {
 		price = rawChord(doc.Get(key("hotkeys", "price_check")))
 	}
 	summaryTaken := priceCleared || hasChord(doc.Raw(), summary)
 	if summaryTaken {
-		if err := unbind("item_summary"); err != nil {
-			return err
-		}
+		chords["item_summary"] = platform.UnboundChord()
 	}
 
 	pinnedFreed := free("price_check_pinned", summaryPinned)
 	switch {
 	case pinnedCleared || hasChord(doc.Raw(), summaryPinned):
-		if err := unbind("item_summary_pinned"); err != nil {
-			return err
-		}
+		chords["item_summary_pinned"] = platform.UnboundChord()
 	case summaryTaken:
 		// Without a key of its own there is nothing to add Alt to.
-		if err := set(doc, key("hotkeys", "item_summary_pinned"), chordMap(summaryPinned)); err != nil {
-			return err
-		}
+		chords["item_summary_pinned"] = summaryPinned
 	}
 	hotkeys := HotkeySettings{PinnedModifier: PinnedAlt}
 	if pinnedFreed && hasChord(doc.Raw(), hotkeys.PinnedChord(nil, price)) {
-		if err := unbind("price_check_pinned"); err != nil {
+		chords["price_check_pinned"] = platform.UnboundChord()
+	}
+	for field, chord := range chords {
+		if err := set(doc, key("hotkeys", field), chordMap(chord)); err != nil {
 			return err
 		}
 	}

@@ -2,6 +2,7 @@ package pob
 
 import (
 	"cmp"
+	"context"
 	"encoding/json/v2"
 	"fmt"
 	"io"
@@ -315,6 +316,32 @@ func TestOpenStopsWhenUnsavedChangesAreUnknown(t *testing.T) {
 		require.Error(t, err)
 		assert.Len(t, f.calls, 1)
 	}
+}
+
+func TestARefusedListOrBuildIsReported(t *testing.T) {
+	c, f := newFake(t, hitStats, nil)
+	f.tools["list_local_builds"] = refusal("the builds folder is missing")
+	_, err := c.Builds(t.Context())
+	require.ErrorContains(t, err, "the builds folder is missing")
+
+	f.tools["load_build"] = refusal("the file is gone")
+	opened, err := c.Open(t.Context(), "/b/a.xml", false)
+	require.ErrorContains(t, err, "the file is gone")
+	assert.False(t, opened)
+}
+
+func TestAServerThatDoesNotAnswerIsNotCalledUnavailable(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		// The server only notices the client leaving once it has read the request.
+		_, _ = io.Copy(io.Discard, r.Body)
+		cancel()
+		<-r.Context().Done()
+	}))
+	t.Cleanup(srv.Close)
+	_, err := testClient(t, srv.URL, "secret").character(ctx)
+	require.ErrorIs(t, err, context.Canceled)
+	require.NotErrorIs(t, err, ErrUnavailable)
 }
 
 func TestConnectionsAreNotKept(t *testing.T) {

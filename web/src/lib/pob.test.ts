@@ -15,6 +15,8 @@ test.each([
   ["EffectiveMovementSpeedMod", 1, 1.3, "+30%"],
   ["Mana", 100, 100.4, null],
   ["Mana", 100, 99.6, null],
+  ["Life", null, 85, "+85"],
+  ["Life", 85, null, "-85"],
 ])("formatChange %s %d to %d", (stat, from, to, text) => {
   expect(formatChange({ stat, from, to })).toBe(text);
 });

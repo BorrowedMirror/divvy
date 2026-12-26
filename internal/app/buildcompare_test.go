@@ -127,6 +127,18 @@ func TestCompareHotkeyFollowsPobRedux(t *testing.T) {
 	assert.False(t, bound(), "PoB Redux is gone")
 }
 
+func TestATakenCompareHotkeyIsReported(t *testing.T) {
+	port := fakePobRedux(t, nil)
+	a, _, h := newTestApp(t, platformtest.Options{Window: game()})
+	enablePob(a, port)
+	h.Hotkeys.Block(platform.NewChord("KeyB", platform.Ctrl))
+	a.checkPob()
+	errs := a.st.recentErrors()
+	require.Len(t, errs, 1)
+	assert.Contains(t, errs[0], "Ctrl+B")
+	assert.Contains(t, h.Hotkeys.Registered(), platform.Action(platform.ItemSummary))
+}
+
 func TestPobWatcherKeepsChecking(t *testing.T) {
 	st := newTestState(t)
 	synctest.Test(t, func(t *testing.T) {
