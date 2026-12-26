@@ -15,7 +15,7 @@ require (
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/stretchr/testify v1.12.1
-	github.com/wailsapp/wails/v3 v3.1.0
+	github.com/wailsapp/wails/v3 v3.2.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.51.0

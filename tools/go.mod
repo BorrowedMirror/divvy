@@ -58,7 +58,7 @@ require (
 	github.com/dlclark/regexp2/v2 v2.2.1 // indirect
 	github.com/dominikbraun/graph v0.23.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
-	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/editorconfig-checker/editorconfig-checker/v4 v4.1.0 // indirect
 	github.com/editorconfig/editorconfig-core-go/v2 v2.6.5 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
@@ -139,7 +139,7 @@ require (
 	github.com/tc-hib/winres v0.3.1 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
 	github.com/wailsapp/task/v3 v3.40.1-patched3 // indirect
-	github.com/wailsapp/wails/v3 v3.1.0 // indirect
+	github.com/wailsapp/wails/v3 v3.2.0 // indirect
 	github.com/wlynxg/chardet v1.0.5 // indirect
 	github.com/xanzy/ssh-agent v0.3.3 // indirect
 	github.com/xo/terminfo v1.0.0 // indirect
