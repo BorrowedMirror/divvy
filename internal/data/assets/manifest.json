@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T06:00:48.756608083Z",
+  "generated_at": "2026-12-26T14:56:38.141543812Z",
   "game_version": "1.0.1.2.2",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
-    "sha256": "55b2aaabc7c83774e59eb34d4c21812139166ea12073d5b4a0e16a77be22ed32",
-    "records": 9560
+    "sha256": "c053c73954eb964c4b0cad1c3235b1aa46b6b3f3ca34c7296850c54a2b628897",
+    "records": 9566
   },
   "bases": {
     "file": "bases.json.zst",
