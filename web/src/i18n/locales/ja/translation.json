@@ -117,7 +117,12 @@
     "copyWhisper": "{{seller}} へのウィスパーをコピー",
     "whisperCopied": "ウィスパーをコピーしました",
     "whisperCopiedHelp": "Ctrl+V でゲーム内チャットに貼り付けてください。",
-    "sellerCount_other": "この出品者の出品 {{count}} 件"
+    "sellerCount_other": "この出品者の出品 {{count}} 件",
+    "item": {
+      "missing": "チェックしたアイテムと比べて不足: {{list}}",
+      "same": "同じ",
+      "range": "{{min}}～{{max}}"
+    }
   },
   "age": {
     "now": "たった今"
@@ -557,6 +562,8 @@
       "price_check": "価格と出品、再検索用のフィルター。",
       "compare_build": "PoB Redux で開いているビルドがこのアイテムでどう変わるか。"
     },
-    "needsPob": "{{tab}}タブの「{{setting}}」をオンにすると表示されます。"
+    "needsPob": "{{tab}}タブの「{{setting}}」をオンにすると表示されます。",
+    "compareListings": "出品をチェックしたアイテムと比較する",
+    "compareListingsHelp": "出品にカーソルを合わせると、そのアイテムを表示します。オンにすると、チェックしたアイテムとのモッドの差も表示します。"
   }
 }

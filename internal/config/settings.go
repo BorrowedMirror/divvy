@@ -308,6 +308,9 @@ type PobSettings struct {
 type SummarySettings struct {
 	// Sections are shown from top to bottom.
 	Sections []SummarySection `json:"sections" koanf:"sections"`
+	// CompareListings adds how a listed item differs from the copied one to the card shown when
+	// pointing at a listing.
+	CompareListings bool `json:"compare_listings" koanf:"compare_listings"`
 }
 
 // SummarySection is one part of the item summary.
@@ -419,8 +422,11 @@ func DefaultSettings() Settings {
 				cmd(platform.UnboundChord(), "/hideout @last"),
 			},
 		},
-		Stash:   StashSettings{Searches: []StashSearch{}},
-		Summary: SummarySettings{Sections: []SummarySection{SectionCompareBuild, SectionPriceCheck}},
+		Stash: StashSettings{Searches: []StashSearch{}},
+		Summary: SummarySettings{
+			Sections:        []SummarySection{SectionCompareBuild, SectionPriceCheck},
+			CompareListings: true,
+		},
 		Pob: PobSettings{
 			Port: pob.DefaultPort,
 			// Path of Building counts flasks and charms only while they are switched on in the

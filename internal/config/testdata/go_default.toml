@@ -126,6 +126,7 @@ ctrl_scroll_tabs = false
 searches = []
 
 [summary]
+compare_listings = true
 sections = ['compare_build', 'price_check']
 
 [trade]

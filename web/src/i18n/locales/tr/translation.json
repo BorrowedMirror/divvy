@@ -119,7 +119,12 @@
     "whisperCopied": "Fısıltı kopyalandı",
     "whisperCopiedHelp": "Ctrl+V ile oyun sohbetine yapıştırın.",
     "sellerCount_one": "Bu satıcıdan {{count}} ilan",
-    "sellerCount_other": "Bu satıcıdan {{count}} ilan"
+    "sellerCount_other": "Bu satıcıdan {{count}} ilan",
+    "item": {
+      "missing": "Kontrol edilen eşyaya göre eksik: {{list}}",
+      "same": "aynı",
+      "range": "{{min}} ile {{max}} arası"
+    }
   },
   "age": {
     "now": "az önce"
@@ -568,6 +573,8 @@
       "price_check": "Fiyatlar ve ilanlar, yeniden aramak için filtrelerle birlikte.",
       "compare_build": "Eşyanın PoB Redux'ta açık olan build'de neyi değiştireceği."
     },
-    "needsPob": "{{tab}} sekmesindeki \"{{setting}}\" açıkken gösterilir."
+    "needsPob": "{{tab}} sekmesindeki \"{{setting}}\" açıkken gösterilir.",
+    "compareListings": "İlanları kontrol edilen eşyayla karşılaştır",
+    "compareListingsHelp": "Eşyasını görmek için bir ilanın üzerine gel. Bu seçenek, modlarının kontrol ettiğin eşyanınkilerden farkını da gösterir."
   }
 }

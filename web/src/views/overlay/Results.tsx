@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Toast } from "@base-ui/react/toast";
+import { Tooltip } from "@base-ui/react/tooltip";
 import { useTranslation } from "react-i18next";
 
 import { ExternalIcon } from "@components/icons";
@@ -11,8 +12,16 @@ import { cx } from "@lib/cx";
 import type { Age } from "@lib/format";
 import { ageOf, formatAge, formatDateTime } from "@lib/format";
 import { groupBySeller, ungrouped } from "@lib/listings";
-import type { IpcError_Serialize, ListingColumn, Listing_Serialize, PriceSummary_Serialize } from "@src/bindings";
+import type {
+  IpcError_Serialize,
+  ListingColumn,
+  Listing_Serialize,
+  PriceSummary_Serialize,
+  StatFilter_Serialize,
+} from "@src/bindings";
 import { commands } from "@src/bindings";
+import { useOverlayStore } from "@stores/overlay";
+import { ListingCard } from "@views/overlay/ListingCard";
 
 export function Results({ summary, now: nowProp }: { summary: PriceSummary_Serialize; now?: number }) {
   const { t } = useTranslation();
@@ -26,6 +35,8 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
   const columns = settings?.overlay.listing_columns ?? DEFAULT_COLUMNS;
   const rows =
     (settings?.overlay.group_by_seller ?? true) ? groupBySeller(summary.listings) : ungrouped(summary.listings);
+  const filters = useOverlayStore((s) => s.filters);
+  const compared = (settings?.summary.compare_listings ?? true) ? (filters?.stats ?? null) : null;
   const copyWhisper = async (text: string) => {
     const res = await command(commands.copyText(text));
     if (res.status === "ok")
@@ -114,7 +125,7 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
                 {rows.map(({ listing: l, count }) => {
                   const age = ageOf(l.indexed, now);
                   return (
-                    <tr key={l.id} className="border-t border-line/60" data-testid="listing">
+                    <ListingRow key={l.id} listing={l} stats={compared}>
                       <td className="px-2 py-1 tabular-nums">
                         <span className="flex flex-wrap items-center gap-x-1.5">
                           <PriceTag price={l.price} icons={icons} />
@@ -141,7 +152,7 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
                           </button>
                         )}
                       </td>
-                    </tr>
+                    </ListingRow>
                   );
                 })}
               </tbody>
@@ -154,6 +165,65 @@ export function Results({ summary, now: nowProp }: { summary: PriceSummary_Seria
 }
 
 const DEFAULT_COLUMNS: ListingColumn[] = ["seller", "listed"];
+
+/** Space between the table's edge and the outside of the panel, plus a gap (px). */
+const BESIDE_OFFSET = 22;
+
+/** A table row that shows its listing's item beside the panel, or over it when the window ends there. */
+function ListingRow({
+  listing: l,
+  stats,
+  children,
+}: {
+  listing: Listing_Serialize;
+  stats: readonly StatFilter_Serialize[] | null;
+  children: ReactNode;
+}) {
+  if (!l.item)
+    return (
+      <tr className="border-t border-line/60" data-testid="listing">
+        {children}
+      </tr>
+    );
+  return (
+    <Tooltip.Root
+      disableHoverablePopup
+      onOpenChange={(_, details) => {
+        if (details.reason !== "escape-key") return;
+        // Leave Esc to the panel, which ignores one the card has handled.
+        details.cancel();
+        details.allowPropagation();
+      }}
+    >
+      <Tooltip.Trigger
+        delay={100}
+        closeOnClick={false}
+        render={
+          <tr
+            tabIndex={0}
+            className="border-t border-line/60 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset data-[popup-open]:bg-surface-3"
+            data-testid="listing"
+          />
+        }
+      >
+        {children}
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner
+          side="right"
+          align="start"
+          sideOffset={({ side }) => (side === "left" || side === "right" ? BESIDE_OFFSET : 4)}
+          collisionPadding={8}
+          className="pointer-events-none z-50"
+        >
+          <Tooltip.Popup className="max-h-(--available-height) w-85 overflow-hidden rounded-xl border border-line-strong bg-surface p-3 text-sm text-fg shadow-2xl data-[side=bottom]:w-(--anchor-width) data-[side=top]:w-(--anchor-width)">
+            <ListingCard item={l.item} itemLevel={l.item_level} stats={stats} />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
 
 function ListingCell({
   column,

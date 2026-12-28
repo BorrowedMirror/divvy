@@ -123,7 +123,12 @@
     "sellerCount_one": "{{count}} oferta od tego sprzedającego",
     "sellerCount_few": "{{count}} oferty od tego sprzedającego",
     "sellerCount_many": "{{count}} ofert od tego sprzedającego",
-    "sellerCount_other": "{{count}} oferty od tego sprzedającego"
+    "sellerCount_other": "{{count}} oferty od tego sprzedającego",
+    "item": {
+      "missing": "Brakuje względem sprawdzanego przedmiotu: {{list}}",
+      "same": "tyle samo",
+      "range": "{{min}} do {{max}}"
+    }
   },
   "age": {
     "now": "przed chwilą"
@@ -590,6 +595,8 @@
       "price_check": "Ceny i oferty wraz z filtrami do ponownego wyszukania.",
       "compare_build": "Co przedmiot zmieniłby w buildzie otwartym w PoB Redux."
     },
-    "needsPob": "Widoczne po włączeniu opcji „{{setting}}” na karcie {{tab}}."
+    "needsPob": "Widoczne po włączeniu opcji „{{setting}}” na karcie {{tab}}.",
+    "compareListings": "Porównuj oferty ze sprawdzanym przedmiotem",
+    "compareListingsHelp": "Wskaż ofertę, aby zobaczyć jej przedmiot. Ta opcja dodaje różnice między jego modami a modami sprawdzanego przedmiotu."
   }
 }

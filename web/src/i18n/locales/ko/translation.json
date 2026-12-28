@@ -117,7 +117,12 @@
     "copyWhisper": "{{seller}}에게 보낼 귓속말 복사",
     "whisperCopied": "귓속말을 복사했습니다",
     "whisperCopiedHelp": "Ctrl+V로 게임 채팅에 붙여 넣으세요.",
-    "sellerCount_other": "이 판매자의 매물 {{count}}개"
+    "sellerCount_other": "이 판매자의 매물 {{count}}개",
+    "item": {
+      "missing": "확인한 아이템과 비교해 없음: {{list}}",
+      "same": "같음",
+      "range": "{{min}}~{{max}}"
+    }
   },
   "age": {
     "now": "방금"
@@ -557,6 +562,8 @@
       "price_check": "시세와 매물, 다시 검색할 수 있는 필터입니다.",
       "compare_build": "PoB Redux에 열린 빌드가 이 아이템으로 어떻게 바뀌는지 보여 줍니다."
     },
-    "needsPob": "{{tab}} 탭에서 \"{{setting}}\"을(를) 켜면 표시됩니다."
+    "needsPob": "{{tab}} 탭에서 \"{{setting}}\"을(를) 켜면 표시됩니다.",
+    "compareListings": "매물을 확인한 아이템과 비교",
+    "compareListingsHelp": "매물을 가리키면 해당 아이템을 보여 줍니다. 켜면 확인한 아이템과의 속성 차이도 표시합니다."
   }
 }

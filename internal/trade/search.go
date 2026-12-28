@@ -140,6 +140,7 @@ func listingFromFetch(e *fetchEntry) (core.Listing, bool) {
 		Indexed:   e.Listing.Indexed,
 		ItemLevel: e.Item.ItemLevel,
 		StackSize: e.Item.StackSize,
+		Item:      e.Item.Details,
 	}
 	if w := e.Listing.Whisper; w != nil && strings.TrimSpace(*w) != "" {
 		l.Whisper = w

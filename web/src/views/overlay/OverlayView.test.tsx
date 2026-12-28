@@ -501,6 +501,15 @@ describe("OverlayView", () => {
     expect(callsOf(calls, "hide_overlay")).toHaveLength(1);
   });
 
+  test("Esc hides the panel while a listing's item is shown", async () => {
+    const user = userEvent.setup();
+    const calls = await mountWithItem();
+    await user.hover(await screen.findByText("ExileOne"));
+    await screen.findByTestId("listing-card");
+    await user.keyboard("{Escape}");
+    expect(callsOf(calls, "hide_overlay")).toHaveLength(1);
+  });
+
   test("pinned set by item-copied is respected", async () => {
     setupIpc({ query_price: () => priceSummary() });
     renderWithProviders(<OverlayView />);

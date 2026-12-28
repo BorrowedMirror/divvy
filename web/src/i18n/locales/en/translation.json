@@ -119,7 +119,12 @@
     "whisperCopied": "Whisper copied",
     "whisperCopiedHelp": "Paste it into the game chat with Ctrl+V.",
     "sellerCount_one": "{{count}} listing from this seller",
-    "sellerCount_other": "{{count}} listings from this seller"
+    "sellerCount_other": "{{count}} listings from this seller",
+    "item": {
+      "missing": "Missing vs checked item: {{list}}",
+      "same": "same",
+      "range": "{{min}} to {{max}}"
+    }
   },
   "age": {
     "now": "just now"
@@ -568,6 +573,8 @@
       "price_check": "Prices and listings, with the filters to search again.",
       "compare_build": "What the item would change in the build open in PoB Redux."
     },
-    "needsPob": "Shown once \"{{setting}}\" is on, in the {{tab}} tab."
+    "needsPob": "Shown once \"{{setting}}\" is on, in the {{tab}} tab.",
+    "compareListings": "Compare listings with the checked item",
+    "compareListingsHelp": "Point at a listing to see its item. This adds how its mods differ from the item you checked."
   }
 }

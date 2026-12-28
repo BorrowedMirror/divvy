@@ -750,6 +750,12 @@ describe("item summary tab", () => {
     expect(sections()).toEqual(["compare_build", "price_check"]);
   });
 
+  test("turns the listing comparison off", async () => {
+    const user = await openSummary(false);
+    await user.click(screen.getByRole("switch", { name: /^Compare listings with the checked item/ }));
+    expect(draft().summary.compare_listings).toBe(false);
+  });
+
   test("always keeps one section", async () => {
     const user = await openSummary(true);
     const prices = screen.getByRole("switch", { name: /^Price check/ });

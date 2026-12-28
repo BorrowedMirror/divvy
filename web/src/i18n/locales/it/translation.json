@@ -121,7 +121,12 @@
     "whisperCopiedHelp": "Incollalo nella chat di gioco con Ctrl+V.",
     "sellerCount_one": "{{count}} inserzione di questo venditore",
     "sellerCount_many": "{{count}} di inserzioni di questo venditore",
-    "sellerCount_other": "{{count}} inserzioni di questo venditore"
+    "sellerCount_other": "{{count}} inserzioni di questo venditore",
+    "item": {
+      "missing": "Assente rispetto all'oggetto controllato: {{list}}",
+      "same": "uguale",
+      "range": "da {{min}} a {{max}}"
+    }
   },
   "age": {
     "now": "proprio ora"
@@ -579,6 +584,8 @@
       "price_check": "Prezzi e inserzioni, con i filtri per cercare di nuovo.",
       "compare_build": "Cosa cambierebbe l'oggetto nella build aperta in PoB Redux."
     },
-    "needsPob": "Appare quando \"{{setting}}\" è attivo, nella scheda {{tab}}."
+    "needsPob": "Appare quando \"{{setting}}\" è attivo, nella scheda {{tab}}.",
+    "compareListings": "Confronta le inserzioni con l'oggetto controllato",
+    "compareListingsHelp": "Punta un'inserzione per vedere il suo oggetto. Questa opzione aggiunge le differenze tra i suoi mod e quelli dell'oggetto che hai controllato."
   }
 }

@@ -69,6 +69,10 @@ grip: meanwhile a card-sized window keeps its position and grows only into the m
 The web view sizes the card from `overlay.width` and `overlay.max_height` (or the grip's live size) and reports the
 capped height with `resize_overlay`.
 
+A `PriceSummary` listing carries its `item` when it comes from a trade site search (null for exchange listings, and when
+the trade site describes the item in a shape Divvy does not know). `summary.compare_listings` says whether the card shown
+for it compares its mods with the copied item's stats.
+
 Every command that can fail returns `IpcError { kind, message, retry_after_ms }` (`ipc.Error`; the kinds are the
 `ipc.Kind` constants): `parse`, `trade`, `rate_limited` (with `retry_after_ms`), `config`, `platform`, `no_item`,
 `busy`, `update`, `pob` (PoB Redux refused the request), `pob_unavailable` (PoB Redux or its MCP server is not running),

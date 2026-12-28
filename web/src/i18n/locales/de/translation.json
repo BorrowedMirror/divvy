@@ -119,7 +119,12 @@
     "whisperCopied": "Flüsternachricht kopiert",
     "whisperCopiedHelp": "Füge sie mit Strg+V in den Spielchat ein.",
     "sellerCount_one": "{{count}} Angebot von diesem Verkäufer",
-    "sellerCount_other": "{{count}} Angebote von diesem Verkäufer"
+    "sellerCount_other": "{{count}} Angebote von diesem Verkäufer",
+    "item": {
+      "missing": "Fehlt gegenüber dem geprüften Gegenstand: {{list}}",
+      "same": "gleich",
+      "range": "{{min}} bis {{max}}"
+    }
   },
   "age": {
     "now": "gerade eben"
@@ -568,6 +573,8 @@
       "price_check": "Preise und Angebote, mit den Filtern für eine neue Suche.",
       "compare_build": "Was der Gegenstand an dem in PoB Redux geöffneten Build ändern würde."
     },
-    "needsPob": "Wird angezeigt, sobald „{{setting}}“ im Tab „{{tab}}“ eingeschaltet ist."
+    "needsPob": "Wird angezeigt, sobald „{{setting}}“ im Tab „{{tab}}“ eingeschaltet ist.",
+    "compareListings": "Angebote mit dem geprüften Gegenstand vergleichen",
+    "compareListingsHelp": "Zeige auf ein Angebot, um seinen Gegenstand zu sehen. Damit siehst du auch, wie sich seine Mods von denen des geprüften Gegenstands unterscheiden."
   }
 }

@@ -31,7 +31,8 @@
 Hover an item in game, press **Ctrl+D**, and Divvy copies the item text, parses it, queries the official trade API and
 shows a summary beside your cursor: its prices and, with PoB Redux, what it would change in your build. **Ctrl+P** shows
 only the price check and **Ctrl+B** only the build comparison. Add **Alt** to any of them for a pinned panel that does not
-auto-hide. **Ctrl+Space** opens the settings, where every hotkey can be rebound and the summary arranged.
+auto-hide. Point at a listing to see its item and how it differs from the one you checked. **Ctrl+Space** opens the
+settings, where every hotkey can be rebound and the summary arranged.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -55,7 +56,7 @@ auto-hide. **Ctrl+Space** opens the settings, where every hotkey can be rebound 
     <td align="center"><sub>Signed updates, installed only when you choose.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/readme-item-summary.png" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td>
+    <td width="50%" valign="top"><img src="docs/images/readme-item-summary.png" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td>
     <td width="50%" valign="top"><img src="docs/images/readme-path-of-building.png" alt="The Path of Building tab: comparing items with PoB Redux switched on, its MCP server port, the build to compare with, and showing both slots in full"></td>
   </tr>
   <tr>
