@@ -985,8 +985,8 @@ packages:
   '@wailsio/runtime@3.2.0':
     resolution: {integrity: sha512-13shM2DTd25Bpdd2eYyipB/LaZirAboOc6fx2fUl0c8F4n0pVHvUplwyH9k7xLjxBsEhlaMh9RHnUKMR0H6IrA==}
 
-  ajv@8.20.0:
-    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+  ajv@8.21.0:
+    resolution: {integrity: sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA==}
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -1046,12 +1046,12 @@ packages:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
 
-  conventional-changelog-angular@9.4.2:
-    resolution: {integrity: sha512-GqQSO787JLLgI8MMoJUbtTbFfdMUR7P6PUBg+p4fpcFmfWm/cMxcL4ELl6d2gRRu0dCRKri3WbVekEop27KaXQ==}
+  conventional-changelog-angular@9.4.3:
+    resolution: {integrity: sha512-yaKEMA+mPsJRqR4qGz6gO8ZrmZkImmxe84S005XhDuQT1Y8laa6eFM8rpV0KnFSXRwleXVHGFVLeW6EL3MT8FA==}
     engines: {node: '>=22'}
 
-  conventional-changelog-conventionalcommits@10.4.2:
-    resolution: {integrity: sha512-kc3D84Ljlocr3NR2vvz0CNoaZAjHZq2T6dN61gsXB81jowO9nc1ucQr3xmVPnwfyfABWi3gf3eUbN0ZoF8/iHw==}
+  conventional-changelog-conventionalcommits@10.4.3:
+    resolution: {integrity: sha512-QdZaVUsgAa2TGNmpiUi+oIcqW/jL4q2N4hoG9z6qoTk7LRY7/+PLBeDEqkdVtXTan1LRF7utdp3tOONOkmb+6w==}
     engines: {node: '>=22'}
 
   conventional-commits-parser@7.1.6:
@@ -1138,8 +1138,8 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
@@ -1388,16 +1388,16 @@ packages:
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
-  lru-cache@11.6.3:
-    resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
 
-  magic-string@1.5.1:
-    resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
+  magic-string@1.5.3:
+    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
@@ -1488,8 +1488,8 @@ packages:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
 
-  reselect@5.3.0:
-    resolution: {integrity: sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg==}
+  reselect@5.4.0:
+    resolution: {integrity: sha512-ctMQkknXkJENJBshtyFPQ649/icfW2AwdPI5yKPUaRXeCgjm0a+TSfVv+KCin5BrvMp6j58VCnfU4gDXiFEQEQ==}
 
   resolve-from@4.0.0:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
@@ -1554,8 +1554,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tinybench@6.2.5:
-    resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
+  tinybench@6.2.6:
+    resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
 
   tinyexec@1.6.0:
@@ -1794,7 +1794,7 @@ snapshots:
       '@floating-ui/utils': 0.2.13
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      reselect: 5.3.0
+      reselect: 5.4.0
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.4
@@ -1862,12 +1862,12 @@ snapshots:
   '@commitlint/config-conventional@21.3.0':
     dependencies:
       '@commitlint/types': 21.3.0
-      conventional-changelog-conventionalcommits: 10.4.2
+      conventional-changelog-conventionalcommits: 10.4.3
 
   '@commitlint/config-validator@21.3.0':
     dependencies:
       '@commitlint/types': 21.3.0
-      ajv: 8.20.0
+      ajv: 8.21.0
 
   '@commitlint/ensure@21.3.0':
     dependencies:
@@ -1912,7 +1912,7 @@ snapshots:
   '@commitlint/parse@21.3.0':
     dependencies:
       '@commitlint/types': 21.3.0
-      conventional-changelog-angular: 9.4.2
+      conventional-changelog-angular: 9.4.3
       conventional-commits-parser: 7.1.6
 
   '@commitlint/read@21.3.0(conventional-commits-parser@7.1.6)':
@@ -2069,7 +2069,7 @@ snapshots:
       enhanced-resolve: 5.27.3
       jiti: 2.7.0
       lightningcss: 1.33.0
-      magic-string: 1.5.1
+      magic-string: 1.5.3
       source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
@@ -2287,7 +2287,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
-      magic-string: 1.5.1
+      magic-string: 1.5.3
     optionalDependencies:
       vite: 8.4.6(jiti@2.7.0)
 
@@ -2295,9 +2295,9 @@ snapshots:
 
   '@wailsio/runtime@3.2.0': {}
 
-  ajv@8.20.0:
+  ajv@8.21.0:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
@@ -2348,11 +2348,11 @@ snapshots:
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
 
-  conventional-changelog-angular@9.4.2:
+  conventional-changelog-angular@9.4.3:
     dependencies:
       '@conventional-changelog/template': 1.4.2
 
-  conventional-changelog-conventionalcommits@10.4.2:
+  conventional-changelog-conventionalcommits@10.4.3:
     dependencies:
       '@conventional-changelog/template': 1.4.2
 
@@ -2422,7 +2422,7 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-uri@3.1.9: {}
 
@@ -2501,7 +2501,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 7.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.3
+      lru-cache: 11.6.8
       parse5: 8.1.1
       parse5-parser-stream: 8.1.1
       saxes: 6.0.0
@@ -2617,11 +2617,11 @@ snapshots:
 
   lines-and-columns@1.2.4: {}
 
-  lru-cache@11.6.3: {}
+  lru-cache@11.6.8: {}
 
   lz-string@1.5.0: {}
 
-  magic-string@1.5.1:
+  magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -2702,7 +2702,7 @@ snapshots:
 
   require-from-string@2.0.2: {}
 
-  reselect@5.3.0: {}
+  reselect@5.4.0: {}
 
   resolve-from@4.0.0: {}
 
@@ -2777,7 +2777,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tinybench@6.2.5: {}
+  tinybench@6.2.6: {}
 
   tinyexec@1.6.0: {}
 
@@ -2853,11 +2853,11 @@ snapshots:
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
-      magic-string: 1.5.1
+      magic-string: 1.5.3
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
-      tinybench: 6.2.5
+      tinybench: 6.2.6
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: 8.4.6(jiti@2.7.0)
