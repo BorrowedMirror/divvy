@@ -25,8 +25,8 @@ function rolledIndexes({ text, item_values }: StatFilter_Serialize): number[] {
 }
 
 function average(text: string, indexes: number[]): number {
-  const all = numbers(text);
-  return indexes.reduce((sum, i) => sum + (all[i] ?? 0), 0) / indexes.length;
+  const rolled = numbers(text).filter((_, i) => indexes.includes(i));
+  return rolled.reduce((sum, n) => sum + n, 0) / rolled.length;
 }
 
 /** The listed item's mods against the stats of the item being priced, and the stats it lacks. */
