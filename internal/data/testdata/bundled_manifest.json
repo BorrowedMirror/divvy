@@ -8,7 +8,7 @@
       "https://www.pathofexile.com/api/trade2/data/stats"
     ],
     "sha256": "[sha256]",
-    "records": 9591
+    "records": 9592
   },
   "bases": {
     "file": "bases.json.zst",
@@ -18,7 +18,7 @@
       "https://repoe-fork.github.io/poe2/item_classes.min.json"
     ],
     "sha256": "[sha256]",
-    "records": 3566
+    "records": 3567
   },
   "uniques": {
     "file": "uniques.json.zst",
