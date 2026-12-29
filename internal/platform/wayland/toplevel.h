@@ -137,6 +137,8 @@ typedef struct divvy_ftl_output {
 	struct divvy_ftl_output *next;
 } divvy_ftl_output;
 
+#define DIVVY_FTL_MAX_WINDOW_OUTPUTS 16
+
 typedef struct divvy_ftl_window {
 	struct wl_proxy *handle;
 	struct divvy_ftl *ftl;
@@ -145,8 +147,10 @@ typedef struct divvy_ftl_window {
 	// Steam's own windows, such as the game's Properties dialog, carry the game's title too.
 	int steam;
 	int activated, pending_activated, fullscreen, pending_fullscreen;
-	// The output the window last entered; NULL before it enters one.
-	struct wl_proxy *output;
+	// The outputs the window is on, the last entered last. A window can reach onto a second
+	// output and leave it again without entering the first anew.
+	struct wl_proxy *outputs[DIVVY_FTL_MAX_WINDOW_OUTPUTS];
+	int n_outputs;
 	struct divvy_ftl_window *next;
 } divvy_ftl_window;
 
@@ -181,9 +185,10 @@ static void divvy_ftl_update(divvy_ftl *ftl) {
 	ftl->game_fullscreen = game && game->fullscreen;
 	ftl->game_id = game ? game->id : 0;
 	ftl->game_x = ftl->game_y = ftl->game_width = ftl->game_height = 0;
-	if (!game || !game->output) return;
+	if (!game || !game->n_outputs) return;
+	struct wl_proxy *output = game->outputs[game->n_outputs - 1];
 	for (divvy_ftl_output *o = ftl->outputs; o; o = o->next) {
-		if (o->proxy != game->output) continue;
+		if (o->proxy != output) continue;
 		if (o->has_logical) {
 			ftl->game_x = o->lx;
 			ftl->game_y = o->ly;
@@ -250,17 +255,26 @@ static void divvy_ftl_app_id(void *data, struct wl_proxy *h, const char *id) {
 	w->steam = strcmp(id, "steam") == 0;
 }
 
+static void divvy_ftl_remove_window_output(divvy_ftl_window *w, struct wl_proxy *o) {
+	int n = 0;
+	for (int i = 0; i < w->n_outputs; i++) {
+		if (w->outputs[i] != o) w->outputs[n++] = w->outputs[i];
+	}
+	w->n_outputs = n;
+}
+
 static void divvy_ftl_output_enter(void *data, struct wl_proxy *h, struct wl_proxy *o) {
 	divvy_ftl_window *w = data;
 	(void)h;
-	w->output = o;
+	divvy_ftl_remove_window_output(w, o);
+	if (w->n_outputs < DIVVY_FTL_MAX_WINDOW_OUTPUTS) w->outputs[w->n_outputs++] = o;
 	divvy_ftl_update(w->ftl);
 }
 
 static void divvy_ftl_output_leave(void *data, struct wl_proxy *h, struct wl_proxy *o) {
 	divvy_ftl_window *w = data;
 	(void)h;
-	if (w->output == o) w->output = NULL;
+	divvy_ftl_remove_window_output(w, o);
 	divvy_ftl_update(w->ftl);
 }
 
@@ -402,7 +416,7 @@ static void divvy_ftl_global_remove(void *data, struct wl_registry *r, uint32_t 
 		if (o->name != name) continue;
 		*p = o->next;
 		for (divvy_ftl_window *w = ftl->windows; w; w = w->next) {
-			if (w->output == o->proxy) w->output = NULL;
+			divvy_ftl_remove_window_output(w, o->proxy);
 		}
 		if (o->xdg) wl_proxy_marshal_flags(o->xdg, 0, NULL, 1, WL_MARSHAL_FLAG_DESTROY);
 		wl_proxy_destroy(o->proxy);

@@ -97,12 +97,15 @@ func (f *Flow) followWaylandGame(ctx context.Context) {
 		for ev := range events {
 			switch ev.Type {
 			case platform.WindowFound:
+				slog.Info("game window found", "output", ev.Info.Rect, "focused", ev.Info.Focused)
 				f.gameFound(ev.Info.Rect)
 			case platform.WindowMoved:
 				f.gameMoved(ev.Rect)
 			case platform.WindowLost:
+				slog.Info("game window lost")
 				f.gameLost()
 			case platform.WindowFocusChanged:
+				slog.Debug("game focus changed", "focused", ev.Focused)
 				// Always when the panel covers the output; pinned, only if the user asked for that.
 				if ev.Focused && st.overlayVisible.Load() &&
 					(!st.pinned.Load() || st.Settings().Overlay.ClosePinnedOnGameFocus) {

@@ -3,6 +3,8 @@
 package wayland
 
 import (
+	"os/exec"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -194,11 +196,29 @@ func gameFocusScenario(t *testing.T, parts platform.Parts) {
 	nextEvent(t, events, func(ev platform.WindowEvent) bool { return ev.Type == platform.WindowFocusChanged && !ev.Focused })
 	assert.False(t, parts.WindowTracker.IsGameFocused())
 
+	// Under Proton the game opens reaching onto the next output, then leaves only that one.
+	swayRun(t, "create_output")
+	swayRun(t, gameCriteria+" floating enable, move absolute position "+strconv.Itoa(int(rect.X)+int(rect.Width)-50)+" 100")
+	nextEvent(t, events, func(ev platform.WindowEvent) bool { return ev.Type == platform.WindowMoved && ev.Rect != rect })
+	swayRun(t, gameCriteria+" move absolute position "+strconv.Itoa(int(rect.X)+100)+" 100")
+	nextEvent(t, events, func(ev platform.WindowEvent) bool {
+		require.NotEqual(t, platform.WindowLost, ev.Type, "still on the first output")
+		return ev.Type == platform.WindowMoved && ev.Rect == rect
+	})
+
 	// Last: sway gives no other window focus over a fullscreen one.
 	gtkTestFullscreen(game)
 	ev = nextEvent(t, events, func(ev platform.WindowEvent) bool { return ev.Type == platform.WindowMoved })
 	assert.True(t, ev.Fullscreen)
 	assert.Equal(t, rect, ev.Rect, "still the same output")
+}
+
+const gameCriteria = `[title="^` + platform.GameWindowTitle + `$"]`
+
+func swayRun(t *testing.T, command string) {
+	t.Helper()
+	out, err := exec.Command("swaymsg", command).CombinedOutput()
+	require.NoError(t, err, "%s: %s", command, out)
 }
 
 // nextEvent iterates the GTK main loop until the tracker sends an event that matches.
