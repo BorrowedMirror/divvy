@@ -116,7 +116,13 @@ const SEARCH_INDEX: Record<(typeof TABS)[number], string[]> = {
     "hotkeys.hold",
     "hotkeys.advancedCopy",
   ],
-  summary: ["summary.sections", "hotkeys.price_check", "hotkeys.compare_build", "pob.classes"],
+  summary: [
+    "summary.sections",
+    "hotkeys.price_check",
+    "hotkeys.compare_build",
+    "summary.compareListings",
+    "pob.classes",
+  ],
   ingame: ["ingame.chat", "ingame.gameLog", "ingame.stash", "ingame.ctrlScroll"],
   trade: [
     "settings.source",
@@ -1292,6 +1298,14 @@ function SummaryTab({ s, update }: TabProps) {
             </div>
           );
         })}
+      </Group>
+      <Group title={t("results.listings")}>
+        <SwitchField
+          label={t("summary.compareListings")}
+          description={t("summary.compareListingsHelp")}
+          checked={s.summary.compare_listings}
+          onChange={(compare_listings) => update((d) => ({ ...d, summary: { ...d.summary, compare_listings } }))}
+        />
       </Group>
       {s.pob.enabled && sections.includes("compare_build") && (
         <Group title={t("pob.classes")}>

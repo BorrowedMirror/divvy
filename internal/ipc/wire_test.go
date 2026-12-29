@@ -155,7 +155,7 @@ func TestPayloadsPopulated(t *testing.T) {
 	}, nil)
 	summary.TradeURL = new("https://www.pathofexile.com/trade2/search/poe2/Standard/abc")
 	assert.JSONEq(t, `{"summary":{"source":"trade","total":2,"listings":[{"id":"a","price":{"amount":1.5,"currency":"divine"},`+
-		`"seller":"seller#1","online":true,"indexed":null,"item_level":null,"stack_size":null,"whisper":null,"equivalent":null}],`+
+		`"seller":"seller#1","online":true,"indexed":null,"item_level":null,"stack_size":null,"whisper":null,"equivalent":null,"item":null}],`+
 		`"min":{"amount":1.5,"currency":"divine"},"median":{"amount":1.5,"currency":"divine"},"max":{"amount":1.5,"currency":"divine"},`+
 		`"trade_url":"https://www.pathofexile.com/trade2/search/poe2/Standard/abc"}}`, wailsJSON(t, PriceReady{Summary: summary}))
 

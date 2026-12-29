@@ -11,7 +11,57 @@
     "item_level": 40,
     "stack_size": null,
     "whisper": "@Char1 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [],
+      "mods": [
+        {
+          "text": "15% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "50% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+10 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": false,
+      "unidentified": false
+    }
   },
   {
     "id": "7de4152805fb954495a45b2f92bef3d8dd052d8c333b128748ae7b661430eac4",
@@ -25,7 +75,57 @@
     "item_level": 73,
     "stack_size": null,
     "whisper": "@Char2 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [],
+      "mods": [
+        {
+          "text": "11% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "64% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+10 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": false,
+      "unidentified": false
+    }
   },
   {
     "id": "46ef1c2f63ce1c11c4c4a73daa149041a0050dd22b4d76370ce4e512bf3e16c0",
@@ -39,7 +139,63 @@
     "item_level": 79,
     "stack_size": null,
     "whisper": "@Char3 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [
+        {
+          "name": "Quality (Attribute Modifiers)",
+          "value": "+20%",
+          "augmented": true
+        }
+      ],
+      "mods": [
+        {
+          "text": "15% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "59% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+12 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": true,
+      "unidentified": false
+    }
   },
   {
     "id": "2d21fd92b9b59184dd4c6d67d0b80237c6dd2ed67871345b0c13c67cccd08a10",
@@ -53,7 +209,57 @@
     "item_level": 80,
     "stack_size": null,
     "whisper": "@Char4 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [],
+      "mods": [
+        {
+          "text": "8% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "60% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+10 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": true,
+      "unidentified": false
+    }
   },
   {
     "id": "e643dd4bd5154c655a7b8b1c5056c7ffa9ae24df55408f5e2c87e08a41f3a68d",
@@ -67,7 +273,57 @@
     "item_level": 82,
     "stack_size": null,
     "whisper": "@Char5 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [],
+      "mods": [
+        {
+          "text": "6% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "69% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+10 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": false,
+      "unidentified": false
+    }
   },
   {
     "id": "aeb5a12c54d9fb6d691fe8fadc7a71c2872b62a56778fec8b39356b6b15f631f",
@@ -81,6 +337,56 @@
     "item_level": 79,
     "stack_size": null,
     "whisper": "@Char6 Hi, I would like to buy your item listed in Standard",
-    "equivalent": null
+    "equivalent": null,
+    "item": {
+      "name": "Andvarius",
+      "base_type": "Gold Ring",
+      "rarity": "unique",
+      "properties": [],
+      "mods": [
+        {
+          "text": "7% increased Rarity of Items found",
+          "stat_id": "implicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 6,
+              "max": 15
+            }
+          ]
+        },
+        {
+          "text": "60% increased Rarity of Items found",
+          "stat_id": "explicit.stat_3917489142",
+          "totals": [],
+          "tiers": [],
+          "ranges": [
+            {
+              "min": 50,
+              "max": 70
+            }
+          ]
+        },
+        {
+          "text": "+10 to Dexterity",
+          "stat_id": "explicit.stat_3261801346",
+          "totals": [
+            "pseudo.pseudo_total_dexterity"
+          ],
+          "tiers": [],
+          "ranges": []
+        },
+        {
+          "text": "-20% to all Elemental Resistances",
+          "stat_id": "explicit.stat_2901986750",
+          "totals": [],
+          "tiers": [],
+          "ranges": []
+        }
+      ],
+      "corrupted": true,
+      "unidentified": false
+    }
   }
 ]

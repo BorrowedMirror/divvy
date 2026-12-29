@@ -31,6 +31,8 @@ type Listing struct {
 	// The price in divine (worth one or more) or exalted, when it is in another currency and
 	// exchange rates are known.
 	Equivalent *Price `json:"equivalent"`
+	// The listed item (trade site searches only).
+	Item *ListingItem `json:"item"`
 }
 
 // PriceSourceKind says where a price came from.

@@ -121,7 +121,12 @@
     "whisperCopiedHelp": "Cole no chat do jogo com Ctrl+V.",
     "sellerCount_one": "{{count}} anúncio deste vendedor",
     "sellerCount_many": "{{count}} anúncios deste vendedor",
-    "sellerCount_other": "{{count}} anúncios deste vendedor"
+    "sellerCount_other": "{{count}} anúncios deste vendedor",
+    "item": {
+      "missing": "Falta em relação ao item consultado: {{list}}",
+      "same": "igual",
+      "range": "{{min}} a {{max}}"
+    }
   },
   "age": {
     "now": "agora mesmo"
@@ -579,6 +584,8 @@
       "price_check": "Preços e anúncios, com os filtros para buscar de novo.",
       "compare_build": "O que o item mudaria na build aberta no PoB Redux."
     },
-    "needsPob": "Aparece quando \"{{setting}}\" está ativado, na aba {{tab}}."
+    "needsPob": "Aparece quando \"{{setting}}\" está ativado, na aba {{tab}}.",
+    "compareListings": "Comparar anúncios com o item consultado",
+    "compareListingsHelp": "Aponte para um anúncio para ver o item. Esta opção mostra também como os mods dele diferem dos do item que você consultou."
   }
 }

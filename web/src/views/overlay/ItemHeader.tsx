@@ -2,19 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import { RarityIcon, WarningIcon } from "@components/icons";
 import { cx } from "@lib/cx";
-import type { ParsedItem_Serialize, Rarity } from "@src/bindings";
-
-const PILL = "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5";
-
-const RARITY_CLASS: Record<Rarity, string> = {
-  normal: "text-rarity-normal",
-  magic: "text-rarity-magic",
-  rare: "text-rarity-rare",
-  unique: "text-rarity-unique",
-  currency: "text-rarity-currency",
-  gem: "text-rarity-gem",
-  other: "text-fg",
-};
+import { PILL, RARITY_CLASS } from "@lib/itemStyle";
+import type { ParsedItem_Serialize } from "@src/bindings";
 
 export function ItemHeader({ item }: { item: ParsedItem_Serialize }) {
   const { t } = useTranslation();

@@ -340,7 +340,7 @@ const defaultSettingsJSON = `{"version":3,` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/tradewith @last","send":true},` +
 	`{"chord":{"modifiers":[],"key":""},"text":"/hideout @last","send":true}],"game_log":""},` +
 	`"stash":{"searches":[],"ctrl_scroll_tabs":false},` +
-	`"summary":{"sections":["compare_build","price_check"]},` +
+	`"summary":{"sections":["compare_build","price_check"],"compare_listings":true},` +
 	`"pob":{"enabled":false,"port":7315,"classes":["weapon","shield","buckler","focus","quiver",` +
 	`"helmet","body_armour","gloves","boots","amulet","ring","belt","jewel"],"both_slots":true},` +
 	`"ui":{"language":"en","theme":"system","palette":"ember","start_minimised":true,"check_updates":true,` +

@@ -108,7 +108,7 @@ in Ember dark, the default, with every palette in dark and light under it.
 
 ### Item summary
 
-<img src="images/settings-item-summary.png" width="896" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build">
+<img src="images/settings-item-summary.png" width="896" alt="The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build">
 
 <details>
 <summary>Every palette, dark and light</summary>
@@ -116,11 +116,11 @@ in Ember dark, the default, with every palette in dark and light under it.
 <table>
 <tr><th>Dark</th><th>Light</th></tr>
 <tr><th colspan="2">Ember</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-item-summary.png" alt="Ember dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-ember-light.png" alt="Ember light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary.png" alt="Ember dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-ember-light.png" alt="Ember light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td></tr>
 <tr><th colspan="2">Graphite</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-dark.png" alt="Graphite dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-light.png" alt="Graphite light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-dark.png" alt="Graphite dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-graphite-light.png" alt="Graphite light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td></tr>
 <tr><th colspan="2">Abyss</th></tr>
-<tr><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-dark.png" alt="Abyss dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-light.png" alt="Abyss light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, and the item types to compare with the build"></td></tr>
+<tr><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-dark.png" alt="Abyss dark: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td><td width="50%" valign="top"><img src="images/settings-item-summary-abyss-light.png" alt="Abyss light: The Item summary tab: the build comparison and the price check, each switched on and in order from top to bottom, comparing listings with the checked item, and the item types to compare with the build"></td></tr>
 </table>
 
 </details>

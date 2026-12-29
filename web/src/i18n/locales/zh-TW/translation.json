@@ -117,7 +117,12 @@
     "copyWhisper": "複製給 {{seller}} 的密語",
     "whisperCopied": "已複製密語",
     "whisperCopiedHelp": "在遊戲聊天框中按 Ctrl+V 貼上。",
-    "sellerCount_other": "此賣家的 {{count}} 筆刊登"
+    "sellerCount_other": "此賣家的 {{count}} 筆刊登",
+    "item": {
+      "missing": "與所查物品相比缺少：{{list}}",
+      "same": "相同",
+      "range": "{{min}} 至 {{max}}"
+    }
   },
   "age": {
     "now": "剛剛"
@@ -557,6 +562,8 @@
       "price_check": "價格與刊登，以及用於重新搜尋的篩選條件。",
       "compare_build": "該物品會為 PoB Redux 中開啟的流派帶來哪些變化。"
     },
-    "needsPob": "在「{{tab}}」分頁開啟「{{setting}}」後顯示。"
+    "needsPob": "在「{{tab}}」分頁開啟「{{setting}}」後顯示。",
+    "compareListings": "將刊登物品與所查物品比較",
+    "compareListingsHelp": "指向一筆刊登即可查看其物品。開啟後還會顯示其詞綴與所查物品有何差異。"
   }
 }

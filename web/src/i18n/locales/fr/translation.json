@@ -121,7 +121,12 @@
     "whisperCopiedHelp": "Collez-le dans le chat du jeu avec Ctrl+V.",
     "sellerCount_one": "{{count}} annonce de ce vendeur",
     "sellerCount_many": "{{count}} d'annonces de ce vendeur",
-    "sellerCount_other": "{{count}} annonces de ce vendeur"
+    "sellerCount_other": "{{count}} annonces de ce vendeur",
+    "item": {
+      "missing": "Absent par rapport à l'objet vérifié : {{list}}",
+      "same": "identique",
+      "range": "{{min}} à {{max}}"
+    }
   },
   "age": {
     "now": "à l'instant"
@@ -579,6 +584,8 @@
       "price_check": "Prix et annonces, avec les filtres pour relancer la recherche.",
       "compare_build": "Ce que l'objet changerait dans le build ouvert dans PoB Redux."
     },
-    "needsPob": "Affiché lorsque « {{setting}} » est activé, dans l'onglet {{tab}}."
+    "needsPob": "Affiché lorsque « {{setting}} » est activé, dans l'onglet {{tab}}.",
+    "compareListings": "Comparer les annonces avec l'objet vérifié",
+    "compareListingsHelp": "Pointez une annonce pour voir son objet. Cette option ajoute les différences entre ses mods et ceux de l'objet que vous avez vérifié."
   }
 }

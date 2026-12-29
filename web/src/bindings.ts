@@ -699,6 +699,8 @@ export type Listing_Serialize = {
 	 * exchange rates are known.
 	 */
 	equivalent: Price_Serialize | null,
+	/** The listed item (trade site searches only). */
+	item: ListingItem_Serialize | null,
 };
 export type Listing_Deserialize = {
 	id: string,
@@ -716,6 +718,8 @@ export type Listing_Deserialize = {
 	 * exchange rates are known.
 	 */
 	equivalent?: Price_Deserialize | null,
+	/** The listed item (trade site searches only). */
+	item?: ListingItem_Deserialize | null,
 };
 
 /**
@@ -723,6 +727,56 @@ export type Listing_Deserialize = {
  * shown).
  */
 export type ListingColumn = "seller" | "item_level" | "stock" | "listed";
+
+/** ListingItem is the item behind a trade listing, as the trade site describes it. */
+export type ListingItem = ListingItem_Serialize | ListingItem_Deserialize;
+export type ListingItem_Serialize = {
+	/** Name of a rare or unique; nil for other items, which only have a BaseType. */
+	name: string | null,
+	/** BaseType is the type line; for a magic item it includes the affix names. */
+	base_type: string,
+	rarity: Rarity,
+	properties: Property_Serialize[],
+	mods: ListingMod_Serialize[],
+	corrupted: boolean,
+	unidentified: boolean,
+};
+export type ListingItem_Deserialize = {
+	/** Name of a rare or unique; nil for other items, which only have a BaseType. */
+	name?: string | null,
+	/** BaseType is the type line; for a magic item it includes the affix names. */
+	base_type: string,
+	rarity: Rarity,
+	properties: Property_Deserialize[],
+	mods: ListingMod_Deserialize[],
+	corrupted: boolean,
+	unidentified: boolean,
+};
+
+/** ListingMod is one stat of a [ListingItem]: the sum of every mod that grants it. */
+export type ListingMod = ListingMod_Serialize | ListingMod_Deserialize;
+export type ListingMod_Serialize = {
+	text: string,
+	/** Trade stat id, e.g. `explicit.stat_3299347043`. */
+	stat_id: string,
+	/** Totals are the pseudo stats this one counts towards, e.g. `pseudo.pseudo_total_life`. */
+	totals: string[],
+	/** Tiers of the summed mods as the trade site prints them, e.g. `P3` for a prefix. */
+	tiers: string[],
+	/** Ranges are the summed roll ranges, one per value; empty when unknown or fixed. */
+	ranges: ValueRange_Serialize[],
+};
+export type ListingMod_Deserialize = {
+	text: string,
+	/** Trade stat id, e.g. `explicit.stat_3299347043`. */
+	stat_id: string,
+	/** Totals are the pseudo stats this one counts towards, e.g. `pseudo.pseudo_total_life`. */
+	totals: string[],
+	/** Tiers of the summed mods as the trade site prints them, e.g. `P3` for a prefix. */
+	tiers: string[],
+	/** Ranges are the summed roll ranges, one per value; empty when unknown or fixed. */
+	ranges: ValueRange_Deserialize[],
+};
 
 /** LookupSite is a site an item can be looked up on from the panel. Sent to the frontend. */
 export type LookupSite = "poe2db" | "wiki" | "craft_of_exile";
@@ -1442,6 +1496,11 @@ export type SummarySection =
 export type SummarySettings = {
 	/** Sections are shown from top to bottom. */
 	sections: SummarySection[],
+	/**
+	 * CompareListings adds how a listed item differs from the copied one to the card shown when
+	 * pointing at a listing.
+	 */
+	compare_listings: boolean,
 };
 export type SummarySettings_Serialize = SummarySettings;
 export type SummarySettings_Deserialize = SummarySettings;

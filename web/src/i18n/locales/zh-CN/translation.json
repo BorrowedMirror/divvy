@@ -117,7 +117,12 @@
     "copyWhisper": "复制发给 {{seller}} 的私聊",
     "whisperCopied": "已复制私聊",
     "whisperCopiedHelp": "在游戏聊天框中按 Ctrl+V 粘贴。",
-    "sellerCount_other": "该卖家的 {{count}} 条在售"
+    "sellerCount_other": "该卖家的 {{count}} 条在售",
+    "item": {
+      "missing": "与所查物品相比缺少：{{list}}",
+      "same": "相同",
+      "range": "{{min}} 至 {{max}}"
+    }
   },
   "age": {
     "now": "刚刚"
@@ -557,6 +562,8 @@
       "price_check": "价格和在售物品，以及用于重新搜索的筛选条件。",
       "compare_build": "该物品会给 PoB Redux 中打开的构筑带来哪些变化。"
     },
-    "needsPob": "在“{{tab}}”选项卡中开启“{{setting}}”后显示。"
+    "needsPob": "在“{{tab}}”选项卡中开启“{{setting}}”后显示。",
+    "compareListings": "将在售物品与所查物品对比",
+    "compareListingsHelp": "指向一条在售信息即可查看其物品。开启后还会显示其词缀与所查物品有何差异。"
   }
 }

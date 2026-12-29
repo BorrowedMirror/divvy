@@ -7,6 +7,8 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
+
+	"github.com/BorrowedMirror/divvy/internal/core"
 )
 
 // League is one entry of `data/leagues`.
@@ -35,8 +37,9 @@ type fetchEntry struct {
 }
 
 type fetchItem struct {
-	ItemLevel *uint32 `json:"ilvl"`
-	StackSize *uint32 `json:"stackSize"`
+	ItemLevel *uint32           `json:"ilvl"`
+	StackSize *uint32           `json:"stackSize"`
+	Details   *core.ListingItem `json:"-"`
 }
 
 type fetchListing struct {

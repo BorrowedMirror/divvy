@@ -137,7 +137,11 @@ describe("settings store", () => {
 
   test("external change keeps unsaved item summary and PoB Redux edits", () => {
     s().load(settings());
-    s().update((x) => ({ ...x, summary: { sections: ["price_check"] }, pob: { ...x.pob, both_slots: false } }));
+    s().update((x) => ({
+      ...x,
+      summary: { sections: ["price_check"], compare_listings: true },
+      pob: { ...x.pob, both_slots: false },
+    }));
     s().external({ ...settings(), ui: { ...settings().ui, language: "de" } });
     expect(s().draft).toMatchObject({
       summary: { sections: ["price_check"] },

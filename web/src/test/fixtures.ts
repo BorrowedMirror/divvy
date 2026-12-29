@@ -6,6 +6,7 @@ import type {
   IpcError_Serialize,
   ItemCopied_Serialize,
   League_Serialize,
+  ListingItem_Serialize,
   ParsedItem_Serialize,
   PriceSummary_Serialize,
   Settings_Serialize,
@@ -112,6 +113,41 @@ export function itemCopied(overrides: Partial<ItemCopied_Serialize> = {}): ItemC
   return { item: parsedItem(), filters: filterSet(), pinned: false, sections: ["price_check"], ...overrides };
 }
 
+export function listingItem(overrides: Partial<ListingItem_Serialize> = {}): ListingItem_Serialize {
+  return {
+    name: "Foe Crown",
+    base_type: "Expert Hunter Hood",
+    rarity: "rare",
+    properties: [{ name: "Evasion Rating", value: "471", augmented: true }],
+    mods: [
+      {
+        text: "29% increased Evasion Rating",
+        stat_id: "explicit.stat_124859000",
+        totals: [],
+        tiers: ["P3"],
+        ranges: [{ min: 27, max: 32 }],
+      },
+      {
+        text: "+97 to maximum Life",
+        stat_id: "explicit.stat_3299347043",
+        totals: ["pseudo.pseudo_total_life"],
+        tiers: ["P6", "P4"],
+        ranges: [{ min: 80, max: 104 }],
+      },
+      {
+        text: "15% increased Light Radius",
+        stat_id: "explicit.stat_1263695895",
+        totals: [],
+        tiers: ["S1"],
+        ranges: [],
+      },
+    ],
+    corrupted: false,
+    unidentified: false,
+    ...overrides,
+  };
+}
+
 export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): PriceSummary_Serialize {
   return {
     source: "trade",
@@ -127,6 +163,7 @@ export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): P
         stack_size: null,
         whisper: "@ExileOne Hi, I would like to buy your Gale Coil",
         equivalent: null,
+        item: listingItem(),
       },
       {
         id: "b2",
@@ -138,6 +175,7 @@ export function priceSummary(overrides: Partial<PriceSummary_Serialize> = {}): P
         stack_size: null,
         whisper: null,
         equivalent: null,
+        item: null,
       },
     ],
     min: { amount: 2, currency: "divine" },
@@ -193,7 +231,7 @@ export function settings(overrides: Partial<Settings_Serialize> = {}): Settings_
     },
     chat: { commands: [{ chord: { modifiers: [], key: "F5" }, text: "/hideout", send: true }], game_log: "" },
     stash: { searches: [], ctrl_scroll_tabs: false },
-    summary: { sections: ["compare_build", "price_check"] },
+    summary: { sections: ["compare_build", "price_check"], compare_listings: true },
     pob: {
       enabled: false,
       port: 7315,
