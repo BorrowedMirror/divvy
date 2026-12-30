@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T16:13:43.862972286Z",
-  "game_version": "1.0.1.2.2",
+  "generated_at": "2026-12-30T22:12:39.452888064Z",
+  "game_version": "1.0.1.2.3",
   "stats": {
     "file": "stats.json.zst",
     "sources": [
