@@ -93,7 +93,9 @@ func TestWaylandCardKeyboardOnlyForAPinnedCoveringPanel(t *testing.T) {
 	assert.False(t, d.coveringOutput(&d.overlay), "unpinned: the panel already has the keyboard")
 	a.st.pinned.Store(true)
 	a.cardKeyboard(true)
-	assert.True(t, d.takesKeyboard())
+	assert.Equal(t, platform.KeyboardExclusive, d.keyboardMode())
+	a.cardKeyboard(false)
+	assert.Equal(t, platform.KeyboardNone, d.keyboardMode())
 }
 
 func TestWaylandPanelIsAnchoredToTheNearerEdge(t *testing.T) {

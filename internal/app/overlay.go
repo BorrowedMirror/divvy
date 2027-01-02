@@ -159,7 +159,34 @@ func (f *Flow) cardKeyboard(want bool) {
 	if st.backend != platform.BackendWayland || !st.pinned.Load() || !st.overlayVisible.Load() || !st.layout().Cover {
 		return
 	}
-	f.d.CoverOutput(f.d.Overlay(), true, want)
+	mode := platform.KeyboardNone
+	if want {
+		mode = platform.KeyboardExclusive
+	}
+	f.d.CoverOutput(f.d.Overlay(), true, mode)
+}
+
+const keyboardFallback = 250 * time.Millisecond
+
+// Some compositors (sway 1.10) do not focus a surface that opens with the keyboard on demand.
+// Exclusive is the last resort: no other window can be typed in until w closes.
+func (f *Flow) ensureKeyboard(w Window, wanted func() bool) {
+	f.goSafe("keyboard fallback", func() {
+		if !f.sleep(keyboardFallback) || !wanted() || w.IsFocused() {
+			return
+		}
+		slog.Debug("covering window not focused; taking the keyboard exclusively")
+		f.d.CoverOutput(w, true, platform.KeyboardExclusive)
+	})
+}
+
+func (f *Flow) ensurePanelKeyboard() {
+	st := f.st
+	if st.backend != platform.BackendWayland || st.pinned.Load() || !st.layout().Cover {
+		return
+	}
+	seq := st.showSeq.Load()
+	f.ensureKeyboard(f.d.Overlay(), func() bool { return f.shown(seq) && !st.pinned.Load() })
 }
 
 // cardRegion is the card's box in a covering window (CSS px), reported by the web view
@@ -207,7 +234,11 @@ func (f *Flow) layoutOverlay(w Window, card point) {
 	if st.backend == platform.BackendWayland {
 		f.toGameOutput(w)
 	}
-	if st.backend == platform.BackendWayland && f.d.CoverOutput(w, true, !st.pinned.Load()) {
+	keyboard := platform.KeyboardOnDemand
+	if st.pinned.Load() {
+		keyboard = platform.KeyboardNone
+	}
+	if st.backend == platform.BackendWayland && f.d.CoverOutput(w, true, keyboard) {
 		f.setLayout(f.waylandLayout(zoom))
 		f.setCardRegion(w)
 		return
@@ -284,6 +315,7 @@ func (f *Flow) showOverlay() {
 	f.updatePanelDimmed()
 	seq := st.showSeq.Add(1)
 	f.startFocusGuard(seq, gameID)
+	f.ensurePanelKeyboard()
 	f.reassertCardPosition(seq)
 	f.startPinnedHover(seq, gameID)
 	f.emitOverlayState()
@@ -418,6 +450,7 @@ func (f *Flow) setOverlayPinned(pinned bool) {
 		if err := f.d.BringToFront(w, f.gameID(), true); err != nil {
 			st.RecordError("overlay focus", err)
 		}
+		f.ensurePanelKeyboard()
 	}
 	f.emitOverlayState()
 }

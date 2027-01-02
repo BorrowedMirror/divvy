@@ -333,7 +333,7 @@ func TestServiceForwardsTheSimpleCommands(t *testing.T) {
 		_, _, w, h := d.overlay.Bounds()
 		assert.Equal(t, [2]int32{500, 300}, [2]int32{w, h})
 		require.NoError(t, s.CardKeyboard(true))
-		assert.False(t, d.takesKeyboard(), "only Wayland-native")
+		assert.Equal(t, platform.KeyboardNone, d.keyboardMode(), "only Wayland-native")
 		require.NoError(t, s.CardRegion(0, 0, 420, 300))
 		assert.Equal(t, cardBox{width: 420, height: 300}, a.st.cardBox())
 		require.NoError(t, s.ResizeCard(true))
