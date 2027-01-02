@@ -70,10 +70,12 @@ static void divvy_ls_cover_now(GtkWindow *w) {
 	GObject *o = G_OBJECT(w);
 	int on = GPOINTER_TO_INT(g_object_get_data(o, "divvy-cover"));
 	if (on) {
-		int keyboard = GPOINTER_TO_INT(g_object_get_data(o, "divvy-cover-keyboard"));
-		// Not even on demand without it: a compositor whose focus follows the mouse would hand
-		// the surface the keyboard on hover, and keys held down in the game would stick.
-		gtk_layer_set_keyboard_mode(w, keyboard ? GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE : GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+		GtkLayerShellKeyboardMode mode = GPOINTER_TO_INT(g_object_get_data(o, "divvy-cover-keyboard"));
+		// Relaxing a mapped surface makes the compositor focus the window below, usually the
+		// game, which closes the panel.
+		int relaxes = mode == GTK_LAYER_SHELL_KEYBOARD_MODE_ON_DEMAND && gtk_widget_get_mapped(GTK_WIDGET(w)) &&
+			gtk_layer_get_keyboard_mode(w) == GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE;
+		if (!relaxes) gtk_layer_set_keyboard_mode(w, mode);
 	}
 	if (on == GPOINTER_TO_INT(g_object_get_data(o, "divvy-cover-applied"))) return;
 	g_object_set_data(o, "divvy-cover-applied", GINT_TO_POINTER(on));
@@ -149,16 +151,16 @@ static gboolean divvy_ls_on_map(GtkWidget *widget, GdkEvent *event, gpointer dat
 	return FALSE;
 }
 
-// divvy_ls_cover stretches the layer surface over its whole output, taking the keyboard or
-// taking it only when clicked (on), or puts it back against the right (or left) output edge
-// with the keyboard on demand. A hidden window covers at once, so it is mapped at the output's
-// size: mapped at the card's size and then stretched, the web view went on presenting the
-// card-sized frame it had drawn. It goes back against the edge when it is next shown.
-static int divvy_ls_cover(GtkWindow *w, int on, int keyboard, int right, int top, int side) {
+// divvy_ls_cover stretches the layer surface over its whole output with the given keyboard mode
+// (on), or puts it back against the right (or left) output edge with the keyboard on demand. A
+// hidden window covers at once, so it is mapped at the output's size: mapped at the card's size
+// and then stretched, the web view went on presenting the card-sized frame it had drawn. It goes
+// back against the edge when it is next shown.
+static int divvy_ls_cover(GtkWindow *w, int on, GtkLayerShellKeyboardMode keyboard, int right, int top, int side) {
 	if (!gtk_layer_is_layer_window(w)) return DIVVY_LS_NOT_LAYER;
 	GObject *o = G_OBJECT(w);
 	g_object_set_data(o, "divvy-cover", GINT_TO_POINTER(on != 0));
-	g_object_set_data(o, "divvy-cover-keyboard", GINT_TO_POINTER(keyboard != 0));
+	g_object_set_data(o, "divvy-cover-keyboard", GINT_TO_POINTER(keyboard));
 	g_object_set_data(o, "divvy-edge-right", GINT_TO_POINTER(right));
 	g_object_set_data(o, "divvy-edge-top", GINT_TO_POINTER(top));
 	g_object_set_data(o, "divvy-edge-side", GINT_TO_POINTER(side));

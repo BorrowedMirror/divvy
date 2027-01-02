@@ -68,10 +68,10 @@ type Desktop interface {
 	SetFullscreen(w Window, on bool)
 	// MoveDirect moves w without the toolkit's "already there" shortcut (X11).
 	MoveDirect(w Window, x, y int32) error
-	// CoverOutput stretches a layer-shell window over its whole output, with or without the
-	// keyboard, or puts it back against its edge, and reports whether w now covers its output
-	// (Wayland-native).
-	CoverOutput(w Window, on, keyboard bool) bool
+	// CoverOutput stretches a layer-shell window over its whole output, taking the keyboard as
+	// keyboard says, or puts it back against its edge, and reports whether w now covers its
+	// output (Wayland-native).
+	CoverOutput(w Window, on bool, keyboard platform.KeyboardMode) bool
 	// SetInputRegion limits a covering window's pointer input to a rectangle (logical px); a zero
 	// rectangle gives it the whole window (Wayland-native).
 	SetInputRegion(w Window, rect platform.Rect)

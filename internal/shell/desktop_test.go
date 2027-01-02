@@ -131,8 +131,8 @@ func (s *fullStyler) SetRoundedShape(w, h, r int32) error {
 	return s.record("round %dx%d r%d", w, h, r)
 }
 
-func (s *fullStyler) CoverOutput(on, keyboard bool) error {
-	return s.record("cover %v keyboard %v", on, keyboard)
+func (s *fullStyler) CoverOutput(on bool, keyboard platform.KeyboardMode) error {
+	return s.record("cover %v keyboard %d", on, keyboard)
 }
 
 func (s *fullStyler) SetInputRegion(r platform.Rect) error {
@@ -668,16 +668,16 @@ func TestCoverOutput(t *testing.T) {
 	s := &fullStyler{}
 	w, _ := styled(d, s)
 
-	assert.True(t, d.CoverOutput(w, true, true))
-	assert.False(t, d.CoverOutput(w, false, false))
-	assert.Equal(t, []string{"cover true keyboard true", "cover false keyboard false"}, s.recorded())
+	assert.True(t, d.CoverOutput(w, true, platform.KeyboardExclusive))
+	assert.False(t, d.CoverOutput(w, false, platform.KeyboardNone))
+	assert.Equal(t, []string{"cover true keyboard 2", "cover false keyboard 0"}, s.recorded())
 
 	s.err = errors.New("no layer shell")
-	assert.False(t, d.CoverOutput(w, true, false))
+	assert.False(t, d.CoverOutput(w, true, platform.KeyboardNone))
 
 	w, _ = styled(d, &bareStyler{})
-	assert.False(t, d.CoverOutput(w, true, false))
-	assert.False(t, d.CoverOutput(window{w: &fakeWebview{}}, true, false))
+	assert.False(t, d.CoverOutput(w, true, platform.KeyboardNone))
+	assert.False(t, d.CoverOutput(window{w: &fakeWebview{}}, true, platform.KeyboardNone))
 }
 
 func TestMoveDirect(t *testing.T) {

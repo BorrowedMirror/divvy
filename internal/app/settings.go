@@ -30,7 +30,7 @@ func (f *Flow) ShowSettings(route string) {
 	if st.backend == platform.BackendWayland {
 		f.toGameOutput(w)
 	}
-	covering := st.backend == platform.BackendWayland && f.d.CoverOutput(w, true, true)
+	covering := st.backend == platform.BackendWayland && f.d.CoverOutput(w, true, platform.KeyboardOnDemand)
 	overlay = overlay || covering
 	wasOverlay := st.settingsOverlay.Swap(overlay)
 	w.SetFrameless(true)
@@ -64,7 +64,7 @@ func (f *Flow) ShowSettings(route string) {
 		return
 	}
 	if covering {
-		// A layer surface above every window, which takes the keyboard while it covers.
+		f.ensureKeyboard(w, w.IsVisible)
 		return
 	}
 	if err := f.d.BringToFront(w, new(g.NativeID), true); err != nil {

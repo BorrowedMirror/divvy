@@ -62,14 +62,14 @@ type (
 	UtilityWindow interface {
 		SetUtility(on bool) error
 	}
-	// OutputCoverer stretches a layer-shell surface over its whole output, with or without the keyboard
-	// (exclusively: a covering surface never takes it only on demand), or puts it back against the edge it was anchored to
-	// (Wayland-native, where the game window's position is unknown). SetInputRegion limits
-	// pointer input to a rectangle of the surface (logical px), so what lies outside reaches the
-	// windows below; a zero rectangle gives it the whole surface. MoveToOutput puts the surface
-	// on the output at a point (logical px), the game's.
+	// OutputCoverer stretches a layer-shell surface over its whole output, taking the keyboard as
+	// keyboard says, or puts it back against the edge it was anchored to (Wayland-native, where
+	// the game window's position is unknown). SetInputRegion limits pointer input to a rectangle
+	// of the surface (logical px), so what lies outside reaches the windows below; a zero
+	// rectangle gives it the whole surface. MoveToOutput puts the surface on the output at a
+	// point (logical px), the game's.
 	OutputCoverer interface {
-		CoverOutput(on, keyboard bool) error
+		CoverOutput(on bool, keyboard KeyboardMode) error
 		SetInputRegion(rect Rect) error
 		MoveToOutput(x, y int32) error
 		// CanCoverOutput reports whether the window can cover its output (a layer surface:
@@ -81,4 +81,20 @@ type (
 	LayerAnchorer interface {
 		AnchorLayer(right bool, top, side int32) error
 	}
+)
+
+// KeyboardMode is how a surface covering its output takes the keyboard (layer-shell's keyboard
+// interactivity).
+type KeyboardMode int
+
+const (
+	// KeyboardNone never takes the keyboard, not even when clicked.
+	KeyboardNone KeyboardMode = iota
+	// KeyboardOnDemand lets other windows take the keyboard. Whether the surface gets it when it
+	// opens is up to the compositor: labwc and sway 1.12 give it, sway 1.10 only on a click. A
+	// visible surface that is already exclusive stays so, as compositors hand the keyboard to
+	// another window when it is relaxed.
+	KeyboardOnDemand
+	// KeyboardExclusive keeps the keyboard from every other window while the surface is open.
+	KeyboardExclusive
 )

@@ -127,13 +127,13 @@ func (o *layerOverlay) AnchorLayer(right bool, top, side int32) error {
 
 // CoverOutput implements [platform.OutputCoverer]. Against the edge the surface takes the
 // keyboard only when clicked.
-func (o *layerOverlay) CoverOutput(on, keyboard bool) error {
+func (o *layerOverlay) CoverOutput(on bool, keyboard platform.KeyboardMode) error {
 	o.mu.Lock()
 	edge := o.edge
 	o.mu.Unlock()
 	var rc C.int
 	o.run(func() {
-		rc = C.divvy_ls_cover(o.win, cBool(on), cBool(keyboard), cBool(edge.Right), C.int(edge.Top), C.int(edge.Side))
+		rc = C.divvy_ls_cover(o.win, cBool(on), layerKeyboardMode(keyboard), cBool(edge.Right), C.int(edge.Top), C.int(edge.Side))
 	})
 	if rc == C.DIVVY_LS_NOT_LAYER {
 		return platform.Backend("overlay is not a layer-shell surface")
@@ -180,9 +180,33 @@ func (o *layerOverlay) anchor(a Anchor) error {
 	return nil
 }
 
-// isLayer and isMapped are for tests; GTK main thread only.
+// isLayer, isMapped and keyboardMode are for tests; GTK main thread only.
 func (o *layerOverlay) isLayer() bool  { return C.divvy_ls_is_layer(o.win) != 0 }
 func (o *layerOverlay) isMapped() bool { return C.divvy_ls_mapped(o.win) != 0 }
+
+func (o *layerOverlay) keyboardMode() platform.KeyboardMode {
+	switch C.gtk_layer_get_keyboard_mode(o.win) {
+	case C.GTK_LAYER_SHELL_KEYBOARD_MODE_ON_DEMAND:
+		return platform.KeyboardOnDemand
+	case C.GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE:
+		return platform.KeyboardExclusive
+	default:
+		return platform.KeyboardNone
+	}
+}
+
+func layerKeyboardMode(m platform.KeyboardMode) C.GtkLayerShellKeyboardMode {
+	switch m {
+	case platform.KeyboardOnDemand:
+		return C.GTK_LAYER_SHELL_KEYBOARD_MODE_ON_DEMAND
+	case platform.KeyboardExclusive:
+		return C.GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE
+	case platform.KeyboardNone:
+	}
+	// Not on demand: a compositor whose focus follows the mouse would hand the surface the
+	// keyboard on hover, and keys held down in the game would stick.
+	return C.GTK_LAYER_SHELL_KEYBOARD_MODE_NONE
+}
 
 func cBool(b bool) C.int {
 	if b {

@@ -394,7 +394,7 @@ func (d *Desktop) RoundWindow(w app.Window, width, height, radius int32) {
 
 // CoverOutput stretches w over its whole output, or puts it back against its edge, where the
 // backend can (Wayland-native layer surfaces); it reports whether w now covers its output.
-func (d *Desktop) CoverOutput(w app.Window, on, keyboard bool) bool {
+func (d *Desktop) CoverOutput(w app.Window, on bool, keyboard platform.KeyboardMode) bool {
 	s, err := d.styler(w)
 	if err != nil {
 		return false

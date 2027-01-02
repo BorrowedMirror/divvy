@@ -60,6 +60,8 @@ static void divvy_test_size(GtkWindow *w, int *width, int *height) { gtk_window_
 
 static void divvy_test_fullscreen(GtkWindow *w) { gtk_window_fullscreen(w); }
 
+static int divvy_test_focused(GtkWindow *w) { return gtk_window_has_toplevel_focus(w); }
+
 static int divvy_test_realized(GtkWindow *w) { return gtk_widget_get_realized(GTK_WIDGET(w)); }
 static int divvy_test_has_gdk_window(GtkWindow *w) { return gtk_widget_get_window(GTK_WIDGET(w)) != NULL; }
 */
@@ -99,6 +101,8 @@ func gtkTestSize(w unsafe.Pointer) (width, height int) {
 }
 
 func gtkTestFullscreen(w unsafe.Pointer) { C.divvy_test_fullscreen((*C.GtkWindow)(w)) }
+
+func gtkTestFocused(w unsafe.Pointer) bool { return C.divvy_test_focused((*C.GtkWindow)(w)) != 0 }
 
 func gtkTestRealized(w unsafe.Pointer) bool { return C.divvy_test_realized((*C.GtkWindow)(w)) != 0 }
 

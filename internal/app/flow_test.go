@@ -106,7 +106,7 @@ type fakeDesktop struct {
 	detached      map[Window]bool // windows DetachFromGame was called for
 	fullscreen    map[Window]bool
 	coversOutput  map[Window]bool
-	coverKeyboard bool
+	coverKeyboard platform.KeyboardMode
 	region        platform.Rect
 	outputAt      map[Window][2]int32
 	utility       map[Window]bool
@@ -220,7 +220,7 @@ func (d *fakeDesktop) change(f func(d *fakeDesktop)) { d.mu.Lock(); f(d); d.mu.U
 
 func (d *fakeDesktop) directMoveCount() int { d.mu.Lock(); defer d.mu.Unlock(); return d.directMoves }
 
-func (d *fakeDesktop) CoverOutput(w Window, on, keyboard bool) bool {
+func (d *fakeDesktop) CoverOutput(w Window, on bool, keyboard platform.KeyboardMode) bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.coversOutput == nil {
@@ -274,7 +274,7 @@ func (d *fakeDesktop) inputRegion() platform.Rect {
 	return d.region
 }
 
-func (d *fakeDesktop) takesKeyboard() bool {
+func (d *fakeDesktop) keyboardMode() platform.KeyboardMode {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.coverKeyboard
@@ -662,6 +662,54 @@ func TestWaylandSettingsCoverTheOutput(t *testing.T) {
 	})
 }
 
+func TestWaylandPanelsTakeTheKeyboardExclusivelyOnlyWhenNotFocused(t *testing.T) {
+	openSettings := func(a *Flow, d *fakeDesktop) *fakeWindow { a.ShowSettings("settings"); return &d.settings }
+	openPanel := func(a *Flow, d *fakeDesktop) *fakeWindow { a.showOverlay(); return &d.overlay }
+	unpin := func(a *Flow, d *fakeDesktop) *fakeWindow {
+		a.setPinned(true)
+		a.showOverlay()
+		a.setOverlayPinned(false)
+		return &d.overlay
+	}
+	testCases := []struct {
+		name     string
+		open     func(a *Flow, d *fakeDesktop) *fakeWindow
+		focused  bool
+		then     func(a *Flow)
+		expected platform.KeyboardMode
+	}{
+		{"SettingsFocused", openSettings, true, nil, platform.KeyboardOnDemand},
+		{"SettingsNotFocused", openSettings, false, nil, platform.KeyboardExclusive},
+		{"SettingsClosed", openSettings, false, (*Flow).hideSettings, platform.KeyboardOnDemand},
+		{"PanelFocused", openPanel, true, nil, platform.KeyboardOnDemand},
+		{"PanelNotFocused", openPanel, false, nil, platform.KeyboardExclusive},
+		{"PanelClosed", openPanel, false, (*Flow).hideOverlay, platform.KeyboardOnDemand},
+		{"PanelPinned", openPanel, false, func(a *Flow) { a.setOverlayPinned(true) }, platform.KeyboardNone},
+		{"PanelUnpinnedNotFocused", unpin, false, nil, platform.KeyboardExclusive},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			st := newTestState(t)
+			st.backend = platform.BackendWayland
+			synctest.Test(t, func(t *testing.T) {
+				a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: game()})
+				w := tc.open(a.Flow, d)
+				if tc.then != nil {
+					tc.then(a.Flow)
+				}
+				w.mu.Lock()
+				w.focused = tc.focused
+				w.mu.Unlock()
+				assert.NotEqual(t, platform.KeyboardExclusive, d.keyboardMode())
+				time.Sleep(keyboardFallback)
+				synctest.Wait()
+				assert.Equal(t, tc.expected, d.keyboardMode())
+			})
+		})
+	}
+}
+
 // `divvy --settings` presses the open settings hotkey: it opens the settings, then closes them.
 func TestSettingsHotkeyPressToggles(t *testing.T) {
 	st := newTestState(t)
@@ -857,18 +905,19 @@ func TestPricePanelOverAFullscreenGameIsFullscreenUnlessPinned(t *testing.T) {
 }
 
 // Wayland-native, where the game window's position is unknown, the panel covers the whole
-// output: unpinned with the dimmed backdrop, taking the keyboard and all input (a backdrop click
-// closes it); pinned clear, taking the keyboard only when clicked and input only on the card.
+// output: unpinned with the dimmed backdrop, taking the keyboard on demand and all input (a
+// backdrop click closes it); pinned clear, without the keyboard and with input only on the card.
 func TestWaylandPanelCoversTheOutput(t *testing.T) {
 	item := corpusText(t, "gloves/rare-stocky-mitts")
 	testCases := []struct {
-		name          string
-		pinned        bool
-		expectedClear bool
-		expected      platform.Rect
+		name             string
+		pinned           bool
+		expectedClear    bool
+		expectedKeyboard platform.KeyboardMode
+		expected         platform.Rect
 	}{
-		{"Unpinned", false, false, platform.Rect{}},
-		{"Pinned", true, true, platform.Rect{X: 200, Y: 96, Width: 840, Height: 600}},
+		{"Unpinned", false, false, platform.KeyboardOnDemand, platform.Rect{}},
+		{"Pinned", true, true, platform.KeyboardNone, platform.Rect{X: 200, Y: 96, Width: 840, Height: 600}},
 	}
 
 	for _, tc := range testCases {
@@ -883,7 +932,7 @@ func TestWaylandPanelCoversTheOutput(t *testing.T) {
 				_, _, err := a.handleItemText(item, tc.pinned)
 				require.NoError(t, err)
 				assert.True(t, d.coveringOutput(&d.overlay))
-				assert.Equal(t, !tc.pinned, d.takesKeyboard())
+				assert.Equal(t, tc.expectedKeyboard, d.keyboardMode())
 				l := a.st.layout()
 				assert.True(t, l.Cover)
 				assert.Equal(t, tc.expectedClear, l.Clear)
@@ -943,11 +992,11 @@ func TestWaylandPinnedCardTakesTheKeyboardOnlyToEdit(t *testing.T) {
 		a, d, _ := newTestAppOn(t, st, platformtest.Options{Window: game(), ItemText: item, AdvancedText: item})
 		_, _, err := a.handleItemText(item, true)
 		require.NoError(t, err)
-		assert.False(t, d.takesKeyboard())
+		assert.Equal(t, platform.KeyboardNone, d.keyboardMode())
 		a.cardKeyboard(true)
-		assert.True(t, d.takesKeyboard(), "editing a field")
+		assert.Equal(t, platform.KeyboardExclusive, d.keyboardMode(), "editing a field")
 		a.cardKeyboard(false)
-		assert.False(t, d.takesKeyboard(), "the pointer left the card")
+		assert.Equal(t, platform.KeyboardNone, d.keyboardMode(), "the pointer left the card")
 	})
 }
 
